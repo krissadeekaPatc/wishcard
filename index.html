@@ -2,95 +2,143 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>สุขสันต์วันเกิดนะ 🎂</title>
-<meta property="og:title" content="สุขสันต์วันเกิดนะ 🎂">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff9ec4">
+<title>Happy Birthday LHING 🎂</title>
+<meta property="og:title" content="Happy Birthday LHING 🎂">
 <meta property="og:description" content="มีของขวัญเล็กๆ รออยู่ข้างใน 💌">
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-html{-webkit-text-size-adjust:100%}body{-webkit-tap-highlight-color:transparent;font-family:'Mitr',sans-serif;min-height:100vh;color:#7a2e4d;
-background:linear-gradient(160deg,#ffe3ee,#ffd1e3 45%,#e9d5ff);overflow-x:hidden;text-align:center}
-section{width:100%;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-top:max(32px,env(safe-area-inset-top))!important;padding-bottom:max(32px,env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;position:relative;z-index:2}
-h1{font-size:clamp(1.6rem,7vw,2.2rem);font-weight:500;margin:12px 0}
-p{font-weight:300;line-height:1.8;font-size:1.05rem}
-.big{font-size:5rem;animation:bounce 1.6s infinite}
-@keyframes bounce{50%{transform:translateY(-14px)}}
-button{min-height:48px;font-family:inherit;font-size:1.1rem;border:0;border-radius:999px;padding:14px 30px;margin-top:22px;
-background:#ff6fa5;color:#fff;box-shadow:0 8px 20px #ff6fa566;cursor:pointer;transition:.2s}
-button:active{transform:scale(.94)}
-.hide{display:none}
-.heart{position:fixed;bottom:-40px;z-index:1;opacity:.7;animation:up linear forwards;pointer-events:none}
-@keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
-.cake{font-size:7rem;cursor:pointer;position:relative}
-.flame{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:2.2rem;animation:flick .4s infinite alternate}
-@keyframes flick{to{transform:translateX(-50%) scale(1.15) rotate(6deg)}}
-.cards{display:grid;gap:16px;max-width:420px;width:100%;margin-top:18px}
-.card{background:#fffc;border-radius:22px;padding:20px;box-shadow:0 10px 24px #c2679a33;
-opacity:0;transform:translateY(24px);transition:.7s}
-.card.show{opacity:1;transform:none}
-.card b{display:block;font-size:1.5rem;margin-bottom:4px}
-.photo{width:210px;height:210px;border-radius:50%;border:6px solid #fff;box-shadow:0 10px 24px #c2679a55;
-display:flex;align-items:center;justify-content:center;font-size:5rem;background:#fff8}
-.small{font-size:.85rem;opacity:.7;margin-top:30px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1c1022}
+body{font-family:'Mitr',sans-serif;display:flex;justify-content:center;overflow:hidden}
+#app{position:relative;width:100%;max-width:480px;height:100dvh;overflow:hidden;color:#fff;user-select:none;
+ transition:background .8s;background:var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;animation:float 12s ease-in-out infinite}
+.b1{width:300px;height:300px;background:#ff7eb6;top:-80px;left:-80px}
+.b2{width:280px;height:280px;background:#8f7bff;bottom:-60px;right:-80px;animation-delay:-4s}
+.b3{width:200px;height:200px;background:#ffd36e;top:45%;left:55%;animation-delay:-8s}
+@keyframes float{50%{transform:translate(30px,-40px) scale(1.15)}}
+#bars{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:5px;z-index:10}
+#bars i{flex:1;height:3px;border-radius:3px;background:#fff5;overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:#fff}
+#bars i.done b{width:100%}
+#bars i.cur b{animation:fill var(--d) linear forwards}
+@keyframes fill{to{width:100%}}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:80px 32px;text-align:center;opacity:0;pointer-events:none;transform:scale(.96) translateY(14px);
+ transition:opacity .5s,transform .5s}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.emoji{font-size:84px;filter:drop-shadow(0 12px 24px #0004);animation:pop 2.4s ease-in-out infinite}
+@keyframes pop{50%{transform:translateY(-10px) rotate(-4deg) scale(1.05)}}
+.tag{font-size:13px;letter-spacing:.28em;text-transform:uppercase;opacity:.85;margin-bottom:10px}
+h1{font-size:clamp(34px,11vw,52px);font-weight:600;line-height:1.15;margin:14px 0;text-shadow:0 4px 24px #0003}
+h1 em{font-style:normal;background:linear-gradient(90deg,#fff,#ffe1f0);-webkit-background-clip:text;color:transparent}
+p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2px 12px #0003}
+.glass{background:#ffffff26;border:1px solid #ffffff55;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border-radius:28px;padding:30px 24px;box-shadow:0 20px 50px #0003}
+.hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;font-size:13px;opacity:.8;animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.3}}
+.cake{position:relative;font-size:130px;line-height:1;cursor:pointer;animation:pop 2s infinite}
+.flame{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:46px;animation:flick .35s infinite alternate;transform-origin:bottom}
+@keyframes flick{to{transform:translateX(-50%) scale(1.15) rotate(7deg)}}
+.pill{margin-top:26px;padding:14px 28px;border-radius:99px;background:#fff;color:#d6336c;font:500 17px 'Mitr';border:0;
+ box-shadow:0 12px 30px #0004;cursor:pointer}
+.pill:active{transform:scale(.95)}
+.fx{position:absolute;pointer-events:none;z-index:5;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+.fall{animation:fall linear forwards}
+@keyframes fall{from{transform:translateY(-10vh)}to{transform:translateY(110vh) rotate(360deg)}}
 </style>
 </head>
 <body>
+<div id="app" style="--bg:linear-gradient(160deg,#ff8fb8,#c77dff)">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div id="bars"></div>
 
-<!-- 1: เปิดซอง -->
-<section id="s1">
-  <div class="big">💌</div>
-  <h1>มีของขวัญมาให้นะ</h1>
-  <p>แตะปุ่มด้านล่างเพื่อเปิดดูน้า</p>
-  <button onclick="go('s2')">เปิดเลย 💗</button>
-</section>
-
-<!-- 2: เป่าเค้ก -->
-<section id="s2" class="hide">
-  <h1>สุขสันต์วันเกิดนะ <span id="nm"></span> 🎉</h1>
-  <p>ขอพรก่อนน้า แล้วแตะเค้กเพื่อเป่าเทียน</p>
-  <div class="cake" id="cake" onclick="blow()">🎂<span class="flame" id="flame">🔥</span></div>
-  <p id="hint" style="margin-top:14px">แตะที่เค้กเลย 👆</p>
-</section>
-
-<!-- 3: ข้อความ -->
-<section id="s3" class="hide">
-  <div class="photo">🥰</div>
-  <h1 style="margin-top:18px">ข้อความจากใจ</h1>
-  <div class="cards">
-    <div class="card"><b>🌷 ขอบคุณนะ</b><p>ขอบคุณที่อยู่ข้างกัน ขอบคุณที่ใจดี และขอบคุณที่เป็นเธอแบบนี้</p></div>
-    <div class="card"><b>☀️ วันของเธอ</b><p>ขอให้วันนี้เป็นวันที่ยิ้มได้ทั้งวัน กินของอร่อย และมีแต่เรื่องดีๆ</p></div>
-    <div class="card"><b>🍀 ขอพร</b><p>ขอให้สุขภาพแข็งแรง สมหวังทุกอย่าง และมีเราอยู่ข้างๆ เสมอ</p></div>
-    <div class="card"><b>💞 สุดท้ายนี้</b><p>รักเธอนะ วันนี้ พรุ่งนี้ และทุกวันเลย<br>สุขสันต์วันเกิดนะคนเก่งของเรา 🎂</p></div>
+  <div class="slide">
+    <div class="emoji">💌</div>
+    <div class="tag">มีของขวัญมาให้</div>
+    <h1>Hey, <em class="nm"></em></h1>
+    <p>แตะที่จอเพื่อเปิดดูนะ</p>
+    <div class="hint">แตะด้านขวาเพื่อไปต่อ →</div>
   </div>
-  <button onclick="confetti()">โปรยหัวใจอีกที 💖</button>
-  <p class="small">ทำด้วยความรัก 💗</p>
-</section>
+
+  <div class="slide" data-hold>
+    <div class="tag">ขอพรก่อนน้า</div>
+    <div class="cake" id="cake">🎂<span class="flame" id="flame">🔥</span></div>
+    <h1 id="cakeT" style="font-size:28px;margin-top:34px">แตะเค้กเพื่อเป่าเทียน</h1>
+  </div>
+
+  <div class="slide">
+    <div class="glass">
+      <div class="emoji" style="font-size:56px">🌷</div>
+      <h1 style="font-size:30px">ขอบคุณนะ</h1>
+      <p>ขอบคุณที่อยู่ข้างกัน<br>ขอบคุณที่ใจดี<br>และขอบคุณที่เป็นเธอแบบนี้</p>
+    </div>
+  </div>
+
+  <div class="slide">
+    <div class="glass">
+      <div class="emoji" style="font-size:56px">☀️</div>
+      <h1 style="font-size:30px">วันนี้ของเธอ</h1>
+      <p>ขอให้ยิ้มได้ทั้งวัน<br>กินของอร่อยๆ<br>และมีแต่เรื่องดีๆ เข้ามา</p>
+    </div>
+  </div>
+
+  <div class="slide">
+    <div class="glass">
+      <div class="emoji" style="font-size:56px">🍀</div>
+      <h1 style="font-size:30px">ขอพรให้เธอ</h1>
+      <p>สุขภาพแข็งแรง<br>สมหวังทุกอย่าง<br>และมีเราอยู่ข้างๆ เสมอ</p>
+    </div>
+  </div>
+
+  <div class="slide" data-hold data-end>
+    <div class="emoji">💖</div>
+    <h1>Happy<br>Birthday<br><em class="nm"></em></h1>
+    <p>รักเธอนะ วันนี้ พรุ่งนี้<br>และทุกวันเลย 🎂</p>
+    <button class="pill" id="again">โปรยหัวใจอีกที ✨</button>
+  </div>
+</div>
 
 <script>
-// ใส่ชื่อแฟนได้ที่นี่ หรือเปิดลิงก์แบบ ?name=ชื่อ
-const NAME = new URLSearchParams(location.search).get('name') || 'LHING';
-document.getElementById('nm').textContent = NAME;
-
-function go(id){
-  document.querySelectorAll('section').forEach(s=>s.classList.add('hide'));
-  const el=document.getElementById(id); el.classList.remove('hide'); scrollTo(0,0);
-  if(id==='s3') document.querySelectorAll('.card').forEach((c,i)=>setTimeout(()=>c.classList.add('show'),400+i*700));
+const NAME=new URLSearchParams(location.search).get('name')||'LHING';
+document.querySelectorAll('.nm').forEach(e=>e.textContent=NAME);
+const app=document.getElementById('app'),slides=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars');
+const BG=['linear-gradient(160deg,#ff8fb8,#c77dff)','linear-gradient(160deg,#ffb36b,#ff6fa5)','linear-gradient(160deg,#ff9ec4,#9b8cff)',
+'linear-gradient(160deg,#ffcf70,#ff8fa3)','linear-gradient(160deg,#7fd8be,#8f9bff)','linear-gradient(160deg,#ff6fa5,#7b5cff)'];
+const DUR=6000;let i=0,timer;
+slides.forEach(()=>bars.insertAdjacentHTML('beforeend','<i><b></b></i>'));
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));clearTimeout(timer);
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  app.style.setProperty('--bg',BG[i]);
+  [...bars.children].forEach((b,k)=>{b.className=k<i?'done':'';b.firstChild.style.animation='none'});
+  const hold=slides[i].hasAttribute('data-hold');
+  if(!hold){const b=bars.children[i];b.className='cur';b.style.setProperty('--d',DUR+'ms');b.firstChild.style.animation='';
+    timer=setTimeout(()=>show(i+1),DUR);}
+  else bars.children[i].className='done';
+  if(slides[i].hasAttribute('data-end'))burst();
 }
-function blow(){
-  const f=document.getElementById('flame'); if(!f) return;
-  f.remove(); document.getElementById('hint').textContent='เย้! ขอพรสำเร็จ 🎉';
-  confetti(); setTimeout(()=>go('s3'),2200);
-}
-function heart(e){
-  const h=document.createElement('div'); h.className='heart';
-  h.textContent=e||['💗','💖','💕','🌸','✨','🎈'][Math.random()*6|0];
-  h.style.left=Math.random()*100+'vw'; h.style.fontSize=(16+Math.random()*26)+'px';
-  h.style.animationDuration=(5+Math.random()*5)+'s';
-  document.body.appendChild(h); setTimeout(()=>h.remove(),10500);
-}
-function confetti(){for(let i=0;i<40;i++)setTimeout(heart,i*50)}
-setInterval(heart,900);
+app.addEventListener('click',e=>{
+  if(e.target.closest('#cake,#again'))return;
+  if(slides[i].id==='x')return;
+  if(i===1&&document.getElementById('flame'))return; // ต้องเป่าเทียนก่อน
+  show(e.clientX<innerWidth/2&&app.clientWidth<=480?i-1:(e.clientX-app.getBoundingClientRect().left<app.clientWidth/3?i-1:i+1));
+});
+document.getElementById('cake').addEventListener('click',()=>{
+  const f=document.getElementById('flame');if(!f)return;f.remove();
+  document.getElementById('cakeT').textContent='เย้! ขอพรสำเร็จ 🎉';burst();
+  setTimeout(()=>show(2),1800);
+});
+document.getElementById('again').addEventListener('click',burst);
+function fx(e,cls){const d=document.createElement('div');d.className='fx '+(cls||'');d.textContent=e;
+  d.style.left=Math.random()*100+'%';d.style.bottom='-40px';d.style.fontSize=(16+Math.random()*26)+'px';
+  d.style.animationDuration=(3+Math.random()*3)+'s';app.appendChild(d);setTimeout(()=>d.remove(),6500)}
+function burst(){for(let k=0;k<45;k++)setTimeout(()=>fx(['💗','💖','💕','🌸','✨','🎈','🎉'][Math.random()*7|0]),k*45)}
+setInterval(()=>fx(['💗','✨','🌸'][Math.random()*3|0]),1400);
+show(0);
 </script>
 </body>
 </html>
