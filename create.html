@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#ff9ec4">
 <title>สร้างการ์ดอวยพรของคุณเอง</title>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:'Mitr',sans-serif;min-height:100dvh;color:#4a1d3d;background:linear-gradient(160deg,#ffe3ee,#e9dcff);display:flex;justify-content:center}
@@ -24,26 +25,35 @@ label:first-child{margin-top:0}
 input[type=text],textarea{width:100%;font:300 16px 'Mitr';border:2px solid #f3c6dc;border-radius:14px;padding:12px 14px;background:#fff;color:#4a1d3d;outline:none}
 input:focus,textarea:focus{border-color:#ff6fa5}
 textarea{resize:none;height:110px}
+.count{text-align:right;font-size:12px;opacity:.5;margin-top:4px}
 .up{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed #f3a7c9;border-radius:14px;height:96px;color:#d6336c;cursor:pointer;overflow:hidden;background:#fff}
 .up img{width:100%;height:100%;object-fit:cover}
 .btn{width:100%;font:500 18px 'Mitr';border:0;border-radius:99px;padding:15px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff;box-shadow:0 12px 28px #ff6fa555;cursor:pointer;margin-top:6px}
 .btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.5}
 .btn.ghost{background:#fff;color:#d6336c;box-shadow:none;border:2px solid #f3c6dc}
+.err{color:#c92a2a;font-size:14px;margin-top:8px;text-align:center;min-height:20px}
 .pv{border-radius:24px;padding:28px 20px;text-align:center;color:#fff;background:linear-gradient(160deg,#ff8fb8,#c77dff);box-shadow:0 14px 34px #c2679a44;margin-bottom:16px}
 .pv .ph{width:110px;height:110px;border-radius:50%;margin:0 auto 12px;border:4px solid #fff;overflow:hidden;background:#fff4;display:flex;align-items:center;justify-content:center;font-size:44px}
 .pv .ph img{width:100%;height:100%;object-fit:cover}
 .pv h2{font-size:26px;font-weight:600}
 .pv p{font-weight:300;line-height:1.8;margin-top:8px;white-space:pre-line}
-.plan{position:relative;border:2px solid #f3c6dc;border-radius:20px;padding:18px;margin-bottom:12px;background:#fff}
-.plan.pro{border-color:#ff6fa5}
+.plan{position:relative;border:2px solid #f3c6dc;border-radius:20px;padding:18px;margin-bottom:12px;background:#fff;cursor:pointer}
+.plan.sel{border-color:#ff6fa5;box-shadow:0 0 0 3px #ff6fa533}
+.plan.off{opacity:.55;cursor:default}
 .plan h3{font-size:19px}
 .price{font-size:26px;font-weight:600;color:#d6336c;margin:4px 0 8px}
 .price small{font-size:13px;font-weight:300;opacity:.7}
 .plan ul{list-style:none;font-weight:300;line-height:1.9;font-size:15px}
-.badge{position:absolute;top:-11px;right:16px;background:#ff6fa5;color:#fff;font-size:12px;padding:3px 12px;border-radius:99px}
-.soon{text-align:center;padding-top:30px}
-.soon .big{font-size:80px;animation:b 2s infinite}
+.badge{position:absolute;top:-11px;right:16px;background:#a77bff;color:#fff;font-size:12px;padding:3px 12px;border-radius:99px}
+.done{text-align:center}
+.done .big{font-size:70px;animation:b 2s infinite}
 @keyframes b{50%{transform:translateY(-10px)}}
+#qr{background:#fff;border-radius:20px;padding:14px;display:inline-block;margin:6px auto 14px}
+#qr img{display:block;width:220px;height:220px;image-rendering:pixelated}
+.link{display:flex;gap:8px;margin-bottom:10px}
+.link input{flex:1;font-size:14px}
+.link button{font:500 14px 'Mitr';border:0;border-radius:14px;padding:0 16px;background:#ff6fa5;color:#fff;cursor:pointer}
 .note{font-size:12px;opacity:.6;text-align:center;margin-top:14px;line-height:1.6}
 .hide{display:none}
 </style>
@@ -58,64 +68,112 @@ textarea{resize:none;height:110px}
     <h1>สร้างการ์ดของคุณเอง ✨</h1>
     <p class="sub">กรอกไม่กี่ช่อง ได้ลิงก์และ QR ไปให้คนพิเศษ</p>
     <div class="card">
-      <label>ชื่อคนที่จะส่งให้</label>
+      <label for="n">ชื่อคนที่จะส่งให้</label>
       <input type="text" id="n" maxlength="30" placeholder="ใส่ชื่อ">
-      <label>คำอวยพร</label>
-      <textarea id="w" maxlength="200" placeholder="พิมพ์คำอวยพรของคุณที่นี่ครับ"></textarea>
+      <label for="w">คำอวยพร</label>
+      <textarea id="w" maxlength="300" placeholder="พิมพ์คำอวยพรของคุณที่นี่"></textarea>
+      <div class="count"><span id="wc">0</span>/300</div>
       <label>รูปภาพ (ถ้ามี)</label>
       <label class="up" for="f" id="upl">📷 แตะเพื่อเลือกรูป</label>
       <input type="file" id="f" accept="image/*" hidden>
+      <p class="note" style="margin-top:8px">รูปจะซ่อนอยู่ใต้ชั้นขูดในการ์ด</p>
     </div>
     <button class="btn" onclick="toPreview()">ดูตัวอย่างการ์ด →</button>
+    <div class="err" id="e1"></div>
   </div>
 
   <!-- ขั้น 2: ตัวอย่าง + แพ็กเกจ -->
   <div id="p2" class="hide">
     <h1>ตัวอย่างการ์ดของคุณ 🎀</h1>
-    <p class="sub">หน้าตาจริงจะมีเอฟเฟกต์เป่าเทียนและขูดรางวัลด้วยครับ</p>
+    <p class="sub">การ์ดจริงมีเอฟเฟกต์เป่าเทียนและขูดรูปด้วย</p>
     <div class="pv"><div class="ph" id="pvph">🥰</div><h2 id="pvn"></h2><p id="pvw"></p></div>
     <h1 style="font-size:22px;margin:22px 0 12px">เลือกแพ็กเกจ</h1>
-    <div class="plan"><h3>Free</h3><div class="price">฿0</div>
-      <ul><li>✓ 1 การ์ด ลิงก์มีอายุ 7 วัน</li><li>✓ ธีมพื้นฐาน</li></ul></div>
-    <div class="plan pro"><span class="badge">ยอดนิยม</span><h3>Plus</h3><div class="price">฿49 <small>ต่อการ์ด</small></div>
-      <ul><li>✓ ลิงก์อยู่ตลอดไป + QR Code สวยๆ</li><li>✓ ใส่รูปและเพลงได้</li><li>✓ ขูดรางวัล + เป่าเทียน</li></ul></div>
-    <button class="btn" onclick="toSoon()">ไปต่อ →</button>
+    <div class="plan sel"><h3>Free</h3><div class="price">฿0</div>
+      <ul><li>✓ การ์ด 1 ใบ พร้อมลิงก์และ QR Code</li><li>✓ เป่าเทียน + ขูดรูป</li></ul></div>
+    <div class="plan off"><span class="badge">Coming soon</span><h3>Plus</h3><div class="price">฿49 <small>ต่อการ์ด</small></div>
+      <ul><li>✓ เลือกธีมและใส่เพลงได้</li><li>✓ ใส่รูปได้หลายรูป</li><li>✓ ลิงก์ชื่อของคุณเอง</li></ul></div>
+    <button class="btn" id="save" onclick="save()">สร้างการ์ดฟรี 💌</button>
     <button class="btn ghost" style="margin-top:10px" onclick="show(1)">← แก้ไข</button>
+    <div class="err" id="e2"></div>
   </div>
 
-  <!-- ขั้น 3: ชำระเงิน = Coming soon -->
-  <div id="p3" class="hide soon">
-    <div class="big">🚧</div>
-    <h1>การชำระเงิน<br>Coming soon</h1>
-    <p class="sub">ระบบสั่งซื้อกำลังเตรียมอยู่ครับ<br>ตอนนี้ยังสร้างการ์ดจริงไม่ได้ ขอบคุณที่ลองใช้นะครับ 💗</p>
-    <div class="card" style="text-align:left">
-      <b>ระหว่างนี้ใช้อะไรได้บ้าง?</b>
-      <p style="font-weight:300;line-height:1.9;margin-top:6px">ดูการ์ดตัวอย่างฉบับเต็มได้ที่หน้าแรก แล้วบอกเราว่าอยากได้ฟีเจอร์ไหนครับ</p>
-    </div>
-    <button class="btn" onclick="location.href='./'">ดูการ์ดตัวอย่างอีกครั้ง 🎂</button>
-    <button class="btn ghost" style="margin-top:10px" onclick="show(1)">เริ่มใหม่</button>
-    <p class="note">หน้านี้เป็นตัวอย่างหน้าตาเท่านั้น ยังไม่ได้เก็บข้อมูลหรือรับชำระเงินจริง<br>ข้อมูลที่กรอกอยู่ในเครื่องของคุณเท่านั้นครับ</p>
+  <!-- ขั้น 3: เสร็จแล้ว -->
+  <div id="p3" class="hide done">
+    <div class="big">🎉</div>
+    <h1>การ์ดพร้อมแล้ว!</h1>
+    <p class="sub">ส่งลิงก์หรือให้สแกน QR ได้เลย</p>
+    <div id="qr"></div>
+    <div class="link"><input type="text" id="lnk" readonly><button onclick="copy()" id="cp">คัดลอก</button></div>
+    <button class="btn" onclick="open_()">เปิดดูการ์ด 👀</button>
+    <button class="btn ghost" style="margin-top:10px" id="dl" onclick="dlQR()">บันทึกรูป QR</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="location.reload()">สร้างใบใหม่</button>
+    <p class="note">คนที่มีลิงก์นี้เปิดการ์ดได้ อย่าใส่ข้อมูลส่วนตัวที่ไม่อยากให้คนอื่นเห็น<br>การ์ดที่สร้างแล้วแก้ไขไม่ได้</p>
   </div>
 </div>
 
 <script>
-const $=id=>document.getElementById(id);let img='';
+const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY';
+const $=id=>document.getElementById(id);let img='',url='';
+$('w').addEventListener('input',()=>$('wc').textContent=$('w').value.length);
+
+// ย่อรูปในเครื่องให้เล็กพอเก็บใน Firestore (ไม่เกิน ~380 KB)
 $('f').addEventListener('change',e=>{
-  const f=e.target.files[0];if(!f)return;
-  const r=new FileReader();r.onload=()=>{img=r.result;$('upl').innerHTML='<img src="'+img+'">'};r.readAsDataURL(f);
+  const file=e.target.files[0];if(!file)return;
+  $('upl').textContent='กำลังย่อรูป...';
+  const im=new Image();
+  im.onload=()=>{
+    let side=900,q=.8,out='';
+    do{
+      const sc=Math.min(1,side/Math.max(im.width,im.height));
+      const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+      c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+      out=c.toDataURL('image/jpeg',q);
+      if(q>.5)q-=.1;else side-=150;
+    }while(out.length>380000&&side>200);
+    img=out;$('upl').innerHTML='<img src="'+img+'">';URL.revokeObjectURL(im.src);
+  };
+  im.onerror=()=>{$('upl').textContent='เปิดรูปนี้ไม่ได้ ลองรูปอื่นนะ'};
+  im.src=URL.createObjectURL(file);
 });
+
 function show(n){
   [1,2,3].forEach(k=>$('p'+k).classList.toggle('hide',k!==n));
   document.querySelectorAll('.steps i').forEach((b,k)=>b.classList.toggle('on',k<n));
   scrollTo(0,0);
 }
 function toPreview(){
-  const n=$('n').value.trim()||'คนพิเศษ',w=$('w').value.trim()||'สุขสันต์วันเกิดนะครับ ขอให้มีความสุขมากๆ';
-  $('pvn').textContent='Happy Birthday '+n;$('pvw').textContent=w;
+  if(!$('n').value.trim()){$('e1').textContent='ใส่ชื่อก่อนนะ';return}
+  $('e1').textContent='';
+  $('pvn').textContent='Happy Birthday '+$('n').value.trim();
+  $('pvw').textContent=$('w').value.trim()||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ';
   $('pvph').innerHTML=img?'<img src="'+img+'">':'🥰';
   show(2);
 }
-function toSoon(){show(3)}
+function rid(){const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(8));return [...b].map(x=>a[x%a.length]).join('')}
+
+async function save(){
+  const b=$('save');b.disabled=true;b.textContent='กำลังสร้าง...';$('e2').textContent='';
+  const id=rid();
+  const fields={name:{stringValue:$('n').value.trim()},wish:{stringValue:$('w').value.trim()}};
+  if(img)fields.photo={stringValue:img};
+  try{
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents:commit?key='+K,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({writes:[{
+        update:{name:'projects/'+P+'/databases/(default)/documents/cards/'+id,fields},
+        updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],
+        currentDocument:{exists:false}}]})});
+    if(!r.ok)throw new Error(await r.text());
+    url=location.origin+'/card.html?id='+id;
+    $('lnk').value=url;
+    const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createImgTag(8,8);
+    show(3);
+  }catch(e){console.error(e);$('e2').textContent='สร้างการ์ดไม่สำเร็จ ลองใหม่อีกครั้งนะ'}
+  b.disabled=false;b.textContent='สร้างการ์ดฟรี 💌';
+}
+function copy(){navigator.clipboard.writeText(url).then(()=>{$('cp').textContent='คัดลอกแล้ว ✓'})}
+function open_(){location.href=url}
+function dlQR(){const a=document.createElement('a');a.href=$('qr').querySelector('img').src;a.download='wishcard-qr.gif';a.click()}
 </script>
 </body>
 </html>

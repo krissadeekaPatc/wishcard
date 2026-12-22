@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff9ec4">
+<title>มีการ์ดอวยพรมาให้คุณ 💌</title>
+<meta property="og:title" content="มีการ์ดอวยพรมาให้คุณ 💌">
+<meta property="og:description" content="มีของขวัญเล็กๆ รออยู่ข้างใน 💌">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#1c1022}
+body{font-family:'Mitr',sans-serif;display:flex;justify-content:center;overflow:hidden}
+#app{position:relative;width:100%;max-width:480px;height:100dvh;overflow:hidden;color:#fff;user-select:none;
+ transition:background .8s;background:var(--bg)}
+.blob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.75;animation:float 12s ease-in-out infinite}
+.b1{width:300px;height:300px;background:#ff7eb6;top:-80px;left:-80px}
+.b2{width:280px;height:280px;background:#8f7bff;bottom:-60px;right:-80px;animation-delay:-4s}
+.b3{width:200px;height:200px;background:#ffd36e;top:45%;left:55%;animation-delay:-8s}
+@keyframes float{50%{transform:translate(30px,-40px) scale(1.15)}}
+#bars{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;right:14px;display:flex;gap:5px;z-index:10}
+#bars i{flex:1;height:3px;border-radius:3px;background:#fff5;overflow:hidden}
+#bars i b{display:block;height:100%;width:0;background:#fff}
+#bars i.done b{width:100%}
+#bars i.cur b{animation:fill var(--d) linear forwards}
+@keyframes fill{to{width:100%}}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:80px 32px;text-align:center;opacity:0;pointer-events:none;transform:scale(.96) translateY(14px);
+ transition:opacity .5s,transform .5s}
+.slide.on{opacity:1;transform:none;pointer-events:auto}
+.emoji{font-size:84px;filter:drop-shadow(0 12px 24px #0004);animation:pop 2.4s ease-in-out infinite}
+@keyframes pop{50%{transform:translateY(-10px) rotate(-4deg) scale(1.05)}}
+.tag{font-size:13px;letter-spacing:.28em;text-transform:uppercase;opacity:.85;margin-bottom:10px}
+h1{font-size:clamp(34px,11vw,52px);font-weight:600;line-height:1.15;margin:14px 0;text-shadow:0 4px 24px #0003}
+h1 em{font-style:normal;background:linear-gradient(90deg,#fff,#ffe1f0);-webkit-background-clip:text;color:transparent}
+p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2px 12px #0003}
+.glass{background:#ffffff26;border:1px solid #ffffff55;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+ border-radius:28px;padding:30px 24px;box-shadow:0 20px 50px #0003}
+.hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;font-size:13px;opacity:.8;animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.3}}
+.cake{position:relative;font-size:130px;line-height:1;cursor:pointer;animation:pop 2s infinite}
+.flame{position:absolute;top:-34px;left:50%;transform:translateX(-50%);font-size:46px;animation:flick .35s infinite alternate;transform-origin:bottom}
+@keyframes flick{to{transform:translateX(-50%) scale(1.15) rotate(7deg)}}
+.pill{margin-top:26px;padding:14px 28px;border-radius:99px;background:#fff;color:#d6336c;font:500 17px 'Mitr';border:0;
+ box-shadow:0 12px 30px #0004;cursor:pointer}
+.pill:active{transform:scale(.95)}
+.ps{font-size:14px;margin-top:14px;opacity:0;transition:opacity 1.5s 3s}
+.on .ps{opacity:.9}
+#scWrap{position:relative;width:300px;height:300px;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px #0004;border:3px solid #fff8}
+.under{position:absolute;inset:0;background:#fff;color:#d6336c;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.6}
+.under img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.under small{font-size:12px;opacity:.6}
+#scratch{position:absolute;inset:0;touch-action:none;cursor:crosshair;transition:opacity .8s}
+#mk{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;font-size:11px;color:#fff;text-decoration:none;padding:6px 11px;border-radius:99px;background:#0002;border:1px solid #fff6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .6s}
+#mk.on{opacity:.9;pointer-events:auto}
+.fx{position:absolute;pointer-events:none;z-index:5;animation:rise linear forwards}
+@keyframes rise{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
+.fall{animation:fall linear forwards}
+@keyframes fall{from{transform:translateY(-10vh)}to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app" style="--bg:linear-gradient(160deg,#ff8fb8,#c77dff)">
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <div id="bars"></div>
+
+  <div class="slide">
+    <div class="emoji">💌</div>
+    <div class="tag">มีการ์ดมาให้คุณ</div>
+    <h1>Hey, <em class="nm"></em></h1>
+    <p>มีของขวัญเล็กๆ มาให้ครับ<br>แตะที่จอเพื่อเปิดดูได้เลยครับ</p>
+    <div class="hint">แตะด้านขวาเพื่อไปต่อครับ →</div>
+  </div>
+
+  <div class="slide" data-hold>
+    <div class="tag" style="margin-bottom:28px">ขอพรก่อนนะครับ</div>
+    <div class="cake" id="cake">🎂</div>
+    <h1 id="cakeT" style="font-size:28px;margin-top:34px">แตะเค้กเพื่อเป่าเทียนครับ</h1>
+  </div>
+
+  <div class="slide">
+    <div class="glass">
+      <div class="emoji" style="font-size:56px">🎉</div>
+      <h1 style="font-size:28px">HAPPY BIRTHDAY</h1>
+      <p id="wishP" style="white-space:pre-line"></p>
+    </div>
+  </div>
+
+  <div class="slide" data-hold id="sc">
+    <div class="tag">มีอะไรซ่อนอยู่ครับ</div>
+    <div id="scWrap">
+      <div class="under"><img id="ph" alt=""></div>
+      <canvas id="scratch" width="300" height="300"></canvas>
+    </div>
+    <h1 id="scT" style="font-size:24px;margin-top:22px">ลองใช้นิ้วขูดดูนะครับ 👆</h1>
+  </div>
+
+  <div class="slide" data-hold data-end>
+    <div class="emoji">💖</div>
+    <h1>Happy<br>Birthday<br><em class="nm"></em></h1>
+    <p>ขอให้เป็นปีที่ดีที่สุดของคุณนะ 🎂</p>
+    <button class="pill" id="again">โปรยหัวใจอีกทีครับ ✨</button>
+  </div>
+  <a id="mk" href="create.html">💌 สร้างการ์ดของคุณ</a>
+</div>
+
+<div id="load" style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#1c1022;color:#fff;font-family:Mitr,sans-serif;text-align:center;padding:24px">
+  <div style="font-size:60px">💌</div><div id="loadT">กำลังเปิดการ์ด...</div>
+</div>
+<script>
+function start(NAME){
+document.querySelectorAll('.nm').forEach(e=>e.textContent=NAME);
+const app=document.getElementById('app'),slides=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars');
+const BG=['linear-gradient(160deg,#ff8fb8,#c77dff)','linear-gradient(160deg,#ffb36b,#ff6fa5)','linear-gradient(160deg,#ff9ec4,#9b8cff)',
+'linear-gradient(160deg,#ffcf70,#ff8fa3)','linear-gradient(160deg,#7fd8be,#8f9bff)','linear-gradient(160deg,#ffb36b,#ff8fa3)','linear-gradient(160deg,#9b8cff,#ff8fb8)','linear-gradient(160deg,#ff6fa5,#7b5cff)'];
+const DUR=6000;let i=0,timer,blown=false;
+slides.forEach(()=>bars.insertAdjacentHTML('beforeend','<i><b></b></i>'));
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));clearTimeout(timer);
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  app.style.setProperty('--bg',BG[i]);
+  [...bars.children].forEach((b,k)=>{b.className=k<i?'done':'';b.firstChild.style.animation='none'});
+  const hold=slides[i].hasAttribute('data-hold');
+  if(!hold){const b=bars.children[i];b.className='cur';b.style.setProperty('--d',DUR+'ms');b.firstChild.style.animation='';
+    timer=setTimeout(()=>show(i+1),DUR);}
+  else bars.children[i].className='done';
+  if(slides[i].hasAttribute('data-end'))burst();
+  document.getElementById('mk').classList.toggle('on',slides[i].hasAttribute('data-end'));
+}
+app.addEventListener('click',e=>{
+  if(e.target.closest('#cake,#again,#mk'))return;
+  if(e.target.closest('#scWrap')&&!window.scDone)return;
+  if(slides[i].id==='x')return;
+  if(i===1&&!blown)return; // ต้องเป่าเทียนก่อน
+  show(e.clientX<innerWidth/2&&app.clientWidth<=480?i-1:(e.clientX-app.getBoundingClientRect().left<app.clientWidth/3?i-1:i+1));
+});
+document.getElementById('cake').addEventListener('click',()=>{
+  if(blown)return;blown=true;const c=document.getElementById('cake');c.textContent='🍰';fx('💨');
+  document.getElementById('cakeT').textContent='เย้! ขอพรสำเร็จแล้วครับ 🎉';burst();
+  setTimeout(()=>show(2),1800);
+});
+document.getElementById('again').addEventListener('click',burst);
+function fx(e,cls){const d=document.createElement('div');d.className='fx '+(cls||'');d.textContent=e;
+  d.style.left=Math.random()*100+'%';d.style.bottom='-40px';d.style.fontSize=(16+Math.random()*26)+'px';
+  d.style.animationDuration=(3+Math.random()*3)+'s';app.appendChild(d);setTimeout(()=>d.remove(),6500)}
+function burst(){for(let k=0;k<45;k++)setTimeout(()=>fx(['💗','💖','💕','🌸','✨','🎈','🎉'][Math.random()*7|0]),k*45)}
+setInterval(()=>fx(['💗','✨','🌸'][Math.random()*3|0]),1400);
+
+(function(){
+const cv=document.getElementById('scratch');if(!cv)return;const x=cv.getContext('2d');
+const g=x.createLinearGradient(0,0,300,300);g.addColorStop(0,'#d9d2e9');g.addColorStop(.5,'#f3eefc');g.addColorStop(1,'#bfb3dd');
+x.fillStyle=g;x.fillRect(0,0,300,300);
+x.fillStyle='#8a7bb0';x.font='500 22px Mitr';x.textAlign='center';x.fillText('ขูดตรงนี้ครับ ✨',150,155);
+for(let k=0;k<60;k++){x.fillStyle='#fff6';x.fillRect(Math.random()*300,Math.random()*300,2,2)}
+let down=false,n=0;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]}
+function sc(e){if(!down||window.scDone)return;const[a,b]=pos(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(a,b,22,0,7);x.fill();
+ if(++n%8===0)check()}
+function check(){const d=x.getImageData(0,0,300,300).data;let c=0;for(let p=3;p<d.length;p+=64)if(d[p]===0)c++;
+ if(c/(d.length/64)>.5){window.scDone=true;cv.style.opacity=0;document.getElementById('scT').textContent='เจอแล้วครับ! แตะเพื่อไปต่อ 💗';burst()}}
+cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);sc(e)});
+cv.addEventListener('pointermove',sc);
+cv.addEventListener('pointerup',()=>down=false);cv.addEventListener('pointercancel',()=>down=false);
+})();
+show(0);
+}
+(async function(){
+  const id=new URLSearchParams(location.search).get('id')||'';
+  const T=document.getElementById('loadT');
+  if(!/^[a-z0-9]{6,12}$/.test(id)){T.textContent='ไม่พบการ์ดนี้ ลิงก์อาจไม่ถูกต้อง';return}
+  try{
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/wishcard-af648/databases/(default)/documents/cards/'+id+'?key=AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY');
+    if(!r.ok)throw 0;
+    const f=(await r.json()).fields||{};
+    const v=k=>f[k]&&f[k].stringValue||'';
+    document.getElementById('wishP').textContent=v('wish')||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ';
+    const p=v('photo');
+    if(p)document.getElementById('ph').src=p;else document.getElementById('sc').remove();
+    document.getElementById('load').remove();
+    start(v('name')||'คนพิเศษ');
+  }catch(e){T.textContent='เปิดการ์ดไม่ได้ ลองใหม่อีกครั้งนะ'}
+})();
+</script>
+</body>
+</html>
