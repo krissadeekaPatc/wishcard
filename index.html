@@ -177,10 +177,10 @@ x.fillStyle='#8a7bb0';x.font='500 22px Mitr';x.textAlign='center';x.fillText('�
 for(let k=0;k<60;k++){x.fillStyle='#fff6';x.fillRect(Math.random()*300,Math.random()*300,2,2)}
 let down=false,n=0;
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]}
-function sc(e){if(!down||window.scDone)return;const[a,b]=pos(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(a,b,22,0,7);x.fill();
- if(++n%8===0)check()}
+function sc(e){if(!down||window.scDone)return;const[a,b]=pos(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(a,b,34,0,7);x.fill();
+ if(++n%4===0)check()}
 function check(){const d=x.getImageData(0,0,300,300).data;let c=0;for(let p=3;p<d.length;p+=64)if(d[p]===0)c++;
- if(c/(d.length/64)>.5){window.scDone=true;cv.style.opacity=0;document.getElementById('scT').textContent='เจอแล้วครับ! แตะเพื่อไปต่อ 💗';burst()}}
+ if(c/(d.length/64)>.25){window.scDone=true;cv.style.opacity=0;document.getElementById('scT').textContent='เจอแล้วครับ! แตะเพื่อไปต่อ 💗';burst()}}
 cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);sc(e)});
 cv.addEventListener('pointermove',sc);
 cv.addEventListener('pointerup',()=>down=false);cv.addEventListener('pointercancel',()=>down=false);
