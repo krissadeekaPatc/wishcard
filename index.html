@@ -58,7 +58,7 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
 
   <div class="slide">
     <div class="emoji">💌</div>
-    <div class="tag">มีของขวัญมาให้</div>
+    <div class="tag">22 / 12 / 26</div>
     <h1>Hey, <em class="nm"></em></h1>
     <p>แตะที่จอเพื่อเปิดดูนะ</p>
     <div class="hint">แตะด้านขวาเพื่อไปต่อ →</div>
@@ -72,32 +72,40 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
 
   <div class="slide">
     <div class="glass">
-      <div class="emoji" style="font-size:56px">🌷</div>
-      <h1 style="font-size:30px">ขอบคุณนะ</h1>
-      <p>ขอบคุณที่อยู่ข้างกัน<br>ขอบคุณที่ใจดี<br>และขอบคุณที่เป็นเธอแบบนี้</p>
+      <div class="emoji" style="font-size:56px">🎉</div>
+      <h1 style="font-size:28px">HAPPY BIRTHDAY<br>นะครับคนสวย</h1>
+      <p>22 / 12 / 26<br>วันนี้เป็นวันของเธอเลย 🥳</p>
     </div>
   </div>
 
   <div class="slide">
     <div class="glass">
-      <div class="emoji" style="font-size:56px">☀️</div>
-      <h1 style="font-size:30px">วันนี้ของเธอ</h1>
-      <p>ขอให้ยิ้มได้ทั้งวัน<br>กินของอร่อยๆ<br>และมีแต่เรื่องดีๆ เข้ามา</p>
+      <div class="emoji" style="font-size:56px">🌈</div>
+      <h1 style="font-size:28px">ขอให้ปีนี้...</h1>
+      <p>เป็นปีที่มีความสุขมากๆ<br>ไม่เจอเรื่องทุกข์ใจเลยสักเรื่อง</p>
     </div>
   </div>
 
   <div class="slide">
     <div class="glass">
       <div class="emoji" style="font-size:56px">🍀</div>
-      <h1 style="font-size:30px">ขอพรให้เธอ</h1>
-      <p>สุขภาพแข็งแรง<br>สมหวังทุกอย่าง<br>และมีเราอยู่ข้างๆ เสมอ</p>
+      <h1 style="font-size:28px">สบายกาย สบายใจ</h1>
+      <p>มีความสุขที่สุดไปเลย<br>ยิ้มได้ทุกวัน 😊</p>
+    </div>
+  </div>
+
+  <div class="slide">
+    <div class="glass">
+      <div class="emoji" style="font-size:56px">💰</div>
+      <h1 style="font-size:28px">มีเงิน มีทอง</h1>
+      <p>มีมิตรสหายดีๆ รอบตัว<br>มีแต่คนน่ารักอยู่ข้างๆ 🫶</p>
     </div>
   </div>
 
   <div class="slide" data-hold data-end>
     <div class="emoji">💖</div>
     <h1>Happy<br>Birthday<br><em class="nm"></em></h1>
-    <p>รักเธอนะ วันนี้ พรุ่งนี้<br>และทุกวันเลย 🎂</p>
+    <p>22 / 12 / 26<br>ขอให้เป็นปีที่ดีที่สุดของเธอนะ 🎂</p>
     <button class="pill" id="again">โปรยหัวใจอีกที ✨</button>
   </div>
 </div>
@@ -107,7 +115,7 @@ const NAME=new URLSearchParams(location.search).get('name')||'LHING';
 document.querySelectorAll('.nm').forEach(e=>e.textContent=NAME);
 const app=document.getElementById('app'),slides=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars');
 const BG=['linear-gradient(160deg,#ff8fb8,#c77dff)','linear-gradient(160deg,#ffb36b,#ff6fa5)','linear-gradient(160deg,#ff9ec4,#9b8cff)',
-'linear-gradient(160deg,#ffcf70,#ff8fa3)','linear-gradient(160deg,#7fd8be,#8f9bff)','linear-gradient(160deg,#ff6fa5,#7b5cff)'];
+'linear-gradient(160deg,#ffcf70,#ff8fa3)','linear-gradient(160deg,#7fd8be,#8f9bff)','linear-gradient(160deg,#ffb36b,#ff8fa3)','linear-gradient(160deg,#ff6fa5,#7b5cff)'];
 const DUR=6000;let i=0,timer;
 slides.forEach(()=>bars.insertAdjacentHTML('beforeend','<i><b></b></i>'));
 function show(n){
