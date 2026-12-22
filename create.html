@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff9ec4">
+<title>สร้างการ์ดอวยพรของคุณเอง</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Mitr',sans-serif;min-height:100dvh;color:#4a1d3d;background:linear-gradient(160deg,#ffe3ee,#e9dcff);display:flex;justify-content:center}
+.wrap{width:100%;max-width:480px;padding:max(20px,env(safe-area-inset-top)) 20px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.logo{font-weight:600;font-size:20px;color:#d6336c}
+.top a{color:#7a4a6b;font-size:14px;text-decoration:none}
+.steps{display:flex;gap:6px;margin-bottom:22px}
+.steps i{flex:1;height:5px;border-radius:5px;background:#fff9}
+.steps i.on{background:#ff6fa5}
+h1{font-size:28px;font-weight:600;line-height:1.25;margin-bottom:6px}
+.sub{font-weight:300;opacity:.8;margin-bottom:20px}
+.card{background:#ffffffcc;border-radius:24px;padding:20px;box-shadow:0 14px 34px #c2679a2e;margin-bottom:16px}
+label{display:block;font-size:14px;margin:14px 0 6px;font-weight:500}
+label:first-child{margin-top:0}
+input[type=text],textarea{width:100%;font:300 16px 'Mitr';border:2px solid #f3c6dc;border-radius:14px;padding:12px 14px;background:#fff;color:#4a1d3d;outline:none}
+input:focus,textarea:focus{border-color:#ff6fa5}
+textarea{resize:none;height:110px}
+.up{display:flex;align-items:center;justify-content:center;gap:8px;border:2px dashed #f3a7c9;border-radius:14px;height:96px;color:#d6336c;cursor:pointer;overflow:hidden;background:#fff}
+.up img{width:100%;height:100%;object-fit:cover}
+.btn{width:100%;font:500 18px 'Mitr';border:0;border-radius:99px;padding:15px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff;box-shadow:0 12px 28px #ff6fa555;cursor:pointer;margin-top:6px}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:#fff;color:#d6336c;box-shadow:none;border:2px solid #f3c6dc}
+.pv{border-radius:24px;padding:28px 20px;text-align:center;color:#fff;background:linear-gradient(160deg,#ff8fb8,#c77dff);box-shadow:0 14px 34px #c2679a44;margin-bottom:16px}
+.pv .ph{width:110px;height:110px;border-radius:50%;margin:0 auto 12px;border:4px solid #fff;overflow:hidden;background:#fff4;display:flex;align-items:center;justify-content:center;font-size:44px}
+.pv .ph img{width:100%;height:100%;object-fit:cover}
+.pv h2{font-size:26px;font-weight:600}
+.pv p{font-weight:300;line-height:1.8;margin-top:8px;white-space:pre-line}
+.plan{position:relative;border:2px solid #f3c6dc;border-radius:20px;padding:18px;margin-bottom:12px;background:#fff}
+.plan.pro{border-color:#ff6fa5}
+.plan h3{font-size:19px}
+.price{font-size:26px;font-weight:600;color:#d6336c;margin:4px 0 8px}
+.price small{font-size:13px;font-weight:300;opacity:.7}
+.plan ul{list-style:none;font-weight:300;line-height:1.9;font-size:15px}
+.badge{position:absolute;top:-11px;right:16px;background:#ff6fa5;color:#fff;font-size:12px;padding:3px 12px;border-radius:99px}
+.soon{text-align:center;padding-top:30px}
+.soon .big{font-size:80px;animation:b 2s infinite}
+@keyframes b{50%{transform:translateY(-10px)}}
+.note{font-size:12px;opacity:.6;text-align:center;margin-top:14px;line-height:1.6}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="logo">💌 Wishcard</span><a href="./">← กลับ</a></div>
+  <div class="steps"><i class="on"></i><i></i><i></i></div>
+
+  <!-- ขั้น 1: กรอกข้อมูล -->
+  <div id="p1">
+    <h1>สร้างการ์ดของคุณเอง ✨</h1>
+    <p class="sub">กรอกไม่กี่ช่อง ได้ลิงก์และ QR ไปให้คนพิเศษ</p>
+    <div class="card">
+      <label>ชื่อคนที่จะส่งให้</label>
+      <input type="text" id="n" maxlength="30" placeholder="เช่น คุณหลิง">
+      <label>คำอวยพร</label>
+      <textarea id="w" maxlength="200" placeholder="พิมพ์คำอวยพรของคุณที่นี่ครับ"></textarea>
+      <label>รูปภาพ (ถ้ามี)</label>
+      <label class="up" for="f" id="upl">📷 แตะเพื่อเลือกรูป</label>
+      <input type="file" id="f" accept="image/*" hidden>
+    </div>
+    <button class="btn" onclick="toPreview()">ดูตัวอย่างการ์ด →</button>
+  </div>
+
+  <!-- ขั้น 2: ตัวอย่าง + แพ็กเกจ -->
+  <div id="p2" class="hide">
+    <h1>ตัวอย่างการ์ดของคุณ 🎀</h1>
+    <p class="sub">หน้าตาจริงจะมีเอฟเฟกต์เป่าเทียนและขูดรางวัลด้วยครับ</p>
+    <div class="pv"><div class="ph" id="pvph">🥰</div><h2 id="pvn"></h2><p id="pvw"></p></div>
+    <h1 style="font-size:22px;margin:22px 0 12px">เลือกแพ็กเกจ</h1>
+    <div class="plan"><h3>Free</h3><div class="price">฿0</div>
+      <ul><li>✓ 1 การ์ด ลิงก์มีอายุ 7 วัน</li><li>✓ ธีมพื้นฐาน</li></ul></div>
+    <div class="plan pro"><span class="badge">ยอดนิยม</span><h3>Plus</h3><div class="price">฿49 <small>ต่อการ์ด</small></div>
+      <ul><li>✓ ลิงก์อยู่ตลอดไป + QR Code สวยๆ</li><li>✓ ใส่รูปและเพลงได้</li><li>✓ ขูดรางวัล + เป่าเทียน</li></ul></div>
+    <button class="btn" onclick="toSoon()">ไปต่อ →</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="show(1)">← แก้ไข</button>
+  </div>
+
+  <!-- ขั้น 3: ชำระเงิน = Coming soon -->
+  <div id="p3" class="hide soon">
+    <div class="big">🚧</div>
+    <h1>การชำระเงิน<br>Coming soon</h1>
+    <p class="sub">ระบบสั่งซื้อกำลังเตรียมอยู่ครับ<br>ตอนนี้ยังสร้างการ์ดจริงไม่ได้ ขอบคุณที่ลองใช้นะครับ 💗</p>
+    <div class="card" style="text-align:left">
+      <b>ระหว่างนี้ใช้อะไรได้บ้าง?</b>
+      <p style="font-weight:300;line-height:1.9;margin-top:6px">ดูการ์ดตัวอย่างฉบับเต็มได้ที่หน้าแรก แล้วบอกเราว่าอยากได้ฟีเจอร์ไหนครับ</p>
+    </div>
+    <button class="btn" onclick="location.href='./'">ดูการ์ดตัวอย่างอีกครั้ง 🎂</button>
+    <button class="btn ghost" style="margin-top:10px" onclick="show(1)">เริ่มใหม่</button>
+    <p class="note">หน้านี้เป็นตัวอย่างหน้าตาเท่านั้น ยังไม่ได้เก็บข้อมูลหรือรับชำระเงินจริง<br>ข้อมูลที่กรอกอยู่ในเครื่องของคุณเท่านั้นครับ</p>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);let img='';
+$('f').addEventListener('change',e=>{
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{img=r.result;$('upl').innerHTML='<img src="'+img+'">'};r.readAsDataURL(f);
+});
+function show(n){
+  [1,2,3].forEach(k=>$('p'+k).classList.toggle('hide',k!==n));
+  document.querySelectorAll('.steps i').forEach((b,k)=>b.classList.toggle('on',k<n));
+  scrollTo(0,0);
+}
+function toPreview(){
+  const n=$('n').value.trim()||'คนพิเศษ',w=$('w').value.trim()||'สุขสันต์วันเกิดนะครับ ขอให้มีความสุขมากๆ';
+  $('pvn').textContent='Happy Birthday '+n;$('pvw').textContent=w;
+  $('pvph').innerHTML=img?'<img src="'+img+'">':'🥰';
+  show(2);
+}
+function toSoon(){show(3)}
+</script>
+</body>
+</html>
