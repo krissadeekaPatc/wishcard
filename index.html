@@ -149,7 +149,7 @@ function show(n){
 }
 app.addEventListener('click',e=>{
   if(e.target.closest('#cake,#again'))return;
-  if(i===slides.indexOf(document.getElementById('sc'))&&!window.scDone)return;
+  if(e.target.closest('#scWrap')&&!window.scDone)return;
   if(slides[i].id==='x')return;
   if(i===1&&!blown)return; // ต้องเป่าเทียนก่อน
   show(e.clientX<innerWidth/2&&app.clientWidth<=480?i-1:(e.clientX-app.getBoundingClientRect().left<app.clientWidth/3?i-1:i+1));
