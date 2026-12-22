@@ -94,15 +94,27 @@ async function load(){
     if(r.status===401||r.status===403){sessionStorage.removeItem('wc_tok');$('login').classList.remove('hide');$('main').classList.add('hide');$('err').textContent='กรุณาเข้าสู่ระบบอีกครั้ง';return}
     const d=await r.json();docs=docs.concat(d.documents||[]);pageToken=d.nextPageToken||'';
   }while(pageToken);
+  let ev=[];pageToken='';
+  do{
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/events?pageSize=300'+(pageToken?'&pageToken='+pageToken:''),{headers:{Authorization:'Bearer '+tok}});
+    const d=await r.json();ev=ev.concat(d.documents||[]);pageToken=d.nextPageToken||'';
+  }while(pageToken);
+  const st={};ev.forEach(x=>{const f=x.fields||{},vw=f.view&&f.view.stringValue,sp=f.step&&f.step.stringValue;if(vw&&sp)(st[vw]=st[vw]||[]).push(sp)});
   $('login').classList.add('hide');$('main').classList.remove('hide');
-  const v=docs.map(x=>{const f=x.fields||{},o={};for(const k in f)o[k]=f[k].stringValue??f[k].integerValue??f[k].timestampValue??'';o.at=new Date(o.at);return o}).sort((a,b)=>b.at-a.at);
+  const v=docs.map(x=>{const f=x.fields||{},o={id:x.name.split('/').pop()};for(const k in f)o[k]=f[k].stringValue??f[k].integerValue??f[k].timestampValue??'';o.at=new Date(o.at);return o}).sort((a,b)=>b.at-a.at);
   const by={};v.forEach(o=>{(by[o.vid]=by[o.vid]||[]).push(o)});
   const devs=Object.values(by),people=devs.filter(d=>!bot(d[0]));
   $('k1').textContent=people.reduce((a,d)=>a+d.length,0);$('k2').textContent=people.length;$('k3').textContent=people.filter(d=>d.length>1).length;
+  // เล่นถึงไหน: หน้าไกลสุด / จำนวนหน้าทั้งหมด + เป่าเทียน + ขูดรูป
+  const prog=o=>{const a=st[o.id]||[];let mx=0,tot=0;a.forEach(x=>{const m=x.match(/^s(\d+)\/(\d+)$/);if(m){mx=Math.max(mx,+m[1]);tot=+m[2]}});
+    return {mx,tot,done:tot>0&&mx>=tot,cake:a.includes('cake'),scr:a.includes('scratch')}};
+  const pTxt=o=>{const g=prog(o);if(!g.tot)return '<span class="sub">ไม่มีข้อมูล</span>';
+    return (g.done?'<span class="tag" style="background:#d3f9d8;color:#2b8a3e">✅ ดูจบ</span>':'<span class="tag">ถึงหน้า '+g.mx+'/'+g.tot+'</span>')
+      +' <span class="sub">'+(g.cake?'🎂 เป่าแล้ว':'🎂 ยังไม่เป่า')+' · '+(g.scr?'🎟️ ขูดแล้ว':'🎟️ ยังไม่ขูด')+'</span>'};
   const t=d=>d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-  $('dev').innerHTML='<tr><th>เครื่อง</th><th>ครั้ง</th><th>ครั้งแรก</th><th>ล่าสุด</th></tr>'+devs.sort((a,b)=>b[0].at-a[0].at).map(d=>{
-    const o=d[0];return '<tr><td><b>'+esc(guess(o))+'</b><div class="sub">'+esc(o.os)+' · '+esc(o.browser)+' · '+esc(o.loc)+' · ID '+esc(o.vid.slice(0,6))+'</div></td><td>'+d.length+(d.length>1?' <span class="tag">ซ้ำ</span>':'')+'</td><td>'+t(d[d.length-1].at)+'</td><td>'+t(o.at)+'</td></tr>'}).join('');
-  $('log').innerHTML='<tr><th>เวลา</th><th>เครื่อง</th><th>หน้า</th><th>IP</th></tr>'+v.map(o=>'<tr><td>'+t(o.at)+'</td><td>'+esc(guess(o))+' <span class="sub">#'+esc(o.n)+'</span></td><td>'+esc(o.page)+(o.card?' <span class="sub">'+esc(o.card)+'</span>':'')+'</td><td class="sub">'+esc(o.ip)+'</td></tr>').join('');
+  $('dev').innerHTML='<tr><th>เครื่อง</th><th>ครั้ง</th><th>ดูจบไหม</th><th>ล่าสุด</th></tr>'+devs.sort((a,b)=>b[0].at-a[0].at).map(d=>{
+    const o=d[0];return '<tr><td><b>'+esc(guess(o))+'</b><div class="sub">'+esc(o.os)+' · '+esc(o.browser)+' · '+esc(o.loc)+' · ID '+esc(o.vid.slice(0,6))+'</div></td><td>'+d.length+(d.length>1?' <span class="tag">ซ้ำ</span>':'')+'</td><td>'+(d.some(x=>prog(x).done)?'<span class="tag" style="background:#d3f9d8;color:#2b8a3e">✅ ดูจบ</span>':pTxt(d.reduce((b,x)=>prog(x).mx>prog(b).mx?x:b,d[0])))+'</td><td>'+t(o.at)+'<div class="sub">ครั้งแรก '+t(d[d.length-1].at)+'</div></td></tr>'}).join('');
+  $('log').innerHTML='<tr><th>เวลา</th><th>เครื่อง</th><th>เล่นถึงไหน</th><th>IP</th></tr>'+v.map(o=>'<tr><td>'+t(o.at)+'</td><td>'+esc(guess(o))+' <span class="sub">#'+esc(o.n)+'</span></td><td>'+pTxt(o)+(o.card?' <span class="sub">การ์ด '+esc(o.card)+'</span>':'')+'</td><td class="sub">'+esc(o.ip)+'</td></tr>').join('');
 }
 if(tok)load();
 </script>

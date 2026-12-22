@@ -108,6 +108,7 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
 <div id="load" style="position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:#1c1022;color:#fff;font-family:Mitr,sans-serif;text-align:center;padding:24px">
   <div style="font-size:60px">💌</div><div id="loadT">กำลังเปิดการ์ด...</div>
 </div>
+<script>window.wcQ=[];window.wcStep=function(x){window.wcQ&&wcQ.push(x)};</script>
 <script>
 function start(NAME){
 document.querySelectorAll('.nm').forEach(e=>e.textContent=NAME);
@@ -119,6 +120,7 @@ slides.forEach(()=>bars.insertAdjacentHTML('beforeend','<i><b></b></i>'));
 function show(n){
   i=Math.max(0,Math.min(slides.length-1,n));clearTimeout(timer);
   slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  window.wcStep&&wcStep('s'+(i+1)+'/'+slides.length);
   app.style.setProperty('--bg',BG[i]);
   [...bars.children].forEach((b,k)=>{b.className=k<i?'done':'';b.firstChild.style.animation='none'});
   const hold=slides[i].hasAttribute('data-hold');
@@ -136,7 +138,7 @@ app.addEventListener('click',e=>{
   show(e.clientX<innerWidth/2&&app.clientWidth<=480?i-1:(e.clientX-app.getBoundingClientRect().left<app.clientWidth/3?i-1:i+1));
 });
 document.getElementById('cake').addEventListener('click',()=>{
-  if(blown)return;blown=true;const c=document.getElementById('cake');c.textContent='🍰';fx('💨');
+  if(blown)return;blown=true;window.wcStep&&wcStep('cake');const c=document.getElementById('cake');c.textContent='🍰';fx('💨');
   document.getElementById('cakeT').textContent='เย้! ขอพรสำเร็จแล้วครับ 🎉';burst();
   setTimeout(()=>show(2),1800);
 });
@@ -158,7 +160,7 @@ function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300
 function sc(e){if(!down||window.scDone)return;const[a,b]=pos(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(a,b,34,0,7);x.fill();
  if(++n%4===0)check()}
 function check(){const d=x.getImageData(0,0,300,300).data;let c=0;for(let p=3;p<d.length;p+=64)if(d[p]===0)c++;
- if(c/(d.length/64)>.25){window.scDone=true;cv.style.opacity=0;document.getElementById('scT').textContent='เจอแล้วครับ! แตะเพื่อไปต่อ 💗';burst()}}
+ if(c/(d.length/64)>.25){window.scDone=true;window.wcStep&&wcStep('scratch');cv.style.opacity=0;document.getElementById('scT').textContent='เจอแล้วครับ! แตะเพื่อไปต่อ 💗';burst()}}
 cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);sc(e)});
 cv.addEventListener('pointermove',sc);
 cv.addEventListener('pointerup',()=>down=false);cv.addEventListener('pointercancel',()=>down=false);
