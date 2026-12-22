@@ -164,7 +164,7 @@ async function save(){
         updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],
         currentDocument:{exists:false}}]})});
     if(!r.ok)throw new Error(await r.text());
-    url=location.origin+'/card.html?id='+id;
+    url=new URL('card.html?id='+id,location.href).href;
     $('lnk').value=url;
     const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createImgTag(8,8);
     show(3);
