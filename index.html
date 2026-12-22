@@ -47,6 +47,11 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
 .pill:active{transform:scale(.95)}
 .ps{font-size:14px;margin-top:14px;opacity:0;transition:opacity 1.5s 3s}
 .on .ps{opacity:.9}
+#scWrap{position:relative;width:300px;height:300px;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px #0004;border:3px solid #fff8}
+.under{position:absolute;inset:0;background:#fff;color:#d6336c;display:flex;align-items:center;justify-content:center;text-align:center;font-size:22px;line-height:1.6}
+.under img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.under small{font-size:12px;opacity:.6}
+#scratch{position:absolute;inset:0;touch-action:none;cursor:crosshair;transition:opacity .8s}
 .fx{position:absolute;pointer-events:none;z-index:5;animation:rise linear forwards}
 @keyframes rise{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
 .fall{animation:fall linear forwards}
@@ -104,6 +109,15 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
     </div>
   </div>
 
+  <div class="slide" data-hold id="sc">
+    <div class="tag">มีอะไรซ่อนอยู่ครับ</div>
+    <div id="scWrap">
+      <div class="under"><img src="photo.jpg" alt="" onload="this.nextElementSibling.style.display='none'" onerror="this.remove()"><span>🎟️<br>ของพิเศษสำหรับคุณครับ<br><small>ใส่รูปแทนที่นี่ได้</small></span></div>
+      <canvas id="scratch" width="300" height="300"></canvas>
+    </div>
+    <h1 id="scT" style="font-size:24px;margin-top:22px">ลองใช้นิ้วขูดดูนะครับ 👆</h1>
+  </div>
+
   <div class="slide" data-hold data-end>
     <div class="emoji">💖</div>
     <h1>Happy<br>Birthday<br><em class="nm"></em></h1>
@@ -118,7 +132,7 @@ const NAME=new URLSearchParams(location.search).get('name')||'คุณหลิ
 document.querySelectorAll('.nm').forEach(e=>e.textContent=NAME);
 const app=document.getElementById('app'),slides=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars');
 const BG=['linear-gradient(160deg,#ff8fb8,#c77dff)','linear-gradient(160deg,#ffb36b,#ff6fa5)','linear-gradient(160deg,#ff9ec4,#9b8cff)',
-'linear-gradient(160deg,#ffcf70,#ff8fa3)','linear-gradient(160deg,#7fd8be,#8f9bff)','linear-gradient(160deg,#ffb36b,#ff8fa3)','linear-gradient(160deg,#ff6fa5,#7b5cff)'];
+'linear-gradient(160deg,#ffcf70,#ff8fa3)','linear-gradient(160deg,#7fd8be,#8f9bff)','linear-gradient(160deg,#ffb36b,#ff8fa3)','linear-gradient(160deg,#9b8cff,#ff8fb8)','linear-gradient(160deg,#ff6fa5,#7b5cff)'];
 const DUR=6000;let i=0,timer,blown=false;
 slides.forEach(()=>bars.insertAdjacentHTML('beforeend','<i><b></b></i>'));
 function show(n){
@@ -134,6 +148,7 @@ function show(n){
 }
 app.addEventListener('click',e=>{
   if(e.target.closest('#cake,#again'))return;
+  if(i===slides.indexOf(document.getElementById('sc'))&&!window.scDone)return;
   if(slides[i].id==='x')return;
   if(i===1&&!blown)return; // ต้องเป่าเทียนก่อน
   show(e.clientX<innerWidth/2&&app.clientWidth<=480?i-1:(e.clientX-app.getBoundingClientRect().left<app.clientWidth/3?i-1:i+1));
@@ -149,6 +164,23 @@ function fx(e,cls){const d=document.createElement('div');d.className='fx '+(cls|
   d.style.animationDuration=(3+Math.random()*3)+'s';app.appendChild(d);setTimeout(()=>d.remove(),6500)}
 function burst(){for(let k=0;k<45;k++)setTimeout(()=>fx(['💗','💖','💕','🌸','✨','🎈','🎉'][Math.random()*7|0]),k*45)}
 setInterval(()=>fx(['💗','✨','🌸'][Math.random()*3|0]),1400);
+
+(function(){
+const cv=document.getElementById('scratch'),x=cv.getContext('2d');
+const g=x.createLinearGradient(0,0,300,300);g.addColorStop(0,'#d9d2e9');g.addColorStop(.5,'#f3eefc');g.addColorStop(1,'#bfb3dd');
+x.fillStyle=g;x.fillRect(0,0,300,300);
+x.fillStyle='#8a7bb0';x.font='500 22px Mitr';x.textAlign='center';x.fillText('ขูดตรงนี้ครับ ✨',150,155);
+for(let k=0;k<60;k++){x.fillStyle='#fff6';x.fillRect(Math.random()*300,Math.random()*300,2,2)}
+let down=false,n=0;
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*300/r.width,(e.clientY-r.top)*300/r.height]}
+function sc(e){if(!down||window.scDone)return;const[a,b]=pos(e);x.globalCompositeOperation='destination-out';x.beginPath();x.arc(a,b,22,0,7);x.fill();
+ if(++n%8===0)check()}
+function check(){const d=x.getImageData(0,0,300,300).data;let c=0;for(let p=3;p<d.length;p+=64)if(d[p]===0)c++;
+ if(c/(d.length/64)>.5){window.scDone=true;cv.style.opacity=0;document.getElementById('scT').textContent='เจอแล้วครับ! แตะเพื่อไปต่อ 💗';burst()}}
+cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);sc(e)});
+cv.addEventListener('pointermove',sc);
+cv.addEventListener('pointerup',()=>down=false);cv.addEventListener('pointercancel',()=>down=false);
+})();
 show(0);
 </script>
 </body>
