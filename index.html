@@ -69,7 +69,7 @@ display:flex;align-items:center;justify-content:center;font-size:5rem;background
 
 <script>
 // ใส่ชื่อแฟนได้ที่นี่ หรือเปิดลิงก์แบบ ?name=ชื่อ
-const NAME = new URLSearchParams(location.search).get('name') || '';
+const NAME = new URLSearchParams(location.search).get('name') || 'LHING';
 document.getElementById('nm').textContent = NAME;
 
 function go(id){
