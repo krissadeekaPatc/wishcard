@@ -60,6 +60,20 @@
       ref: { stringValue: cut(document.referrer, 200) }
     };
     const id = Date.now().toString(36) + vid.slice(0, 6);
+    // บันทึกว่าเล่นไปถึงไหน (หน้า / เป่าเทียน / ขูดรูป) ครั้งละ 1 ขั้น ไม่ซ้ำ
+    const sent = new Set(), q = (window.wcQ || []);
+    window.wcStep = function (step) {
+      step = cut(step, 20);
+      if (sent.has(step)) return; sent.add(step);
+      fetch('https://firestore.googleapis.com/v1/projects/' + P + '/databases/(default)/documents:commit?key=' + K, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ writes: [{
+          update: { name: 'projects/' + P + '/databases/(default)/documents/events/' + id + '_' + step.replace(/[^a-z0-9]/gi, '-'),
+            fields: { view: { stringValue: id }, vid: { stringValue: cut(vid, 40) }, step: { stringValue: step } } },
+          updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+          currentDocument: { exists: false } }] })
+      }).catch(function () {});
+    };
     await fetch('https://firestore.googleapis.com/v1/projects/' + P + '/databases/(default)/documents:commit?key=' + K, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
       body: JSON.stringify({ writes: [{
@@ -67,5 +81,6 @@
         updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
         currentDocument: { exists: false } }] })
     });
+    (window.wcQ || []).forEach(s => window.wcStep(s)); window.wcQ = null;
   } catch (e) {}
 })();

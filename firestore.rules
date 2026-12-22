@@ -41,6 +41,16 @@ service cloud.firestore {
         && request.resource.data.ref is string && request.resource.data.ref.size() <= 200
         && request.resource.data.at == request.time;
     }
+    // ขั้นที่เล่นถึง: สร้างอย่างเดียว อ่านได้เฉพาะแอดมิน
+    match /events/{eventId} {
+      allow read: if request.auth != null && request.auth.uid == 'Z1GukQ1L6SdMyzp2PfbWUb5OFKA3';
+      allow update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['view', 'vid', 'step', 'at'])
+        && request.resource.data.view is string && request.resource.data.view.size() <= 40
+        && request.resource.data.vid is string && request.resource.data.vid.size() <= 40
+        && request.resource.data.step is string && request.resource.data.step.size() <= 20
+        && request.resource.data.at == request.time;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
