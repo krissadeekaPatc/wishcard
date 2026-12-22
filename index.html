@@ -9,14 +9,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Mitr',sans-serif;min-height:100vh;color:#7a2e4d;
+html{-webkit-text-size-adjust:100%}body{-webkit-tap-highlight-color:transparent;font-family:'Mitr',sans-serif;min-height:100vh;color:#7a2e4d;
 background:linear-gradient(160deg,#ffe3ee,#ffd1e3 45%,#e9d5ff);overflow-x:hidden;text-align:center}
-section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;position:relative;z-index:2}
-h1{font-size:2.2rem;font-weight:500;margin:12px 0}
+section{width:100%;max-width:480px;margin:0 auto;min-height:100vh;min-height:100dvh;padding-top:max(32px,env(safe-area-inset-top))!important;padding-bottom:max(32px,env(safe-area-inset-bottom))!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;position:relative;z-index:2}
+h1{font-size:clamp(1.6rem,7vw,2.2rem);font-weight:500;margin:12px 0}
 p{font-weight:300;line-height:1.8;font-size:1.05rem}
 .big{font-size:5rem;animation:bounce 1.6s infinite}
 @keyframes bounce{50%{transform:translateY(-14px)}}
-button{font-family:inherit;font-size:1.1rem;border:0;border-radius:999px;padding:14px 30px;margin-top:22px;
+button{min-height:48px;font-family:inherit;font-size:1.1rem;border:0;border-radius:999px;padding:14px 30px;margin-top:22px;
 background:#ff6fa5;color:#fff;box-shadow:0 8px 20px #ff6fa566;cursor:pointer;transition:.2s}
 button:active{transform:scale(.94)}
 .hide{display:none}
