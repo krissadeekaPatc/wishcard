@@ -38,7 +38,7 @@ th{font-weight:500;opacity:.7;font-size:13px}
 
 <div id="main" class="hide">
   <div class="row"><h1>📊 ใครเข้ามาดูบ้าง</h1><button onclick="load()">รีเฟรช</button></div>
-  <div class="kpi"><div><b id="k1">0</b><span>เปิดทั้งหมด</span></div><div><b id="k2">0</b><span>เครื่องไม่ซ้ำ</span></div><div><b id="k3">0</b><span>เครื่องที่กลับมาดูซ้ำ</span></div></div>
+  <div class="kpi"><div><b id="k1">0</b><span>เปิดทั้งหมด (ไม่นับบอท)</span></div><div><b id="k2">0</b><span>เครื่องไม่ซ้ำ</span></div><div><b id="k3">0</b><span>เครื่องที่กลับมาดูซ้ำ</span></div></div>
   <div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">แยกตามเครื่อง</h3><table id="dev"></table></div>
   <div class="card"><h3 style="margin-bottom:8px">ทุกครั้งที่เปิด (ล่าสุดก่อน)</h3><table id="log"></table></div>
   <p class="sub">เวลาเป็นเวลาไทย · iPhone บอกรุ่นไม่ได้ (Apple ไม่ให้) ใช้ขนาดจอช่วยเดา · เครื่องที่เปิดลิงก์ที่ลงท้าย ?notrack จะไม่ถูกนับ</p>
@@ -57,9 +57,33 @@ async function login(){
   tok=d.idToken;sessionStorage.setItem('wc_tok',tok);load();
 }
 const iphone={'375x667':'iPhone SE / 6–8','414x896':'iPhone XR / 11','375x812':'iPhone X / XS / 11 Pro / 12–13 mini','390x844':'iPhone 12 / 13 / 14','393x852':'iPhone 14 Pro / 15 / 16','428x926':'iPhone 12–14 Pro Max / Plus','430x932':'iPhone 14 Pro Max / 15 Plus / 15–16 Pro Max','402x874':'iPhone 16 Pro / 17','440x956':'iPhone 16–17 Pro Max'};
+// รหัสรุ่น Android -> ชื่อที่คนรู้จัก (ตัดตัวอักษรท้ายที่เป็นรหัสประเทศออกก่อนเทียบ)
+const android={
+ 'SM-S938':'Samsung Galaxy S25 Ultra','SM-S936':'Samsung Galaxy S25+','SM-S931':'Samsung Galaxy S25','SM-S937':'Samsung Galaxy S25 Edge',
+ 'SM-S928':'Samsung Galaxy S24 Ultra','SM-S926':'Samsung Galaxy S24+','SM-S921':'Samsung Galaxy S24','SM-S721':'Samsung Galaxy S24 FE',
+ 'SM-S918':'Samsung Galaxy S23 Ultra','SM-S916':'Samsung Galaxy S23+','SM-S911':'Samsung Galaxy S23','SM-S711':'Samsung Galaxy S23 FE',
+ 'SM-S908':'Samsung Galaxy S22 Ultra','SM-S906':'Samsung Galaxy S22+','SM-S901':'Samsung Galaxy S22',
+ 'SM-G998':'Samsung Galaxy S21 Ultra','SM-G996':'Samsung Galaxy S21+','SM-G991':'Samsung Galaxy S21','SM-G990':'Samsung Galaxy S21 FE',
+ 'SM-F966':'Samsung Galaxy Z Fold7','SM-F956':'Samsung Galaxy Z Fold6','SM-F946':'Samsung Galaxy Z Fold5','SM-F936':'Samsung Galaxy Z Fold4',
+ 'SM-F766':'Samsung Galaxy Z Flip7','SM-F741':'Samsung Galaxy Z Flip6','SM-F731':'Samsung Galaxy Z Flip5','SM-F721':'Samsung Galaxy Z Flip4',
+ 'SM-A566':'Samsung Galaxy A56','SM-A556':'Samsung Galaxy A55','SM-A546':'Samsung Galaxy A54','SM-A536':'Samsung Galaxy A53',
+ 'SM-A366':'Samsung Galaxy A36','SM-A356':'Samsung Galaxy A35','SM-A346':'Samsung Galaxy A34','SM-A256':'Samsung Galaxy A25',
+ 'SM-A266':'Samsung Galaxy A26','SM-A165':'Samsung Galaxy A16','SM-A166':'Samsung Galaxy A16 5G','SM-A155':'Samsung Galaxy A15','SM-A156':'Samsung Galaxy A15 5G',
+ 'SM-A065':'Samsung Galaxy A06','SM-A055':'Samsung Galaxy A05','SM-A057':'Samsung Galaxy A05s','SM-M556':'Samsung Galaxy M55',
+ 'SM-X':'Samsung Galaxy Tab',
+ '23090RA98':'Xiaomi Redmi Note 13 Pro+ 5G','2312DRA50':'Xiaomi Redmi Note 13 Pro 5G','23117RA68':'Xiaomi Redmi Note 13 Pro','2312DRAAB':'Xiaomi Redmi Note 13 5G','23129RAA4':'Xiaomi Redmi Note 13','23129RA5F':'Xiaomi Redmi Note 13','23124RA7E':'Xiaomi Redmi Note 13',
+ '24117RN76':'Xiaomi Redmi Note 14','24094RAD4':'Xiaomi Redmi Note 14 5G','24116RACC':'Xiaomi Redmi Note 14 Pro','24090RA29':'Xiaomi Redmi Note 14 Pro 5G','24115RA8E':'Xiaomi Redmi Note 14 Pro+ 5G',
+ 'Pixel':'Google Pixel'
+};
+function bot(v){return /HeadlessChrome|bot|crawler|spider/i.test(v.ua||'')||(/X11; Linux/.test(v.ua||'')&&v.tz==='UTC')}
 function guess(v){
+  if(bot(v))return '🤖 บอท/ระบบสแกนเว็บ';
   if(v.model==='iPhone'){const s=(v.screen||'').split('@')[0];return iphone[s]?'iPhone ('+iphone[s]+')':'iPhone'}
-  return v.model||'ไม่ทราบ';
+  const m=v.model||'';
+  if(m.startsWith('Pixel'))return 'Google '+m;
+  for(const k in android){if(m.toUpperCase().startsWith(k.toUpperCase()))return android[k]+' ('+m+')'}
+  if(/^SM-/.test(m))return 'Samsung ('+m+')';
+  return m||'ไม่ทราบ';
 }
 async function load(){
   let docs=[],pageToken='';
@@ -71,8 +95,8 @@ async function load(){
   $('login').classList.add('hide');$('main').classList.remove('hide');
   const v=docs.map(x=>{const f=x.fields||{},o={};for(const k in f)o[k]=f[k].stringValue??f[k].integerValue??f[k].timestampValue??'';o.at=new Date(o.at);return o}).sort((a,b)=>b.at-a.at);
   const by={};v.forEach(o=>{(by[o.vid]=by[o.vid]||[]).push(o)});
-  const devs=Object.values(by);
-  $('k1').textContent=v.length;$('k2').textContent=devs.length;$('k3').textContent=devs.filter(d=>d.length>1).length;
+  const devs=Object.values(by),people=devs.filter(d=>!bot(d[0]));
+  $('k1').textContent=people.reduce((a,d)=>a+d.length,0);$('k2').textContent=people.length;$('k3').textContent=people.filter(d=>d.length>1).length;
   const t=d=>d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   $('dev').innerHTML='<tr><th>เครื่อง</th><th>ครั้ง</th><th>ครั้งแรก</th><th>ล่าสุด</th></tr>'+devs.sort((a,b)=>b[0].at-a[0].at).map(d=>{
     const o=d[0];return '<tr><td><b>'+esc(guess(o))+'</b><div class="sub">'+esc(o.os)+' · '+esc(o.browser)+' · '+esc(o.loc)+' · ID '+esc(o.vid.slice(0,6))+'</div></td><td>'+d.length+(d.length>1?' <span class="tag">ซ้ำ</span>':'')+'</td><td>'+t(d[d.length-1].at)+'</td><td>'+t(o.at)+'</td></tr>'}).join('');
