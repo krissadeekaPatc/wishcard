@@ -52,6 +52,8 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
 .under img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
 .under small{font-size:12px;opacity:.6}
 #scratch{position:absolute;inset:0;touch-action:none;cursor:crosshair;transition:opacity .8s}
+#mk{position:absolute;right:14px;bottom:max(14px,env(safe-area-inset-bottom));z-index:20;font-size:11px;color:#fff;text-decoration:none;padding:6px 11px;border-radius:99px;background:#0002;border:1px solid #fff6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:opacity .6s}
+#mk.on{opacity:.9;pointer-events:auto}
 .fx{position:absolute;pointer-events:none;z-index:5;animation:rise linear forwards}
 @keyframes rise{to{transform:translateY(-110vh) rotate(30deg);opacity:0}}
 .fall{animation:fall linear forwards}
@@ -124,8 +126,8 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
     <p>22 / 12 / 26<br>ขอให้เป็นปีที่ดีที่สุดของคุณนะครับ 🎂</p>
     <p class="ps">ปล. 🍿 ถ้าวันสิ้นโลกมาถึงจริง<br>ขอให้คุณอยู่ข้างๆ ผมนะครับ 🌍💥<br>ก่อนถึงวันนั้น มีนัดอย่างหนึ่งรอคุณอยู่ครับ 👀</p>
     <button class="pill" id="again">โปรยหัวใจอีกทีครับ ✨</button>
-    <a class="pill" href="create.html" style="margin-top:12px;text-decoration:none;background:#ffffff33;color:#fff;border:1px solid #fff8;font-size:15px">💌 สร้างการ์ดของคุณเอง</a>
   </div>
+  <a id="mk" href="create.html">💌 สร้างการ์ดของคุณ</a>
 </div>
 
 <script>
@@ -146,9 +148,10 @@ function show(n){
     timer=setTimeout(()=>show(i+1),DUR);}
   else bars.children[i].className='done';
   if(slides[i].hasAttribute('data-end'))burst();
+  document.getElementById('mk').classList.toggle('on',slides[i].hasAttribute('data-end'));
 }
 app.addEventListener('click',e=>{
-  if(e.target.closest('#cake,#again'))return;
+  if(e.target.closest('#cake,#again,#mk'))return;
   if(e.target.closest('#scWrap')&&!window.scDone)return;
   if(slides[i].id==='x')return;
   if(i===1&&!blown)return; // ต้องเป่าเทียนก่อน
