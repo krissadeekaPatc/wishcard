@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>สุขสันต์วันเกิดนะ 🎂</title>
+<meta property="og:title" content="สุขสันต์วันเกิดนะ 🎂">
+<meta property="og:description" content="มีของขวัญเล็กๆ รออยู่ข้างใน 💌">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Mitr',sans-serif;min-height:100vh;color:#7a2e4d;
+background:linear-gradient(160deg,#ffe3ee,#ffd1e3 45%,#e9d5ff);overflow-x:hidden;text-align:center}
+section{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 20px;position:relative;z-index:2}
+h1{font-size:2.2rem;font-weight:500;margin:12px 0}
+p{font-weight:300;line-height:1.8;font-size:1.05rem}
+.big{font-size:5rem;animation:bounce 1.6s infinite}
+@keyframes bounce{50%{transform:translateY(-14px)}}
+button{font-family:inherit;font-size:1.1rem;border:0;border-radius:999px;padding:14px 30px;margin-top:22px;
+background:#ff6fa5;color:#fff;box-shadow:0 8px 20px #ff6fa566;cursor:pointer;transition:.2s}
+button:active{transform:scale(.94)}
+.hide{display:none}
+.heart{position:fixed;bottom:-40px;z-index:1;opacity:.7;animation:up linear forwards;pointer-events:none}
+@keyframes up{to{transform:translateY(-115vh) rotate(25deg);opacity:0}}
+.cake{font-size:7rem;cursor:pointer;position:relative}
+.flame{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:2.2rem;animation:flick .4s infinite alternate}
+@keyframes flick{to{transform:translateX(-50%) scale(1.15) rotate(6deg)}}
+.cards{display:grid;gap:16px;max-width:420px;width:100%;margin-top:18px}
+.card{background:#fffc;border-radius:22px;padding:20px;box-shadow:0 10px 24px #c2679a33;
+opacity:0;transform:translateY(24px);transition:.7s}
+.card.show{opacity:1;transform:none}
+.card b{display:block;font-size:1.5rem;margin-bottom:4px}
+.photo{width:210px;height:210px;border-radius:50%;border:6px solid #fff;box-shadow:0 10px 24px #c2679a55;
+display:flex;align-items:center;justify-content:center;font-size:5rem;background:#fff8}
+.small{font-size:.85rem;opacity:.7;margin-top:30px}
+</style>
+</head>
+<body>
+
+<!-- 1: เปิดซอง -->
+<section id="s1">
+  <div class="big">💌</div>
+  <h1>มีของขวัญมาให้นะ</h1>
+  <p>แตะปุ่มด้านล่างเพื่อเปิดดูน้า</p>
+  <button onclick="go('s2')">เปิดเลย 💗</button>
+</section>
+
+<!-- 2: เป่าเค้ก -->
+<section id="s2" class="hide">
+  <h1>สุขสันต์วันเกิดนะ <span id="nm"></span> 🎉</h1>
+  <p>ขอพรก่อนน้า แล้วแตะเค้กเพื่อเป่าเทียน</p>
+  <div class="cake" id="cake" onclick="blow()">🎂<span class="flame" id="flame">🔥</span></div>
+  <p id="hint" style="margin-top:14px">แตะที่เค้กเลย 👆</p>
+</section>
+
+<!-- 3: ข้อความ -->
+<section id="s3" class="hide">
+  <div class="photo">🥰</div>
+  <h1 style="margin-top:18px">ข้อความจากใจ</h1>
+  <div class="cards">
+    <div class="card"><b>🌷 ขอบคุณนะ</b><p>ขอบคุณที่อยู่ข้างกัน ขอบคุณที่ใจดี และขอบคุณที่เป็นเธอแบบนี้</p></div>
+    <div class="card"><b>☀️ วันของเธอ</b><p>ขอให้วันนี้เป็นวันที่ยิ้มได้ทั้งวัน กินของอร่อย และมีแต่เรื่องดีๆ</p></div>
+    <div class="card"><b>🍀 ขอพร</b><p>ขอให้สุขภาพแข็งแรง สมหวังทุกอย่าง และมีเราอยู่ข้างๆ เสมอ</p></div>
+    <div class="card"><b>💞 สุดท้ายนี้</b><p>รักเธอนะ วันนี้ พรุ่งนี้ และทุกวันเลย<br>สุขสันต์วันเกิดนะคนเก่งของเรา 🎂</p></div>
+  </div>
+  <button onclick="confetti()">โปรยหัวใจอีกที 💖</button>
+  <p class="small">ทำด้วยความรัก 💗</p>
+</section>
+
+<script>
+// ใส่ชื่อแฟนได้ที่นี่ หรือเปิดลิงก์แบบ ?name=ชื่อ
+const NAME = new URLSearchParams(location.search).get('name') || '';
+document.getElementById('nm').textContent = NAME;
+
+function go(id){
+  document.querySelectorAll('section').forEach(s=>s.classList.add('hide'));
+  const el=document.getElementById(id); el.classList.remove('hide'); scrollTo(0,0);
+  if(id==='s3') document.querySelectorAll('.card').forEach((c,i)=>setTimeout(()=>c.classList.add('show'),400+i*700));
+}
+function blow(){
+  const f=document.getElementById('flame'); if(!f) return;
+  f.remove(); document.getElementById('hint').textContent='เย้! ขอพรสำเร็จ 🎉';
+  confetti(); setTimeout(()=>go('s3'),2200);
+}
+function heart(e){
+  const h=document.createElement('div'); h.className='heart';
+  h.textContent=e||['💗','💖','💕','🌸','✨','🎈'][Math.random()*6|0];
+  h.style.left=Math.random()*100+'vw'; h.style.fontSize=(16+Math.random()*26)+'px';
+  h.style.animationDuration=(5+Math.random()*5)+'s';
+  document.body.appendChild(h); setTimeout(()=>h.remove(),10500);
+}
+function confetti(){for(let i=0;i<40;i++)setTimeout(heart,i*50)}
+setInterval(heart,900);
+</script>
+</body>
+</html>
