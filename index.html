@@ -65,8 +65,8 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
   </div>
 
   <div class="slide" data-hold>
-    <div class="tag">ขอพรก่อนน้า</div>
-    <div class="cake" id="cake">🎂<span class="flame" id="flame">🔥</span></div>
+    <div class="tag" style="margin-bottom:28px">ขอพรก่อนน้า</div>
+    <div class="cake" id="cake">🎂</div>
     <h1 id="cakeT" style="font-size:28px;margin-top:34px">แตะเค้กเพื่อเป่าเทียน</h1>
   </div>
 
@@ -116,7 +116,7 @@ document.querySelectorAll('.nm').forEach(e=>e.textContent=NAME);
 const app=document.getElementById('app'),slides=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars');
 const BG=['linear-gradient(160deg,#ff8fb8,#c77dff)','linear-gradient(160deg,#ffb36b,#ff6fa5)','linear-gradient(160deg,#ff9ec4,#9b8cff)',
 'linear-gradient(160deg,#ffcf70,#ff8fa3)','linear-gradient(160deg,#7fd8be,#8f9bff)','linear-gradient(160deg,#ffb36b,#ff8fa3)','linear-gradient(160deg,#ff6fa5,#7b5cff)'];
-const DUR=6000;let i=0,timer;
+const DUR=6000;let i=0,timer,blown=false;
 slides.forEach(()=>bars.insertAdjacentHTML('beforeend','<i><b></b></i>'));
 function show(n){
   i=Math.max(0,Math.min(slides.length-1,n));clearTimeout(timer);
@@ -132,11 +132,11 @@ function show(n){
 app.addEventListener('click',e=>{
   if(e.target.closest('#cake,#again'))return;
   if(slides[i].id==='x')return;
-  if(i===1&&document.getElementById('flame'))return; // ต้องเป่าเทียนก่อน
+  if(i===1&&!blown)return; // ต้องเป่าเทียนก่อน
   show(e.clientX<innerWidth/2&&app.clientWidth<=480?i-1:(e.clientX-app.getBoundingClientRect().left<app.clientWidth/3?i-1:i+1));
 });
 document.getElementById('cake').addEventListener('click',()=>{
-  const f=document.getElementById('flame');if(!f)return;f.remove();
+  if(blown)return;blown=true;const c=document.getElementById('cake');c.textContent='🍰';fx('💨');
   document.getElementById('cakeT').textContent='เย้! ขอพรสำเร็จ 🎉';burst();
   setTimeout(()=>show(2),1800);
 });
