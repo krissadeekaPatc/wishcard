@@ -145,7 +145,7 @@ app.addEventListener('click',e=>{
   if(slides[i].id==='cakeS'&&!blown)return; // ต้องเป่าเทียนก่อน
   show(e.clientX<innerWidth/2&&app.clientWidth<=480?i-1:(e.clientX-app.getBoundingClientRect().left<app.clientWidth/3?i-1:i+1));
 });
-document.getElementById('cake').addEventListener('click',()=>{
+document.getElementById('cake')?.addEventListener('click',()=>{
   if(blown)return;blown=true;window.wcStep&&wcStep('cake');const c=document.getElementById('cake');c.textContent='🍰';fx('💨','x');
   document.getElementById('cakeT').textContent='เย้! ขอพรสำเร็จแล้วครับ 🎉';burst();
   setTimeout(()=>show(i+1),1800);
