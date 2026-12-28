@@ -7,6 +7,7 @@
 <title>สร้างการ์ดอวยพรของคุณเอง</title>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="themes.js?v=1"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:'Mitr',sans-serif;min-height:100dvh;color:#4a1d3d;background:linear-gradient(160deg,#ffe3ee,#e9dcff);display:flex;justify-content:center}
@@ -56,6 +57,23 @@ textarea{resize:none;height:110px}
 .link button{font:500 14px 'Mitr';border:0;border-radius:14px;padding:0 16px;background:#ff6fa5;color:#fff;cursor:pointer}
 .note{font-size:12px;opacity:.6;text-align:center;margin-top:14px;line-height:1.6}
 .hide{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:400 14px 'Mitr';border:2px solid #f3c6dc;background:#fff;color:#4a1d3d;border-radius:99px;padding:7px 13px;cursor:pointer}
+.chip.sel{border-color:#ff6fa5;background:#ffe3ee;color:#d6336c}
+.chip.ic{font-size:22px;padding:4px 10px}
+.sw{width:46px;height:46px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #f3c6dc;cursor:pointer;position:relative}
+.sw.sel{box-shadow:0 0 0 3px #ff6fa5}
+.sw.sel:after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;text-shadow:0 1px 4px #0006}
+.swn{font-size:11px;text-align:center;opacity:.7;margin-top:3px}
+.mini{position:relative;height:220px;border-radius:22px;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:background .6s;margin-bottom:10px}
+.mini .ic{font-size:46px}
+.mini b{font-size:22px;font-weight:600;margin-top:6px;text-shadow:0 2px 12px #0003}
+.mini span{font-size:13px;font-weight:300;opacity:.9;padding:0 20px}
+.mini i{position:absolute;font-style:normal;animation:mup 4s linear forwards}
+.mini i.dn{animation:mdn 4s linear forwards}
+@keyframes mup{from{bottom:-30px}to{bottom:240px;opacity:0}}
+@keyframes mdn{from{top:-30px}to{top:240px;transform:rotate(300deg)}}
+
 </style>
 </head>
 <body>
@@ -78,6 +96,21 @@ textarea{resize:none;height:110px}
       <input type="file" id="f" accept="image/*" hidden>
       <p class="note" style="margin-top:8px">รูปจะซ่อนอยู่ใต้ชั้นขูดในการ์ด</p>
     </div>
+    <div class="card">
+      <h3 style="font-size:18px;margin-bottom:10px">🎨 ปรับแต่งหน้าการ์ด <span style="font-size:12px;color:#2b8a3e">ฟรี</span></h3>
+      <div class="mini" id="mini"><div class="ic" id="mIc">💌</div><b id="mT">HAPPY BIRTHDAY</b><span id="mI">มีของขวัญเล็กๆ มาให้</span></div>
+      <button class="btn ghost" style="margin:0 0 6px;padding:11px;font-size:15px" onclick="fullPreview()">▶ ลองเปิดเต็มจอ</button>
+      <label for="t">หัวข้อ</label>
+      <input type="text" id="t" maxlength="30" placeholder="HAPPY BIRTHDAY">
+      <div class="chips" style="margin-top:8px" id="tq"></div>
+      <label for="it">ข้อความหน้าแรก</label>
+      <input type="text" id="it" maxlength="80" placeholder="มีของขวัญเล็กๆ มาให้ แตะที่จอเพื่อเปิดดูนะ">
+      <label>ไอคอน</label><div class="chips" id="cIcon"></div>
+      <label>ธีมสีพื้นหลัง</label><div class="chips" id="cTheme" style="gap:12px"></div>
+      <label>ของลอยบนจอ</label><div class="chips" id="cFx"></div>
+      <label>การเปลี่ยนหน้า</label><div class="chips" id="cAnim"></div>
+      <label>หน้าเป่าเทียน</label><div class="chips" id="cCake"></div>
+    </div>
     <button class="btn" onclick="toPreview()">ดูตัวอย่างการ์ด →</button>
     <div class="err" id="e1"></div>
   </div>
@@ -89,9 +122,9 @@ textarea{resize:none;height:110px}
     <div class="pv"><div class="ph" id="pvph">🥰</div><h2 id="pvn"></h2><p id="pvw"></p></div>
     <h1 style="font-size:22px;margin:22px 0 12px">เลือกแพ็กเกจ</h1>
     <div class="plan sel"><h3>Free</h3><div class="price">฿0</div>
-      <ul><li>✓ การ์ด 1 ใบ พร้อมลิงก์และ QR Code</li><li>✓ เป่าเทียน + ขูดรูป</li></ul></div>
+      <ul><li>✓ การ์ด 1 ใบ พร้อมลิงก์และ QR Code</li><li>✓ เป่าเทียน + ขูดรูป</li><li>✓ เลือกธีม ไอคอน ของลอย การเปลี่ยนหน้า</li></ul></div>
     <div class="plan off"><span class="badge">Coming soon</span><h3>Plus</h3><div class="price">฿49 <small>ต่อการ์ด</small></div>
-      <ul><li>✓ เลือกธีมและใส่เพลงได้</li><li>✓ ใส่รูปได้หลายรูป</li><li>✓ ลิงก์ชื่อของคุณเอง</li></ul></div>
+      <ul><li>✓ ใส่เพลงได้</li><li>✓ ใส่รูปได้หลายรูป</li><li>✓ ลิงก์ชื่อของคุณเอง</li><li>✓ ดูว่าคนรับเปิดดูจบหรือยัง</li></ul></div>
     <button class="btn" id="save" onclick="save()">สร้างการ์ดฟรี 💌</button>
     <button class="btn ghost" style="margin-top:10px" onclick="show(1)">← แก้ไข</button>
     <div class="err" id="e2"></div>
@@ -114,6 +147,45 @@ textarea{resize:none;height:110px}
 <script>
 const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY';
 const $=id=>document.getElementById(id);let img='',url='';
+// ค่าที่เลือก (เริ่มจากค่าเดิมของการ์ด)
+const C=Object.assign({},WC.def);
+function chips(box,items,key,cls){
+  $(box).innerHTML='';
+  items.forEach(([val,label])=>{const b=document.createElement('button');b.type='button';b.className='chip'+(cls?' '+cls:'')+(C[key]===val?' sel':'');
+    b.textContent=label;b.onclick=()=>{C[key]=val;chips(box,items,key,cls);mini()};$(box).appendChild(b)});
+}
+function swatches(){
+  $('cTheme').innerHTML='';
+  Object.entries(WC.themes).forEach(([k,t])=>{const w=document.createElement('div');
+    w.innerHTML='<div class="sw'+(C.theme===k?' sel':'')+'" style="background:'+WC.grad(t.bg[0])+'"></div><div class="swn"></div>';
+    w.querySelector('.swn').textContent=t.name;w.onclick=()=>{C.theme=k;swatches();mini()};$('cTheme').appendChild(w)});
+}
+function cfg(){C.title=$('t').value.trim();C.intro=$('it').value.trim();return WC.pick(C)}
+let fxT;
+function mini(){
+  const c=cfg(),t=WC.themes[c.theme],f=WC.fx[c.fx];
+  $('mini').style.background=WC.grad(t.bg[0]);$('mIc').textContent=c.icon;$('mT').textContent=c.title;
+  $('mI').textContent=c.intro||'มีของขวัญเล็กๆ มาให้';
+  $('mini').animate([{transform:c.anim==='zoom'?'scale(.85)':c.anim==='slide'?'translateX(30px)':c.anim==='flip'?'perspective(600px) rotateY(50deg)':'translateY(8px)',opacity:.4},{transform:'none',opacity:1}],{duration:500,easing:'ease-out'});
+  clearInterval(fxT);$('mini').querySelectorAll('i').forEach(e=>e.remove());
+  if(f.ambient.length)fxT=setInterval(()=>{const e=document.createElement('i');e.textContent=f.ambient[Math.random()*f.ambient.length|0];
+    e.style.left=Math.random()*90+'%';e.style.fontSize=(14+Math.random()*14)+'px';if(f.fall)e.className='dn';$('mini').appendChild(e);setTimeout(()=>e.remove(),4000)},450);
+}
+chips('cIcon',WC.icons.map(x=>[x,x]),'icon','ic');
+chips('cFx',Object.entries(WC.fx).map(([k,v])=>[k,v.name]),'fx');
+chips('cAnim',Object.entries(WC.anims),'anim');
+chips('cCake',[['on','🎂 มี'],['off','ไม่มี']],'cake');
+swatches();
+[['HAPPY BIRTHDAY','🎂 วันเกิด'],['HAPPY ANNIVERSARY','💍 ครบรอบ'],['THANK YOU','🙏 ขอบคุณ'],['I LOVE YOU','💖 บอกรัก'],['CONGRATULATIONS','🎓 ยินดีด้วย'],['HAPPY NEW YEAR','🎆 ปีใหม่']].forEach(([v,l])=>{
+  const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.onclick=()=>{$('t').value=v;mini()};$('tq').appendChild(b)});
+$('t').addEventListener('input',mini);$('it').addEventListener('input',mini);
+mini();
+function fullPreview(){
+  const c=cfg();
+  try{localStorage.setItem('wc_preview',JSON.stringify(Object.assign({name:$('n').value.trim()||'คนพิเศษ',wish:$('w').value.trim(),photo:img},c)))}
+  catch(e){localStorage.setItem('wc_preview',JSON.stringify(Object.assign({name:$('n').value.trim()||'คนพิเศษ',wish:$('w').value.trim()},c)))}
+  window.open('card.html?preview=1','_blank');
+}
 $('w').addEventListener('input',()=>$('wc').textContent=$('w').value.length);
 
 // ย่อรูปในเครื่องให้เล็กพอเก็บใน Firestore (ไม่เกิน ~380 KB)
@@ -144,9 +216,10 @@ function show(n){
 function toPreview(){
   if(!$('n').value.trim()){$('e1').textContent='ใส่ชื่อก่อนนะ';return}
   $('e1').textContent='';
-  $('pvn').textContent='Happy Birthday '+$('n').value.trim();
+  const c=cfg();$('p2').querySelector('.pv').style.background=WC.grad(WC.themes[c.theme].bg[0]);
+  $('pvn').textContent=c.title+' '+$('n').value.trim();
   $('pvw').textContent=$('w').value.trim()||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ';
-  $('pvph').innerHTML=img?'<img src="'+img+'">':'🥰';
+  $('pvph').innerHTML=img?'<img src="'+img+'">':'';if(!img)$('pvph').textContent=c.icon;
   show(2);
 }
 function rid(){const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(8));return [...b].map(x=>a[x%a.length]).join('')}
@@ -156,6 +229,8 @@ async function save(){
   const id=rid();
   const fields={name:{stringValue:$('n').value.trim()},wish:{stringValue:$('w').value.trim()}};
   if(img)fields.photo={stringValue:img};
+  const c=cfg();['theme','fx','anim','icon','title','cake'].forEach(k=>fields[k]={stringValue:c[k]});
+  if(c.intro)fields.intro={stringValue:c.intro};
   try{
     const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents:commit?key='+K,{
       method:'POST',headers:{'Content-Type':'application/json'},

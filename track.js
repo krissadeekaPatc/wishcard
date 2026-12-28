@@ -3,6 +3,7 @@
   try {
     if (/[?&]notrack/.test(location.search)) { localStorage.setItem('wc_notrack', '1'); }
     if (localStorage.getItem('wc_notrack')) return; // เครื่องของเจ้าของ ไม่นับ
+    if (/[?&]preview/.test(location.search)) return; // ผู้สร้างดูตัวอย่าง ไม่นับ
     const P = 'wishcard-af648', K = 'AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY';
     const cut = (s, n) => String(s || '').slice(0, n);
     let vid = localStorage.getItem('wc_vid');

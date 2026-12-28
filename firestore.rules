@@ -7,7 +7,16 @@ service cloud.firestore {
       allow list: if false;
       allow update, delete: if false;
       allow create: if cardId.size() >= 6 && cardId.size() <= 12
-        && request.resource.data.keys().hasOnly(['name', 'wish', 'photo', 'createdAt'])
+        && request.resource.data.keys().hasOnly(['name', 'wish', 'photo', 'createdAt',
+             'theme', 'fx', 'anim', 'icon', 'title', 'intro', 'cake'])
+        // ค่าปรับแต่ง (ต้องตรงกับ themes.js)
+        && (!('theme' in request.resource.data) || request.resource.data.theme in ['pink', 'sunset', 'ocean', 'mint', 'night', 'gold'])
+        && (!('fx' in request.resource.data) || request.resource.data.fx in ['hearts', 'flowers', 'stars', 'balloons', 'snow', 'none'])
+        && (!('anim' in request.resource.data) || request.resource.data.anim in ['fade', 'slide', 'zoom', 'flip'])
+        && (!('icon' in request.resource.data) || request.resource.data.icon in ['💌', '🎁', '💐', '🌹', '🎂', '💖', '🧸', '🥂'])
+        && (!('cake' in request.resource.data) || request.resource.data.cake in ['on', 'off'])
+        && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() <= 30))
+        && (!('intro' in request.resource.data) || (request.resource.data.intro is string && request.resource.data.intro.size() <= 80))
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
         && request.resource.data.name.size() <= 30

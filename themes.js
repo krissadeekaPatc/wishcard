@@ -1,0 +1,42 @@
+// ตัวเลือกปรับแต่งการ์ด (ใช้ร่วมกันระหว่าง create.html และ card.html)
+// ถ้าเพิ่ม/ลบค่า ต้องแก้รายการใน firestore.rules ให้ตรงกันด้วย
+window.WC = {
+  themes: {
+    pink:   { name: 'ชมพูหวาน', blobs: ['#ff7eb6', '#8f7bff', '#ffd36e'],
+      bg: ['#ff8fb8,#c77dff', '#ffb36b,#ff6fa5', '#ff9ec4,#9b8cff', '#ffcf70,#ff8fa3', '#9b8cff,#ff8fb8', '#ff6fa5,#7b5cff'] },
+    sunset: { name: 'พระอาทิตย์ตก', blobs: ['#ff9a5a', '#ff5e7e', '#ffd36e'],
+      bg: ['#ff9a5a,#ff5e7e', '#ffb36b,#e85d75', '#ffcf70,#ff7a59', '#ff8a65,#c2407a', '#ffb36b,#ff6fa5', '#f76b1c,#b8336a'] },
+    ocean:  { name: 'ทะเล', blobs: ['#4dd0e1', '#5c7cfa', '#a5f3fc'],
+      bg: ['#4facfe,#00c6fb', '#43c6ac,#5c7cfa', '#36d1dc,#5b86e5', '#4dd0e1,#7b5cff', '#56ccf2,#2f80ed', '#2193b0,#6dd5ed'] },
+    mint:   { name: 'มิ้นต์', blobs: ['#7fd8be', '#a3e635', '#fde68a'],
+      bg: ['#7fd8be,#5fa8d3', '#a8e063,#56ab2f', '#7fd8be,#8f9bff', '#c6f6d5,#38b2ac', '#9be15d,#00b09b', '#43e97b,#38f9d7'] },
+    night:  { name: 'กลางคืน', blobs: ['#7b5cff', '#ff6fa5', '#3b82f6'],
+      bg: ['#1e1b4b,#4c1d95', '#0f172a,#5b21b6', '#1e1b4b,#be185d', '#111827,#3730a3', '#312e81,#831843', '#0f172a,#4c1d95'] },
+    gold:   { name: 'ทองหรู', blobs: ['#fbbf24', '#f59e0b', '#fde68a'],
+      bg: ['#b8860b,#f5d76e', '#8a6d1d,#e6b85c', '#c9a227,#7a4b0d', '#d4af37,#8b5a2b', '#a67c00,#ffd700', '#5c3d0c,#d4af37'] }
+  },
+  fx: {
+    hearts:   { name: '💗 หัวใจ',   ambient: ['💗', '✨', '🌸'], burst: ['💗', '💖', '💕', '🌸', '✨', '🎈', '🎉'] },
+    flowers:  { name: '🌸 ดอกไม้',  ambient: ['🌸', '🌷', '🌼'], burst: ['🌸', '🌷', '🌼', '🌹', '💐', '✨'] },
+    stars:    { name: '✨ ดาว',     ambient: ['✨', '⭐', '🌟'], burst: ['✨', '⭐', '🌟', '💫'] },
+    balloons: { name: '🎈 ลูกโป่ง', ambient: ['🎈', '🎈', '✨'], burst: ['🎈', '🎉', '🎊', '🎁'] },
+    snow:     { name: '❄️ หิมะ',    ambient: ['❄️', '❄️', '✨'], burst: ['❄️', '⛄', '✨', '🎄'], fall: true },
+    none:     { name: '🚫 ไม่มี',    ambient: [], burst: ['✨'] }
+  },
+  anims: { fade: 'ค่อยๆ ขึ้น', slide: 'เลื่อนเข้า', zoom: 'ซูม', flip: 'พลิก' },
+  icons: ['💌', '🎁', '💐', '🌹', '🎂', '💖', '🧸', '🥂'],
+  // ค่าเริ่มต้น = หน้าตาเดิมของการ์ด (การ์ดเก่าที่ไม่มีค่าเหล่านี้จะเหมือนเดิม)
+  def: { theme: 'pink', fx: 'hearts', anim: 'fade', icon: '💌', title: 'HAPPY BIRTHDAY', intro: '', cake: 'on' },
+  pick: function (c) {
+    const d = this.def, o = {};
+    o.theme = this.themes[c.theme] ? c.theme : d.theme;
+    o.fx = this.fx[c.fx] ? c.fx : d.fx;
+    o.anim = this.anims[c.anim] ? c.anim : d.anim;
+    o.icon = this.icons.indexOf(c.icon) >= 0 ? c.icon : d.icon;
+    o.title = (c.title || '').trim() || d.title;
+    o.intro = (c.intro || '').trim();
+    o.cake = c.cake === 'off' ? 'off' : 'on';
+    return o;
+  },
+  grad: function (pair) { return 'linear-gradient(160deg,' + pair + ')'; }
+};
