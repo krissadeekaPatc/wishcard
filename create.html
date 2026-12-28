@@ -81,6 +81,9 @@ textarea{resize:none;height:110px}
   <div class="top"><span class="logo">💌 Wishcard</span><a href="./">← กลับ</a></div>
   <div class="steps"><i class="on"></i><i></i><i></i></div>
 
+  <div id="codeBox" class="hide card" style="background:#fff3bf;margin-bottom:16px"><b>💌 การ์ดนี้มาจาก <span id="shopN"></span></b>
+    <div style="font-size:14px;font-weight:300;margin-top:4px">ใส่ข้อความแล้วกดบันทึก ร้านจะติด QR นี้ที่ของขวัญ<br>บันทึกแล้ว <b>แก้ไม่ได้</b> คนรับสแกน QR เดิมจะเจอการ์ดนี้</div></div>
+  <div id="codeErr" class="hide card" style="text-align:center"><div style="font-size:50px">🔍</div><b id="codeErrT"></b></div>
   <!-- ขั้น 1: กรอกข้อมูล -->
   <div id="p1">
     <h1>สร้างการ์ดของคุณเอง ✨</h1>
@@ -120,11 +123,13 @@ textarea{resize:none;height:110px}
     <h1>ตัวอย่างการ์ดของคุณ 🎀</h1>
     <p class="sub">การ์ดจริงมีเอฟเฟกต์เป่าเทียนและขูดรูปด้วย</p>
     <div class="pv"><div class="ph" id="pvph">🥰</div><h2 id="pvn"></h2><p id="pvw"></p></div>
+    <div id="plans">
     <h1 style="font-size:22px;margin:22px 0 12px">เลือกแพ็กเกจ</h1>
     <div class="plan sel"><h3>Free</h3><div class="price">฿0</div>
       <ul><li>✓ การ์ด 1 ใบ พร้อมลิงก์และ QR Code</li><li>✓ เป่าเทียน + ขูดรูป</li><li>✓ เลือกธีม ไอคอน ของลอย การเปลี่ยนหน้า</li></ul></div>
     <div class="plan off"><span class="badge">Coming soon</span><h3>Plus</h3><div class="price">฿49 <small>ต่อการ์ด</small></div>
       <ul><li>✓ ใส่เพลงได้</li><li>✓ ใส่รูปได้หลายรูป</li><li>✓ ลิงก์ชื่อของคุณเอง</li><li>✓ ดูว่าคนรับเปิดดูจบหรือยัง</li></ul></div>
+    </div>
     <button class="btn" id="save" onclick="save()">สร้างการ์ดฟรี 💌</button>
     <button class="btn ghost" style="margin-top:10px" onclick="show(1)">← แก้ไข</button>
     <div class="err" id="e2"></div>
@@ -147,6 +152,24 @@ textarea{resize:none;height:110px}
 <script>
 const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY';
 const $=id=>document.getElementById(id);let img='',url='';
+// โหมด QR ของร้าน: ?c=รหัส (QR เปล่าที่ร้านพิมพ์ไว้)
+const CODE=(new URLSearchParams(location.search).get('c')||'').toLowerCase();
+const DOC='https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/';
+async function initCode(){
+  if(!CODE)return;
+  const bad=t=>{$('codeErr').classList.remove('hide');$('codeErrT').textContent=t;$('p1').classList.add('hide');document.querySelector('.steps').classList.add('hide')};
+  if(!/^[a-z0-9]{8,12}$/.test(CODE))return bad('ไม่พบ QR นี้ ลองสแกนใหม่อีกครั้งนะ');
+  try{
+    const r=await fetch(DOC+'codes/'+CODE+'?key='+K);
+    if(r.status===404)return bad('ไม่พบ QR นี้ ลองสแกนใหม่อีกครั้งนะ');
+    const f=(await r.json()).fields||{};
+    if(f.status&&f.status.stringValue==='filled'){location.replace('card.html?c='+CODE);return}
+    $('shopN').textContent=(f.shop&&f.shop.stringValue)||'ร้านค้า';
+    $('codeBox').classList.remove('hide');$('plans').classList.add('hide');
+    $('save').textContent='บันทึกการ์ด 💌';$('save').dataset.label='บันทึกการ์ด 💌';
+    document.querySelector('#p2 .sub').textContent='ตรวจให้เรียบร้อยก่อนบันทึก บันทึกแล้วแก้ไม่ได้';
+  }catch(e){bad('เปิด QR ไม่ได้ ลองใหม่อีกครั้งนะ')}
+}
 // ค่าที่เลือก (เริ่มจากค่าเดิมของการ์ด)
 const C=Object.assign({},WC.def);
 function chips(box,items,key,cls){
@@ -225,6 +248,7 @@ function toPreview(){
 function rid(){const a='abcdefghijkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(8));return [...b].map(x=>a[x%a.length]).join('')}
 
 async function save(){
+  if(CODE&&!confirm('บันทึกแล้วจะแก้ไม่ได้ ยืนยันนะ?'))return;
   const b=$('save');b.disabled=true;b.textContent='กำลังสร้าง...';$('e2').textContent='';
   const id=rid();
   const fields={name:{stringValue:$('n').value.trim()},wish:{stringValue:$('w').value.trim()}};
@@ -232,22 +256,32 @@ async function save(){
   const c=cfg();['theme','fx','anim','icon','title','cake'].forEach(k=>fields[k]={stringValue:c[k]});
   if(c.intro)fields.intro={stringValue:c.intro};
   try{
-    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents:commit?key='+K,{
-      method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({writes:[{
-        update:{name:'projects/'+P+'/databases/(default)/documents/cards/'+id,fields},
+    let w;
+    if(CODE){
+      fields.status={stringValue:'filled'};
+      w={update:{name:'projects/'+P+'/databases/(default)/documents/codes/'+CODE,fields},
+        updateMask:{fieldPaths:Object.keys(fields)},
+        updateTransforms:[{fieldPath:'filledAt',setToServerValue:'REQUEST_TIME'}],
+        currentDocument:{exists:true}};
+    }else{
+      w={update:{name:'projects/'+P+'/databases/(default)/documents/cards/'+id,fields},
         updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],
-        currentDocument:{exists:false}}]})});
-    if(!r.ok)throw new Error(await r.text());
-    url=new URL('card.html?id='+id,location.href).href;
+        currentDocument:{exists:false}};
+    }
+    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents:commit?key='+K,{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[w]})});
+    if(!r.ok){if(CODE&&r.status===403)throw new Error('locked');throw new Error(await r.text())}
+    url=new URL(CODE?'card.html?c='+CODE:'card.html?id='+id,location.href).href;
+    if(CODE){$('p3').querySelector('h1').textContent='บันทึกแล้ว!';$('p3').querySelector('.sub').textContent='ส่งของคืนให้ร้านได้เลย คนรับสแกน QR บนของขวัญจะเจอการ์ดนี้';}
     $('lnk').value=url;
     const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createImgTag(8,8);
     show(3);
-  }catch(e){console.error(e);$('e2').textContent='สร้างการ์ดไม่สำเร็จ ลองใหม่อีกครั้งนะ'}
-  b.disabled=false;b.textContent='สร้างการ์ดฟรี 💌';
+  }catch(e){console.error(e);$('e2').textContent=e.message==='locked'?'QR นี้มีคนบันทึกไปแล้ว แก้ไม่ได้':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะ'}
+  b.disabled=false;b.textContent=b.dataset.label||'สร้างการ์ดฟรี 💌';
 }
 function copy(){navigator.clipboard.writeText(url).then(()=>{$('cp').textContent='คัดลอกแล้ว ✓'})}
-function open_(){location.href=url}
+function open_(){location.href=url+(CODE?'':'')}
+initCode();
 function dlQR(){const a=document.createElement('a');a.href=$('qr').querySelector('img').src;a.download='wishcard-qr.gif';a.click()}
 </script>
 </body>

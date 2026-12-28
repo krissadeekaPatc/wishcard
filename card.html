@@ -176,11 +176,20 @@ cv.addEventListener('pointerup',()=>down=false);cv.addEventListener('pointercanc
 show(0);
 }
 (async function(){
-  const qs=new URLSearchParams(location.search),id=qs.get('id')||'';
+  const qs=new URLSearchParams(location.search),id=qs.get('id')||'',code=(qs.get('c')||'').toLowerCase();
   const T=document.getElementById('loadT');
   try{
     let v;
-    if(qs.has('preview')){
+    if(code){
+      if(!/^[a-z0-9]{8,12}$/.test(code)){T.textContent='ไม่พบการ์ดนี้ ลิงก์อาจไม่ถูกต้อง';return}
+      const r=await fetch('https://firestore.googleapis.com/v1/projects/wishcard-af648/databases/(default)/documents/codes/'+code+'?key=AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY');
+      if(r.status===404){T.textContent='ไม่พบการ์ดนี้ ลิงก์อาจไม่ถูกต้อง';return}
+      if(!r.ok)throw 0;
+      const f=(await r.json()).fields||{};
+      v=k=>f[k]&&f[k].stringValue||'';
+      // QR ยังว่าง: พาไปหน้าใส่ข้อความ
+      if(v('status')!=='filled'){location.replace('create.html?c='+code);return}
+    }else if(qs.has('preview')){
       const d=JSON.parse(localStorage.getItem('wc_preview')||'{}');v=k=>d[k]||'';
     }else{
       if(!/^[a-z0-9]{6,12}$/.test(id)){T.textContent='ไม่พบการ์ดนี้ ลิงก์อาจไม่ถูกต้อง';return}
@@ -205,6 +214,6 @@ show(0);
   }catch(e){T.textContent='เปิดการ์ดไม่ได้ ลองใหม่อีกครั้งนะ'}
 })();
 </script>
-<script src="track.js?v=3" defer></script>
+<script src="track.js?v=4" defer></script>
 </body>
 </html>

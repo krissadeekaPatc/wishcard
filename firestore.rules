@@ -1,6 +1,23 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'Z1GukQ1L6SdMyzp2PfbWUb5OFKA3';
+    }
+    // เนื้อหาการ์ด (ใช้ทั้งการ์ดที่สร้างเอง และ QR เปล่าของร้าน) ต้องตรงกับ themes.js
+    function validContent(d) {
+      return (!('theme' in d) || d.theme in ['pink', 'sunset', 'ocean', 'mint', 'night', 'gold'])
+        && (!('fx' in d) || d.fx in ['hearts', 'flowers', 'stars', 'balloons', 'snow', 'none'])
+        && (!('anim' in d) || d.anim in ['fade', 'slide', 'zoom', 'flip'])
+        && (!('icon' in d) || d.icon in ['💌', '🎁', '💐', '🌹', '🎂', '💖', '🧸', '🥂'])
+        && (!('cake' in d) || d.cake in ['on', 'off'])
+        && (!('title' in d) || (d.title is string && d.title.size() <= 30))
+        && (!('intro' in d) || (d.intro is string && d.intro.size() <= 80))
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 30
+        && d.wish is string && d.wish.size() <= 300
+        && (!('photo' in d)
+            || (d.photo is string && d.photo.size() <= 400000 && d.photo.matches('^data:image/jpeg;base64,.*')));
+    }
     // การ์ดอวยพร: ใครก็อ่านได้ถ้ารู้รหัส, สร้างได้อย่างเดียว ห้ามแก้ ห้ามลบ
     match /cards/{cardId} {
       allow get: if true;
@@ -9,28 +26,35 @@ service cloud.firestore {
       allow create: if cardId.size() >= 6 && cardId.size() <= 12
         && request.resource.data.keys().hasOnly(['name', 'wish', 'photo', 'createdAt',
              'theme', 'fx', 'anim', 'icon', 'title', 'intro', 'cake'])
-        // ค่าปรับแต่ง (ต้องตรงกับ themes.js)
-        && (!('theme' in request.resource.data) || request.resource.data.theme in ['pink', 'sunset', 'ocean', 'mint', 'night', 'gold'])
-        && (!('fx' in request.resource.data) || request.resource.data.fx in ['hearts', 'flowers', 'stars', 'balloons', 'snow', 'none'])
-        && (!('anim' in request.resource.data) || request.resource.data.anim in ['fade', 'slide', 'zoom', 'flip'])
-        && (!('icon' in request.resource.data) || request.resource.data.icon in ['💌', '🎁', '💐', '🌹', '🎂', '💖', '🧸', '🥂'])
-        && (!('cake' in request.resource.data) || request.resource.data.cake in ['on', 'off'])
-        && (!('title' in request.resource.data) || (request.resource.data.title is string && request.resource.data.title.size() <= 30))
-        && (!('intro' in request.resource.data) || (request.resource.data.intro is string && request.resource.data.intro.size() <= 80))
-        && request.resource.data.name is string
-        && request.resource.data.name.size() > 0
-        && request.resource.data.name.size() <= 30
-        && request.resource.data.wish is string
-        && request.resource.data.wish.size() <= 300
-        && (!('photo' in request.resource.data)
-            || (request.resource.data.photo is string
-                && request.resource.data.photo.size() <= 400000
-                && request.resource.data.photo.matches('^data:image/jpeg;base64,.*')))
+        && validContent(request.resource.data)
         && request.resource.data.createdAt == request.time;
+    }
+    // QR เปล่าของร้าน: แอดมินสร้างเป็นชุด (status=blank)
+    // คนซื้อเติมข้อความได้ครั้งเดียว (blank -> filled) แล้วล็อก แก้/ลบไม่ได้
+    match /codes/{code} {
+      allow get: if true;
+      allow list: if isAdmin();
+      allow delete: if false;
+      allow create: if isAdmin()
+        && code.size() >= 8 && code.size() <= 12
+        && request.resource.data.keys().hasOnly(['status', 'shop', 'batch', 'createdAt'])
+        && request.resource.data.status == 'blank'
+        && request.resource.data.shop is string && request.resource.data.shop.size() > 0 && request.resource.data.shop.size() <= 40
+        && request.resource.data.batch is string && request.resource.data.batch.size() <= 20
+        && request.resource.data.createdAt == request.time;
+      allow update: if resource.data.status == 'blank'
+        && request.resource.data.status == 'filled'
+        && request.resource.data.shop == resource.data.shop
+        && request.resource.data.batch == resource.data.batch
+        && request.resource.data.createdAt == resource.data.createdAt
+        && request.resource.data.keys().hasOnly(['status', 'shop', 'batch', 'createdAt', 'filledAt',
+             'name', 'wish', 'photo', 'theme', 'fx', 'anim', 'icon', 'title', 'intro', 'cake'])
+        && validContent(request.resource.data)
+        && request.resource.data.filledAt == request.time;
     }
     // สถิติการเข้าดู: ใครก็บันทึกได้ (สร้างอย่างเดียว) แต่อ่านได้เฉพาะแอดมิน
     match /views/{viewId} {
-      allow read: if request.auth != null && request.auth.uid == 'Z1GukQ1L6SdMyzp2PfbWUb5OFKA3';
+      allow read: if isAdmin();
       allow update, delete: if false;
       allow create: if request.resource.data.keys().hasOnly(
           ['vid', 'n', 'page', 'card', 'ua', 'model', 'os', 'browser', 'screen', 'lang', 'tz', 'ip', 'loc', 'ref', 'at'])
@@ -52,7 +76,7 @@ service cloud.firestore {
     }
     // ขั้นที่เล่นถึง: สร้างอย่างเดียว อ่านได้เฉพาะแอดมิน
     match /events/{eventId} {
-      allow read: if request.auth != null && request.auth.uid == 'Z1GukQ1L6SdMyzp2PfbWUb5OFKA3';
+      allow read: if isAdmin();
       allow update, delete: if false;
       allow create: if request.resource.data.keys().hasOnly(['view', 'vid', 'step', 'at'])
         && request.resource.data.view is string && request.resource.data.view.size() <= 40
