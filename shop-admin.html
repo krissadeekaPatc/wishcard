@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>จัดการ QR ร้านค้า</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Mitr',sans-serif;background:#faf5fb;color:#3b1d33;padding:18px;max-width:980px;margin:auto}
+h1{font-size:24px;margin-bottom:12px}h2{font-size:18px;margin-bottom:10px}
+.card{background:#fff;border-radius:18px;padding:16px;box-shadow:0 8px 24px #c2679a22;margin-bottom:14px}
+input,select{font:300 16px Mitr;padding:10px 12px;border:2px solid #f3c6dc;border-radius:12px;margin:4px 0}
+input[type=email],input[type=password]{width:100%}
+button{font:500 15px Mitr;border:0;border-radius:99px;padding:10px 18px;background:#ff6fa5;color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.kpi div{background:#fff;border-radius:16px;padding:12px;text-align:center;box-shadow:0 8px 24px #c2679a22}
+.kpi b{display:block;font-size:26px;color:#d6336c}.kpi span{font-size:13px;opacity:.7}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-weight:500;opacity:.6;font-size:13px}
+.st{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px}.blank{background:#eee;color:#666}.filled{background:#d3f9d8;color:#2b8a3e}
+.err{color:#c92a2a;margin-top:6px;font-size:14px}.ok{color:#2b8a3e;margin-top:6px;font-size:14px}
+.hide{display:none}
+#sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.tag{border:1px dashed #ccc;padding:10px 6px;text-align:center;background:#fff;break-inside:avoid}
+.tag img{width:120px;height:120px;image-rendering:pixelated;display:block;margin:0 auto}
+.tag b{display:block;font-size:13px;margin-top:4px}.tag small{font-size:10px;opacity:.65;display:block}
+@media print{
+  @page{size:A4;margin:8mm}
+  body{background:#fff;padding:0;max-width:none}
+  .noprint{display:none!important}
+  #sheetWrap{box-shadow:none;padding:0}
+  .tag img{width:30mm;height:30mm}
+}
+</style>
+</head>
+<body>
+<div id="login" class="card noprint">
+  <h1>🔒 จัดการ QR ร้านค้า</h1>
+  <input id="em" type="email" value="admin@sendjoy.store" autocomplete="username">
+  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+  <button onclick="login()">เข้าสู่ระบบ</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="main" class="hide">
+  <div class="noprint">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>🏪 QR ร้านค้า</h1><button class="ghost" onclick="load()">รีเฟรช</button></div>
+    <div class="card"><h2>➕ สร้าง QR เปล่าชุดใหม่</h2>
+      <div class="row">
+        <input id="shop" type="text" maxlength="40" placeholder="ชื่อร้าน" style="flex:1;min-width:180px">
+        <input id="cnt" type="number" min="1" max="100" value="12" style="width:100px">
+        <button id="mkB" onclick="makeBatch()">สร้าง</button>
+      </div>
+      <div class="err" id="mkErr"></div><div class="ok" id="mkOk"></div>
+    </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ร้าน</h2>
+      <select id="shopSel"></select></div>
+      <div class="kpi" style="margin-top:12px"><div><b id="kAll">0</b><span>QR ทั้งหมด</span></div><div><b id="kBlank">0</b><span>ยังว่าง</span></div><div><b id="kFilled">0</b><span>ลูกค้ากรอกแล้ว</span></div></div>
+      <div class="row" style="margin-bottom:10px"><button onclick="print()">🖨️ พิมพ์ QR ที่ยังว่าง</button><span style="font-size:13px;opacity:.6">A4 · 4 คอลัมน์ · ตัดตามเส้นประ</span></div>
+      <table id="list"></table>
+    </div>
+  </div>
+  <div class="card" id="sheetWrap"><h2 class="noprint">ตัวอย่างหน้าพิมพ์</h2><div id="sheet"></div></div>
+</div>
+
+<script>
+const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects/'+P+'/databases/(default)/documents';
+const BASE='https://sendjoy.store/card.html?c=';
+const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('wc_tok')||'',all=[];
+try{localStorage.setItem('wc_notrack','1')}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function login(){
+  $('err').textContent='';
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
+  const d=await r.json();if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
+  tok=d.idToken;sessionStorage.setItem('wc_tok',tok);load();
+}
+function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%a.length]).join('')}
+async function makeBatch(){
+  $('mkErr').textContent='';$('mkOk').textContent='';
+  const shop=$('shop').value.trim(),n=Math.max(1,Math.min(100,parseInt($('cnt').value,10)||0));
+  if(!shop){$('mkErr').textContent='ใส่ชื่อร้านก่อน';return}
+  const batch=new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+rid().slice(0,4);
+  const writes=[...Array(n)].map(()=>({update:{name:R+'/codes/'+rid(),fields:{status:{stringValue:'blank'},shop:{stringValue:shop},batch:{stringValue:batch}}},
+    updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}));
+  $('mkB').disabled=true;
+  const r=await fetch('https://firestore.googleapis.com/v1/'+R+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({writes})});
+  $('mkB').disabled=false;
+  if(!r.ok){$('mkErr').textContent=r.status===401||r.status===403?'ไม่มีสิทธิ์ ลองเข้าสู่ระบบใหม่':'สร้างไม่สำเร็จ';return}
+  $('mkOk').textContent='สร้าง '+n+' QR ให้ '+shop+' แล้ว';await load(shop);
+}
+async function load(pick){
+  let docs=[],pt='';
+  do{const r=await fetch('https://firestore.googleapis.com/v1/'+R+'/codes?pageSize=300'+(pt?'&pageToken='+pt:''),{headers:{Authorization:'Bearer '+tok}});
+    if(r.status===401||r.status===403){sessionStorage.removeItem('wc_tok');$('login').classList.remove('hide');$('main').classList.add('hide');$('err').textContent='กรุณาเข้าสู่ระบบ';return}
+    const d=await r.json();docs=docs.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);
+  $('login').classList.add('hide');$('main').classList.remove('hide');
+  all=docs.map(x=>{const f=x.fields||{},g=k=>f[k]?(f[k].stringValue??f[k].timestampValue??''):'';
+    return{code:x.name.split('/').pop(),status:g('status'),shop:g('shop'),batch:g('batch'),name:g('name'),title:g('title'),created:new Date(g('createdAt')),filled:g('filledAt')?new Date(g('filledAt')):null}})
+    .sort((a,b)=>b.created-a.created);
+  const shops=[...new Set(all.map(c=>c.shop))];const cur=pick||$('shopSel').value||shops[0]||'';
+  $('shopSel').innerHTML=shops.map(s=>'<option'+(s===cur?' selected':'')+'>'+esc(s)+'</option>').join('');
+  render();
+}
+$('shopSel').onchange=render;
+function render(){
+  const s=$('shopSel').value,rows=all.filter(c=>c.shop===s),blank=rows.filter(c=>c.status!=='filled');
+  $('kAll').textContent=rows.length;$('kBlank').textContent=blank.length;$('kFilled').textContent=rows.length-blank.length;
+  const t=d=>d?d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
+  $('list').innerHTML='<tr><th>รหัส</th><th>สถานะ</th><th>ส่งให้</th><th>กรอกเมื่อ</th><th></th></tr>'+rows.map(c=>
+    '<tr><td><b>'+esc(c.code)+'</b><div style="font-size:11px;opacity:.5">ชุด '+esc(c.batch)+'</div></td><td><span class="st '+(c.status==='filled'?'filled">✅ กรอกแล้ว':'blank">ยังว่าง')+'</span></td><td>'+esc(c.name||'-')+'</td><td>'+t(c.filled)+'</td><td>'+(c.status==='filled'?'<a href="'+BASE+esc(c.code)+'" target="_blank">ดู</a>':'')+'</td></tr>').join('');
+  $('sheet').innerHTML=blank.map(c=>{const q=qrcode(0,'M');q.addData(BASE+c.code);q.make();
+    return '<div class="tag">'+q.createImgTag(4,0)+'<b>💌 สแกนเลย</b><small>'+esc(s)+' · '+esc(c.code)+'</small></div>'}).join('');
+}
+if(tok)load();
+</script>
+</body>
+</html>

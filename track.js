@@ -48,7 +48,7 @@
     } catch (e) {}
 
     const page = location.pathname.replace(/^\//, '') || 'index.html';
-    const card = new URLSearchParams(location.search).get('id') || '';
+    const qs0 = new URLSearchParams(location.search), card = qs0.get('id') || qs0.get('c') || '';
     const f = {
       vid: { stringValue: cut(vid, 40) }, n: { integerValue: String(n) },
       page: { stringValue: cut(page, 40) }, card: { stringValue: cut(card, 20) },
