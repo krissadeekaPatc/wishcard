@@ -16,12 +16,12 @@ window.WC = {
       bg: ['#b8860b,#f5d76e', '#8a6d1d,#e6b85c', '#c9a227,#7a4b0d', '#d4af37,#8b5a2b', '#a67c00,#ffd700', '#5c3d0c,#d4af37'] }
   },
   fx: {
-    hearts:   { name: '💗 หัวใจ',   ambient: ['💗', '✨', '🌸'], burst: ['💗', '💖', '💕', '🌸', '✨', '🎈', '🎉'] },
-    flowers:  { name: '🌸 ดอกไม้',  ambient: ['🌸', '🌷', '🌼'], burst: ['🌸', '🌷', '🌼', '🌹', '💐', '✨'] },
-    stars:    { name: '✨ ดาว',     ambient: ['✨', '⭐', '🌟'], burst: ['✨', '⭐', '🌟', '💫'] },
-    balloons: { name: '🎈 ลูกโป่ง', ambient: ['🎈', '🎈', '✨'], burst: ['🎈', '🎉', '🎊', '🎁'] },
-    snow:     { name: '❄️ หิมะ',    ambient: ['❄️', '❄️', '✨'], burst: ['❄️', '⛄', '✨', '🎄'], fall: true },
-    none:     { name: '🚫 ไม่มี',    ambient: [], burst: ['✨'] }
+    hearts:   { word: 'หัวใจ', name: '💗 หัวใจ',   ambient: ['💗', '✨', '🌸'], burst: ['💗', '💖', '💕', '🌸', '✨', '🎈', '🎉'] },
+    flowers:  { word: 'ดอกไม้', name: '🌸 ดอกไม้',  ambient: ['🌸', '🌷', '🌼'], burst: ['🌸', '🌷', '🌼', '🌹', '💐', '✨'] },
+    stars:    { word: 'ดาว', name: '✨ ดาว',     ambient: ['✨', '⭐', '🌟'], burst: ['✨', '⭐', '🌟', '💫'] },
+    balloons: { word: 'ลูกโป่ง', name: '🎈 ลูกโป่ง', ambient: ['🎈', '🎈', '✨'], burst: ['🎈', '🎉', '🎊', '🎁'] },
+    snow:     { word: 'หิมะ', name: '❄️ หิมะ',    ambient: ['❄️', '❄️', '✨'], burst: ['❄️', '⛄', '✨', '🎄'], fall: true },
+    none:     { word: 'ประกาย', name: '🚫 ไม่มี',    ambient: [], burst: ['✨'] }
   },
   anims: { fade: 'ค่อยๆ ขึ้น', slide: 'เลื่อนเข้า', zoom: 'ซูม', flip: 'พลิก' },
   icons: ['💌', '🎁', '💐', '🌹', '🎂', '💖', '🧸', '🥂'],
@@ -38,5 +38,15 @@ window.WC = {
     o.cake = c.cake === 'off' ? 'off' : 'on';
     return o;
   },
+  // ข้อความหน้าสุดท้ายตามหัวข้อ
+  ends: {
+    'HAPPY BIRTHDAY': 'ขอให้เป็นปีที่ดีที่สุดของคุณนะ 🎂',
+    'HAPPY ANNIVERSARY': 'ขอบคุณที่อยู่ด้วยกันมาตลอดนะ 💍',
+    'THANK YOU': 'ขอบคุณจากใจจริงนะ 🙏',
+    'I LOVE YOU': 'รักนะ วันนี้และทุกวัน 💖',
+    'CONGRATULATIONS': 'ยินดีด้วยนะ เก่งมากๆ เลย 🎓',
+    'HAPPY NEW YEAR': 'ขอให้ปีใหม่มีแต่เรื่องดีๆ นะ 🎆'
+  },
+  endMsg: function (title) { return this.ends[(title || '').trim().toUpperCase()] || 'ขอให้มีความสุขมากๆ นะ ✨'; },
   grad: function (pair) { return 'linear-gradient(160deg,' + pair + ')'; }
 };
