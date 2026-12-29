@@ -107,7 +107,8 @@ textarea{resize:none;height:110px}
       <label for="t">หัวข้อ</label>
       <input type="text" id="t" maxlength="30" placeholder="HAPPY BIRTHDAY">
       <div class="chips" style="margin-top:8px" id="tq"></div>
-      <label for="g">คำทักหน้าแรก <span style="font-weight:300;opacity:.6">(ขึ้นหน้าชื่อ)</span></label>
+      <label for="g">คำทักหน้าชื่อคนรับ</label>
+      <div id="gPv" style="font-size:14px;background:#fff3bf;border-radius:12px;padding:8px 12px;margin-bottom:6px"></div>
       <input type="text" id="g" maxlength="20" value="ถึง" placeholder="เว้นว่าง = ชื่ออย่างเดียว">
       <div class="chips" style="margin-top:8px" id="gq"></div>
       <label for="tg">บรรทัดเล็กด้านบน</label>
@@ -215,6 +216,7 @@ function mini(){
   $('mini').style.background=WC.grad(t.bg[0]);$('mIc').textContent=c.icon;$('mT').textContent=c.title;
   $('mI').textContent=((c.greet?c.greet+' ':'')+($('n').value.trim()||'คนพิเศษ'))+' · '+WC.text(c).intro.split('\n')[0];
   $('et').placeholder=WC.endMsg(c.title);
+  const nm=$('n').value.trim();$('gPv').innerHTML='จะขึ้นว่า: <b></b> '+(nm?'':'<span style="opacity:.6">(กรอกชื่อคนรับที่ช่องบนสุด)</span>');$('gPv').querySelector('b').textContent=(c.greet?c.greet+' ':'')+(nm||'ชื่อคนรับ');
   $('mini').animate([{transform:c.anim==='zoom'?'scale(.85)':c.anim==='slide'?'translateX(30px)':c.anim==='flip'?'perspective(600px) rotateY(50deg)':'translateY(8px)',opacity:.4},{transform:'none',opacity:1}],{duration:500,easing:'ease-out'});
   clearInterval(fxT);$('mini').querySelectorAll('i').forEach(e=>e.remove());
   if(f.ambient.length)fxT=setInterval(()=>{const e=document.createElement('i');e.textContent=f.ambient[Math.random()*f.ambient.length|0];
