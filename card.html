@@ -107,7 +107,6 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
     <p id="endP">ขอให้เป็นปีที่ดีที่สุดของคุณนะ 🎂</p>
     <p id="fromP" style="font-size:16px;opacity:.85;margin-top:6px"></p>
     <button class="pill" id="again">โปรยหัวใจอีกที ✨</button>
-    <a id="mk" href="create.html">💌 สร้างการ์ดของคุณ</a>
   </div>
 </div>
 
@@ -138,10 +137,9 @@ function show(n){
     timer=setTimeout(()=>show(i+1),DUR);}
   else bars.children[i].className='done';
   if(slides[i].hasAttribute('data-end'))burst();
-  document.getElementById('mk').classList.toggle('on',slides[i].hasAttribute('data-end'));
 }
 app.addEventListener('click',e=>{
-  if(e.target.closest('#cake,#again,#mk'))return;
+  if(e.target.closest('#cake,#again'))return;
   if(e.target.closest('#scWrap')&&!window.scDone)return;
   if(slides[i].id==='x')return;
   if(slides[i].id==='cakeS'&&!blown)return; // ต้องเป่าเทียนก่อน
