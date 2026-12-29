@@ -29,28 +29,78 @@ service cloud.firestore {
         && validContent(request.resource.data)
         && request.resource.data.createdAt == request.time;
     }
-    // QR เปล่าของร้าน: แอดมินสร้างเป็นชุด (status=blank)
-    // คนซื้อเติมข้อความได้ครั้งเดียว (blank -> filled) แล้วล็อก แก้/ลบไม่ได้
-    match /codes/{code} {
+    // ---- ร้านค้าสมาชิกรายเดือน ----
+    function shopDoc(id) { return /databases/$(database)/documents/shops/$(id); }
+    function periodKey(s) {
+      return s.plan == 'trial' ? 'total'
+        : string(request.time.year()) + (request.time.month() < 10 ? '0' : '') + string(request.time.month());
+    }
+    function usagePath(sid, s) { return /databases/$(database)/documents/usage/$(sid + '_' + periodKey(s)); }
+    function usageBefore(u) { return exists(u) ? get(u).data.count : 0; }
+    // เติมการ์ดของร้านได้: ร้านยังไม่หมดอายุ + usage นับเพิ่มพอดี 1 ใน commit เดียวกัน + ไม่เกินโควตา
+    function shopFillOk(sid, code) {
+      let s = get(shopDoc(sid)).data;
+      let u = usagePath(sid, s);
+      return s.expiresAt > request.time
+        && getAfter(u).data.last == code
+        && getAfter(u).data.shopId == sid
+        && getAfter(u).data.count == usageBefore(u) + 1
+        && getAfter(u).data.count <= s.quota;
+    }
+    function ownsShop(sid) {
+      return request.auth != null && get(shopDoc(sid)).data.ownerUid == request.auth.uid;
+    }
+    // ข้อมูลร้าน: ใครก็อ่านทีละใบได้ (ให้หน้า create.html แจ้งหมดแพ็ก) แต่ list ไม่ได้ เขียนได้เฉพาะแอดมิน
+    match /shops/{shopId} {
+      allow get: if true;
+      allow list: if isAdmin() || (request.auth != null && resource.data.ownerUid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+    // ตัวนับการใช้งานต่อเดือน (trial = รวมทั้งหมด): เพิ่มได้ทีละ 1 และต้องผูกกับการกรอกการ์ด 1 ใบใน commit เดียวกันเท่านั้น
+    match /usage/{uid} {
       allow get: if true;
       allow list: if isAdmin();
       allow delete: if false;
-      allow create: if isAdmin()
-        && code.size() >= 8 && code.size() <= 12
-        && request.resource.data.keys().hasOnly(['status', 'shop', 'batch', 'createdAt'])
+      allow write: if isAdmin();
+      allow create, update: if request.resource.data.keys().hasOnly(['shopId', 'count', 'last'])
+        && request.resource.data.shopId is string && request.resource.data.last is string
+        && request.resource.data.count is int
+        && uid == request.resource.data.shopId + '_' + periodKey(get(shopDoc(request.resource.data.shopId)).data)
+        && request.resource.data.count == (exists(/databases/$(database)/documents/usage/$(uid)) ? resource.data.count : 0) + 1
+        && request.resource.data.count <= get(shopDoc(request.resource.data.shopId)).data.quota
+        && get(shopDoc(request.resource.data.shopId)).data.expiresAt > request.time
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.last)).data.status == 'blank'
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.last)).data.get('shopId', '') == request.resource.data.shopId
+        && getAfter(/databases/$(database)/documents/codes/$(request.resource.data.last)).data.status == 'filled';
+    }
+    // QR เปล่า: แอดมินหรือเจ้าของร้านสร้าง (status=blank) คนซื้อเติมได้ครั้งเดียว (blank -> filled) แล้วล็อก
+    match /codes/{code} {
+      allow get: if true;
+      allow list: if isAdmin()
+        || (request.auth != null && 'shopId' in resource.data && ownsShop(resource.data.shopId));
+      allow delete: if false;
+      allow create: if code.size() >= 8 && code.size() <= 12
+        && request.resource.data.keys().hasOnly(['status', 'shop', 'shopId', 'batch', 'createdAt'])
         && request.resource.data.status == 'blank'
         && request.resource.data.shop is string && request.resource.data.shop.size() > 0 && request.resource.data.shop.size() <= 40
         && request.resource.data.batch is string && request.resource.data.batch.size() <= 20
-        && request.resource.data.createdAt == request.time;
+        && request.resource.data.createdAt == request.time
+        && (isAdmin()
+            || ('shopId' in request.resource.data
+                && ownsShop(request.resource.data.shopId)
+                && get(shopDoc(request.resource.data.shopId)).data.expiresAt > request.time
+                && request.resource.data.shop == get(shopDoc(request.resource.data.shopId)).data.name));
       allow update: if resource.data.status == 'blank'
         && request.resource.data.status == 'filled'
         && request.resource.data.shop == resource.data.shop
+        && request.resource.data.get('shopId', null) == resource.data.get('shopId', null)
         && request.resource.data.batch == resource.data.batch
         && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.keys().hasOnly(['status', 'shop', 'batch', 'createdAt', 'filledAt',
+        && request.resource.data.keys().hasOnly(['status', 'shop', 'shopId', 'batch', 'createdAt', 'filledAt',
              'name', 'wish', 'photo', 'theme', 'fx', 'anim', 'icon', 'title', 'intro', 'cake'])
         && validContent(request.resource.data)
-        && request.resource.data.filledAt == request.time;
+        && request.resource.data.filledAt == request.time
+        && (!('shopId' in resource.data) || shopFillOk(resource.data.shopId, code));
     }
     // สถิติการเข้าดู: ใครก็บันทึกได้ (สร้างอย่างเดียว) แต่อ่านได้เฉพาะแอดมิน
     match /views/{viewId} {
