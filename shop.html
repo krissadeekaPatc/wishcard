@@ -24,6 +24,11 @@ button:disabled{opacity:.5}
 .bar{height:10px;border-radius:9px;background:#f3e2ec;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6fa5,#a77bff)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-weight:500;opacity:.6;font-size:13px}
+.flt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
+.flt button{font:400 14px Mitr;border:2px solid #f3c6dc;background:#fff;color:#7a4a6b;border-radius:99px;padding:6px 12px;cursor:pointer}
+.flt button.on{background:#ff6fa5;border-color:#ff6fa5;color:#fff}
+.flt button span{opacity:.75;font-size:12px}
+.flt input{flex:1;min-width:150px;font:300 14px Mitr;padding:7px 12px;border:2px solid #f3c6dc;border-radius:99px}
 .st{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px}.blank{background:#eee;color:#666}.filled{background:#d3f9d8;color:#2b8a3e}
 .err{color:#c92a2a;margin-top:6px;font-size:14px}.ok{color:#2b8a3e;margin-top:6px;font-size:14px}
 .warn{background:#fff3bf;border-radius:14px;padding:12px;margin-bottom:12px}
@@ -67,6 +72,8 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
     </div>
     <div class="card"><h2>📋 QR ของร้าน</h2>
       <div class="row" style="margin-bottom:10px"><button onclick="print()">🖨 พิมพ์ QR ที่ยังว่าง</button><span style="font-size:13px;opacity:.6">A4 · 4 คอลัมน์ · ตัดตามเส้นประ</span></div>
+      <div class="flt noprint"><button type="button" data-f="all" class="on">ทั้งหมด <span id="fA">0</span></button><button type="button" data-f="blank">ยังว่าง <span id="fB">0</span></button><button type="button" data-f="filled">✅ กรอกแล้ว <span id="fF">0</span></button>
+        <input id="fQ" type="search" placeholder="ค้นรหัส หรือชื่อคนรับ"></div>
       <table id="list"></table>
     </div>
   </div>
@@ -121,7 +128,9 @@ function render(){
   $('mkHint').textContent='สร้างได้อีกสูงสุด '+cap+' ใบ (QR ว่างค้างได้ไม่เกิน '+MAXBLANK+' และไม่เกินโควตาที่เหลือ)';
   $('mkB').disabled=!active()||cap<1;
   const t=d=>d?d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
-  $('list').innerHTML='<tr><th>รหัส</th><th>สถานะ</th><th>ส่งให้</th><th>กรอกเมื่อ</th><th></th></tr>'+codes.map(c=>
+  const fq=($('fQ').value||'').trim().toLowerCase(),fl=codes.filter(c=>(FLT==='all'||(FLT==='filled')===(c.status==='filled'))&&(!fq||c.code.includes(fq)||(c.name||'').toLowerCase().includes(fq)));
+  $('fA').textContent=codes.length;$('fB').textContent=blank.length;$('fF').textContent=codes.length-blank.length;
+  $('list').innerHTML='<tr><th>รหัส</th><th>สถานะ</th><th>ส่งให้</th><th>กรอกเมื่อ</th><th></th></tr>'+(fl.length?'':'<tr><td colspan="5" style="text-align:center;opacity:.6;padding:16px">ไม่พบ QR</td></tr>')+fl.map(c=>
     '<tr><td><b>'+esc(c.code)+'</b><div style="font-size:11px;opacity:.5">ชุด '+esc(c.batch)+'</div></td><td><span class="st '+(c.status==='filled'?'filled">✅ กรอกแล้ว':'blank">ยังว่าง')+'</span></td><td>'+esc(c.name||'-')+'</td><td>'+t(c.filled)+'</td><td>'+(c.status==='filled'?'<a href="'+BASE+esc(c.code)+'" target="_blank">ดู</a>':'')+'</td></tr>').join('');
   $('sheet').innerHTML=active()?blank.map(c=>{const qr=qrcode(0,'M');qr.addData(BASE+c.code);qr.make();
     return '<div class="tag">'+qr.createImgTag(4,0)+'<b>💌 สแกนเลย</b><small>'+esc(shop.name)+' · '+esc(c.code)+'</small></div>'}).join(''):'';
@@ -139,6 +148,9 @@ async function makeBatch(){
   if(!r.ok){$('mkErr').textContent=r.status===403?'สร้างไม่ได้ แพ็กอาจหมดอายุแล้ว':r.status===401?'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่':'สร้างไม่สำเร็จ';$('mkB').disabled=false;return}
   $('mkOk').textContent='สร้าง '+n+' QR แล้ว กด "พิมพ์" ได้เลย';await load();
 }
+let FLT='all';
+document.querySelectorAll('.flt button').forEach(b=>b.onclick=()=>{FLT=b.dataset.f;document.querySelectorAll('.flt button').forEach(x=>x.classList.toggle('on',x===b));render()});
+$('fQ').addEventListener('input',()=>shop&&render());
 if(tok)load();
 </script>
 </body>
