@@ -7,7 +7,7 @@
 <title>สร้างการ์ดอวยพรของคุณเอง</title>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
-<script src="themes.js?v=2"></script>
+<script src="themes.js?v=3"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:'Mitr',sans-serif;min-height:100dvh;color:#4a1d3d;background:linear-gradient(160deg,#ffe3ee,#e9dcff);display:flex;justify-content:center}
@@ -106,8 +106,18 @@ textarea{resize:none;height:110px}
       <label for="t">หัวข้อ</label>
       <input type="text" id="t" maxlength="30" placeholder="HAPPY BIRTHDAY">
       <div class="chips" style="margin-top:8px" id="tq"></div>
+      <label for="g">คำทักหน้าแรก <span style="font-weight:300;opacity:.6">(ขึ้นหน้าชื่อ)</span></label>
+      <input type="text" id="g" maxlength="20" value="ถึง" placeholder="เว้นว่าง = ชื่ออย่างเดียว">
+      <div class="chips" style="margin-top:8px" id="gq"></div>
+      <label for="tg">บรรทัดเล็กด้านบน</label>
+      <input type="text" id="tg" maxlength="30" placeholder="มีการ์ดมาให้คุณ">
       <label for="it">ข้อความหน้าแรก</label>
-      <input type="text" id="it" maxlength="80" placeholder="มีของขวัญเล็กๆ มาให้ แตะที่จอเพื่อเปิดดูนะ">
+      <input type="text" id="it" maxlength="80" placeholder="มีของขวัญเล็กๆ มาให้ แตะที่จอเพื่อเปิดดูได้เลย">
+      <label>คำลงท้าย <span style="font-weight:300;opacity:.6">(ใช้กับข้อความบนการ์ด)</span></label><div class="chips" id="cPolite"></div>
+      <label for="et">ข้อความหน้าสุดท้าย</label>
+      <input type="text" id="et" maxlength="80" placeholder="ขอให้เป็นปีที่ดีที่สุดของคุณนะ 🎂">
+      <label for="fr">จาก <span style="font-weight:300;opacity:.6">(ถ้ามี)</span></label>
+      <input type="text" id="fr" maxlength="30" placeholder="เช่น ลูกชายคนเล็ก">
       <label>ไอคอน</label><div class="chips" id="cIcon"></div>
       <label>ธีมสีพื้นหลัง</label><div class="chips" id="cTheme" style="gap:12px"></div>
       <label>ของลอยบนจอ</label><div class="chips" id="cFx"></div>
@@ -197,12 +207,13 @@ function swatches(){
     w.innerHTML='<div class="sw'+(C.theme===k?' sel':'')+'" style="background:'+WC.grad(t.bg[0])+'"></div><div class="swn"></div>';
     w.querySelector('.swn').textContent=t.name;w.onclick=()=>{C.theme=k;swatches();mini()};$('cTheme').appendChild(w)});
 }
-function cfg(){C.title=$('t').value.trim();C.intro=$('it').value.trim();return WC.pick(C)}
+function cfg(){C.title=$('t').value.trim();C.intro=$('it').value.trim();C.greet=$('g').value.trim();C.tag=$('tg').value.trim();C.endText=$('et').value.trim();C.from=$('fr').value.trim();return WC.pick(C)}
 let fxT;
 function mini(){
   const c=cfg(),t=WC.themes[c.theme],f=WC.fx[c.fx];
   $('mini').style.background=WC.grad(t.bg[0]);$('mIc').textContent=c.icon;$('mT').textContent=c.title;
-  $('mI').textContent=c.intro||'มีของขวัญเล็กๆ มาให้';
+  $('mI').textContent=((c.greet?c.greet+' ':'')+($('n').value.trim()||'คนพิเศษ'))+' · '+WC.text(c).intro.split('\n')[0];
+  $('et').placeholder=WC.endMsg(c.title);
   $('mini').animate([{transform:c.anim==='zoom'?'scale(.85)':c.anim==='slide'?'translateX(30px)':c.anim==='flip'?'perspective(600px) rotateY(50deg)':'translateY(8px)',opacity:.4},{transform:'none',opacity:1}],{duration:500,easing:'ease-out'});
   clearInterval(fxT);$('mini').querySelectorAll('i').forEach(e=>e.remove());
   if(f.ambient.length)fxT=setInterval(()=>{const e=document.createElement('i');e.textContent=f.ambient[Math.random()*f.ambient.length|0];
@@ -212,6 +223,9 @@ chips('cIcon',WC.icons.map(x=>[x,x]),'icon','ic');
 chips('cFx',Object.entries(WC.fx).map(([k,v])=>[k,v.name]),'fx');
 chips('cAnim',Object.entries(WC.anims),'anim');
 chips('cCake',[['on','🎂 มี'],['off','ไม่มี']],'cake');
+chips('cPolite',Object.entries(WC.polites).map(([k,v])=>[k,v.name]),'polite');
+WC.greets.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=v||'(ไม่มี)';b.onclick=()=>{$('g').value=v;mini()};$('gq').appendChild(b)});
+['g','tg','et','fr','n'].forEach(i=>$(i).addEventListener('input',mini));
 swatches();
 [['HAPPY BIRTHDAY','🎂 วันเกิด'],['HAPPY ANNIVERSARY','💍 ครบรอบ'],['THANK YOU','🙏 ขอบคุณ'],['I LOVE YOU','💖 บอกรัก'],['CONGRATULATIONS','🎓 ยินดีด้วย'],['HAPPY NEW YEAR','🎆 ปีใหม่']].forEach(([v,l])=>{
   const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.onclick=()=>{$('t').value=v;mini()};$('tq').appendChild(b)});
@@ -267,8 +281,8 @@ async function save(){
   const id=rid();
   const fields={name:{stringValue:$('n').value.trim()},wish:{stringValue:$('w').value.trim()}};
   if(img)fields.photo={stringValue:img};
-  const c=cfg();['theme','fx','anim','icon','title','cake'].forEach(k=>fields[k]={stringValue:c[k]});
-  if(c.intro)fields.intro={stringValue:c.intro};
+  const c=cfg();['theme','fx','anim','icon','title','cake','greet','polite'].forEach(k=>fields[k]={stringValue:c[k]});
+  ['intro','tag','endText','from'].forEach(k=>{if(c[k])fields[k]={stringValue:c[k]}});
   try{
     let w,extra=null;
     if(CODE){
