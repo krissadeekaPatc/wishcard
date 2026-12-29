@@ -26,7 +26,13 @@ window.WC = {
   anims: { fade: 'ค่อยๆ ขึ้น', slide: 'เลื่อนเข้า', zoom: 'ซูม', flip: 'พลิก' },
   icons: ['💌', '🎁', '💐', '🌹', '🎂', '💖', '🧸', '🥂'],
   // ค่าเริ่มต้น = หน้าตาเดิมของการ์ด (การ์ดเก่าที่ไม่มีค่าเหล่านี้จะเหมือนเดิม)
-  def: { theme: 'pink', fx: 'hearts', anim: 'fade', icon: '💌', title: 'HAPPY BIRTHDAY', intro: '', cake: 'on' },
+  // คำลงท้ายของข้อความระบบ (ครับ / ค่ะ / ไม่ใส่)
+  polites: { none: { name: 'ไม่ใส่', p: '', na: 'นะ' }, krub: { name: 'ครับ', p: 'ครับ', na: 'นะครับ' }, ka: { name: 'ค่ะ', p: 'ค่ะ', na: 'นะคะ' } },
+  greets: ['ถึง', 'Hey,', 'สวัสดี', 'Dear', 'สุดที่รัก', ''],
+  // การ์ดใหม่: เริ่มที่ greet 'ถึง' และไม่ใส่คำลงท้าย · การ์ดเก่าที่ไม่มีค่านี้ใช้ 'Hey,' + 'ครับ' เหมือนเดิม
+  def: { theme: 'pink', fx: 'hearts', anim: 'fade', icon: '💌', title: 'HAPPY BIRTHDAY', intro: '', cake: 'on',
+         greet: 'ถึง', polite: 'none', tag: '', endText: '', from: '' },
+  legacy: { greet: 'Hey,', polite: 'krub' },
   pick: function (c) {
     const d = this.def, o = {};
     o.theme = this.themes[c.theme] ? c.theme : d.theme;
@@ -36,7 +42,25 @@ window.WC = {
     o.title = (c.title || '').trim() || d.title;
     o.intro = (c.intro || '').trim();
     o.cake = c.cake === 'off' ? 'off' : 'on';
+    o.greet = c.greet === undefined ? this.legacy.greet : String(c.greet).trim().slice(0, 20);
+    o.polite = c.polite === undefined ? this.legacy.polite : (this.polites[c.polite] ? c.polite : d.polite);
+    o.tag = (c.tag || '').trim().slice(0, 30);
+    o.endText = (c.endText || '').trim().slice(0, 80);
+    o.from = (c.from || '').trim().slice(0, 30);
     return o;
+  },
+  // ข้อความระบบทุกจุดบนการ์ด ตามคำลงท้ายที่เลือก
+  text: function (o) {
+    const k = this.polites[o.polite] || this.polites.none, p = k.p, na = k.na;
+    return {
+      tag: o.tag || 'มีการ์ดมาให้คุณ',
+      intro: o.intro || ('มีของขวัญเล็กๆ มาให้' + p + '\nแตะที่จอเพื่อเปิดดูได้เลย' + p),
+      hint: 'แตะด้านขวาเพื่อไปต่อ' + p + ' →',
+      cakeTag: 'ขอพรก่อน' + na, cake: 'แตะเค้กเพื่อเป่าเทียน' + p, cakeDone: 'เย้! ขอพรสำเร็จแล้ว' + p + ' 🎉',
+      scTag: 'มีอะไรซ่อนอยู่' + p, sc: 'ลองใช้นิ้วขูดดู' + na + ' 👆', scPaint: 'ขูดตรงนี้' + p + ' ✨', scDone: 'เจอแล้ว' + p + '! แตะเพื่อไปต่อ 💗',
+      end: o.endText || this.endMsg(o.title),
+      from: o.from ? 'จาก ' + o.from : ''
+    };
   },
   // ข้อความหน้าสุดท้ายตามหัวข้อ
   ends: {
