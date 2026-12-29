@@ -8,6 +8,7 @@
 // ลิงก์สั้น: /c/<รหัสการ์ด> และ /q/<รหัส QR ร้าน> -> หน้าการ์ด (GitHub Pages ไม่มี route เลยใช้ 404.html)
 (function(){
   var m=location.pathname.toLowerCase().match(/^\/(c|q)\/([a-z0-9]{6,12})\/?$/);
+  if(/^\/try\/?$/i.test(location.pathname)){location.replace('/create.html?try=1');return;}
   if(m){location.replace('/card.html?'+(m[1]==='c'?'id=':'c=')+m[2]+location.search.replace(/^\?/,'&'));}
 })();
 </script>
