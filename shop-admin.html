@@ -30,6 +30,12 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 .tag{border:1px dashed #ccc;padding:10px 6px;text-align:center;background:#fff;break-inside:avoid}
 .tag img{width:120px;height:120px;image-rendering:pixelated;display:block;margin:0 auto}
 .tag b{display:block;font-size:13px;margin-top:4px}.tag small{font-size:10px;opacity:.65;display:block}
+@media screen and (max-width:640px){
+  #sheet{grid-template-columns:repeat(5,1fr)}
+  .tag{padding:4px 2px}
+  .tag img{width:100%;height:auto;max-width:64px}
+  .tag b{display:none}.tag small{font-size:8px}
+}
 @media print{
   @page{size:A4;margin:8mm}
   body{background:#fff;padding:0;max-width:none}
@@ -82,7 +88,7 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 
 <script>
 const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects/'+P+'/databases/(default)/documents';
-const BASE='https://sendjoy.store/card.html?c=';
+const BASE='https://sendjoy.store/q/';
 const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('wc_tok')||'',all=[];
 try{localStorage.setItem('wc_notrack','1')}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

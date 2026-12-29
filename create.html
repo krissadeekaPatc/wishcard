@@ -288,7 +288,7 @@ async function save(){
     const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents:commit?key='+K,{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:extra?[w,extra]:[w]})});
     if(!r.ok){if(CODE&&r.status===403)throw new Error(SID?'expired':'locked');throw new Error(await r.text())}
-    url=new URL(CODE?'card.html?c='+CODE:'card.html?id='+id,location.href).href;
+    url=location.origin+(CODE?'/q/'+CODE:'/c/'+id);
     if(CODE){$('p3').querySelector('h1').textContent='บันทึกแล้ว!';$('p3').querySelector('.sub').textContent='ส่งของคืนให้ร้านได้เลย คนรับสแกน QR บนของขวัญจะเจอการ์ดนี้';}
     $('lnk').value=url;
     const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createImgTag(8,8);
