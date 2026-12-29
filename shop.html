@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ร้านของฉัน · Sendjoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Mitr',sans-serif;background:linear-gradient(160deg,#ffe3ee,#e9dcff);min-height:100vh;color:#4a1d3d;padding:18px;max-width:900px;margin:auto}
+h1{font-size:24px;margin-bottom:12px}h2{font-size:18px;margin-bottom:10px}
+.card{background:#ffffffdd;border-radius:20px;padding:16px;box-shadow:0 12px 30px #c2679a2e;margin-bottom:14px}
+input{font:300 16px Mitr;padding:10px 12px;border:2px solid #f3c6dc;border-radius:12px;margin:4px 0;background:#fff;color:#4a1d3d}
+input[type=email],input[type=password]{width:100%}
+button{font:500 15px Mitr;border:0;border-radius:99px;padding:10px 18px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
+button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.kpi div{background:#fff;border-radius:16px;padding:12px;text-align:center}
+.kpi b{display:block;font-size:24px;color:#d6336c}.kpi span{font-size:13px;opacity:.7}
+.bar{height:10px;border-radius:9px;background:#f3e2ec;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6fa5,#a77bff)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-weight:500;opacity:.6;font-size:13px}
+.st{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px}.blank{background:#eee;color:#666}.filled{background:#d3f9d8;color:#2b8a3e}
+.err{color:#c92a2a;margin-top:6px;font-size:14px}.ok{color:#2b8a3e;margin-top:6px;font-size:14px}
+.warn{background:#fff3bf;border-radius:14px;padding:12px;margin-bottom:12px}
+.hide{display:none}
+#sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.tag{border:1px dashed #ccc;padding:10px 6px;text-align:center;background:#fff;break-inside:avoid}
+.tag img{width:120px;height:120px;image-rendering:pixelated;display:block;margin:0 auto}
+.tag b{display:block;font-size:13px;margin-top:4px}.tag small{font-size:10px;opacity:.65;display:block}
+@media print{
+  @page{size:A4;margin:8mm}
+  body{background:#fff;padding:0;max-width:none}
+  .noprint{display:none!important}
+  #sheetWrap{box-shadow:none;padding:0;background:#fff}
+  .tag img{width:30mm;height:30mm}
+}
+</style>
+</head>
+<body>
+<div id="login" class="card noprint">
+  <h1>💌 ร้านของฉัน</h1>
+  <p style="font-weight:300;margin-bottom:8px">เข้าสู่ระบบเพื่อสร้างและพิมพ์ QR การ์ดของร้านคุณ</p>
+  <input id="em" type="email" placeholder="อีเมล" autocomplete="username">
+  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <button onclick="login()">เข้าสู่ระบบ</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="main" class="hide">
+  <div class="noprint">
+    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 id="sn">🏪</h1><span><button class="ghost" onclick="load()">รีเฟรช</button> <button class="ghost" onclick="logout()">ออก</button></span></div>
+    <div class="card">
+      <div id="expBox" class="warn hide"></div>
+      <div class="kpi"><div><b id="kPlan">-</b><span>แพ็กเกจ</span></div><div><b id="kDays">-</b><span>วันที่เหลือ</span></div><div><b id="kUsed">-</b><span id="kUsedL">ใช้เดือนนี้</span></div></div>
+      <div class="bar"><i id="barI" style="width:0"></i></div>
+      <div style="font-size:13px;opacity:.7" id="qNote"></div>
+    </div>
+    <div class="card"><h2>➕ สร้าง QR เปล่า</h2>
+      <div class="row"><input id="cnt" type="number" min="1" max="100" value="12" style="width:100px"><button id="mkB" onclick="makeBatch()">สร้าง</button>
+      <span style="font-size:13px;opacity:.7" id="mkHint"></span></div>
+      <div class="err" id="mkErr"></div><div class="ok" id="mkOk"></div>
+    </div>
+    <div class="card"><h2>📋 QR ของร้าน</h2>
+      <div class="row" style="margin-bottom:10px"><button onclick="print()">🖨 พิมพ์ QR ที่ยังว่าง</button><span style="font-size:13px;opacity:.6">A4 · 4 คอลัมน์ · ตัดตามเส้นประ</span></div>
+      <table id="list"></table>
+    </div>
+  </div>
+  <div class="card" id="sheetWrap"><h2 class="noprint">ตัวอย่างหน้าพิมพ์</h2><div id="sheet"></div></div>
+</div>
+
+<script>
+const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects/'+P+'/databases/(default)/documents',FS='https://firestore.googleapis.com/v1/';
+const BASE='https://sendjoy.store/card.html?c=',MAXBLANK=100;
+const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('sj_tok')||'',shop=null,codes=[],used=0;
+try{localStorage.setItem('wc_notrack','1')}catch(e){}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const H=()=>({'Content-Type':'application/json',Authorization:'Bearer '+tok});
+async function login(){
+  $('err').textContent='';
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
+  const d=await r.json();if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
+  tok=d.idToken;sessionStorage.setItem('sj_tok',tok);sessionStorage.setItem('sj_uid',d.localId);load();
+}
+function logout(){sessionStorage.clear();tok='';$('main').classList.add('hide');$('login').classList.remove('hide')}
+function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%a.length]).join('')}
+const q=(coll,field,val)=>fetch(FS+'projects/'+P+'/databases/(default)/documents:runQuery',{method:'POST',headers:H(),
+  body:JSON.stringify({structuredQuery:{from:[{collectionId:coll}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:val}}}}})});
+const active=()=>shop&&shop.exp>Date.now();
+async function load(){
+  const uid=sessionStorage.getItem('sj_uid');
+  let r=await q('shops','ownerUid',uid||'');
+  if(r.status===401||r.status===403){logout();$('err').textContent='กรุณาเข้าสู่ระบบอีกครั้ง';return}
+  const rows=(await r.json()).filter(x=>x.document);
+  $('login').classList.add('hide');$('main').classList.remove('hide');
+  if(!rows.length){$('sn').textContent='ไม่พบร้านของบัญชีนี้';$('list').innerHTML='';return}
+  const d=rows[0].document,f=d.fields;
+  shop={id:d.name.split('/').pop(),name:f.name.stringValue,plan:f.plan.stringValue,quota:+f.quota.integerValue,exp:new Date(f.expiresAt.timestampValue)};
+  const ym=new Date().toISOString().slice(0,7).replace('-','');
+  const ur=await fetch(FS+R+'/usage/'+shop.id+'_'+(shop.plan==='trial'?'total':ym)+'?key='+K);
+  used=ur.ok?+((await ur.json()).fields.count.integerValue):0;
+  const cr=await q('codes','shopId',shop.id);
+  codes=(await cr.json()).filter(x=>x.document).map(x=>{const f=x.document.fields,g=k=>f[k]?(f[k].stringValue??f[k].timestampValue??''):'';
+    return{code:x.document.name.split('/').pop(),status:g('status'),batch:g('batch'),name:g('name'),created:new Date(g('createdAt')),filled:g('filledAt')?new Date(g('filledAt')):null}}).sort((a,b)=>b.created-a.created);
+  render();
+}
+function render(){
+  const left=Math.ceil((shop.exp-Date.now())/864e5),blank=codes.filter(c=>c.status!=='filled'),remain=Math.max(0,shop.quota-used);
+  $('sn').textContent='🏪 '+shop.name;$('kPlan').textContent=shop.plan;$('kDays').textContent=left>0?left:0;
+  $('kUsed').textContent=used+' / '+shop.quota;$('kUsedL').textContent=shop.plan==='trial'?'ใช้ไปแล้ว (ทดลอง)':'ใช้เดือนนี้';
+  $('barI').style.width=Math.min(100,used/shop.quota*100)+'%';
+  $('qNote').textContent='โควตานับเมื่อลูกค้ากรอกการ์ดแล้ว · เหลือ '+remain+' ใบ'+(shop.plan==='trial'?'':' (รีเซ็ตทุกต้นเดือน)');
+  const eb=$('expBox');eb.classList.toggle('hide',active()&&remain>0);
+  eb.textContent=!active()?'แพ็กหมดอายุแล้ว สร้าง QR ใหม่ไม่ได้ และ QR ที่พิมพ์ไว้จะใช้ไม่ได้ กรุณาติดต่อผู้ดูแลเพื่อต่ออายุ':'โควตาเดือนนี้ใช้ครบแล้ว QR ที่ยังว่างจะใช้ไม่ได้จนกว่าจะเริ่มเดือนใหม่หรืออัปเกรดแพ็ก';
+  const cap=Math.max(0,Math.min(MAXBLANK-blank.length,remain-blank.length));
+  $('mkHint').textContent='สร้างได้อีกสูงสุด '+cap+' ใบ (QR ว่างค้างได้ไม่เกิน '+MAXBLANK+' และไม่เกินโควตาที่เหลือ)';
+  $('mkB').disabled=!active()||cap<1;
+  const t=d=>d?d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
+  $('list').innerHTML='<tr><th>รหัส</th><th>สถานะ</th><th>ส่งให้</th><th>กรอกเมื่อ</th><th></th></tr>'+codes.map(c=>
+    '<tr><td><b>'+esc(c.code)+'</b><div style="font-size:11px;opacity:.5">ชุด '+esc(c.batch)+'</div></td><td><span class="st '+(c.status==='filled'?'filled">✅ กรอกแล้ว':'blank">ยังว่าง')+'</span></td><td>'+esc(c.name||'-')+'</td><td>'+t(c.filled)+'</td><td>'+(c.status==='filled'?'<a href="'+BASE+esc(c.code)+'" target="_blank">ดู</a>':'')+'</td></tr>').join('');
+  $('sheet').innerHTML=active()?blank.map(c=>{const qr=qrcode(0,'M');qr.addData(BASE+c.code);qr.make();
+    return '<div class="tag">'+qr.createImgTag(4,0)+'<b>💌 สแกนเลย</b><small>'+esc(shop.name)+' · '+esc(c.code)+'</small></div>'}).join(''):'';
+}
+async function makeBatch(){
+  $('mkErr').textContent='';$('mkOk').textContent='';
+  const blank=codes.filter(c=>c.status!=='filled').length,cap=Math.max(0,Math.min(MAXBLANK-blank,shop.quota-used-blank));
+  const n=Math.max(1,Math.min(100,parseInt($('cnt').value,10)||0));
+  if(n>cap){$('mkErr').textContent='สร้างได้อีกไม่เกิน '+cap+' ใบ';return}
+  const batch=new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+rid().slice(0,4);
+  const writes=[...Array(n)].map(()=>({update:{name:R+'/codes/'+rid(),fields:{status:{stringValue:'blank'},shop:{stringValue:shop.name},shopId:{stringValue:shop.id},batch:{stringValue:batch}}},
+    updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}));
+  $('mkB').disabled=true;
+  const r=await fetch(FS+R+':commit',{method:'POST',headers:H(),body:JSON.stringify({writes})});
+  if(!r.ok){$('mkErr').textContent=r.status===403?'สร้างไม่ได้ แพ็กอาจหมดอายุแล้ว':r.status===401?'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่':'สร้างไม่สำเร็จ';$('mkB').disabled=false;return}
+  $('mkOk').textContent='สร้าง '+n+' QR แล้ว กด "พิมพ์" ได้เลย';await load();
+}
+if(tok)load();
+</script>
+</body>
+</html>

@@ -59,6 +59,17 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
       </div>
       <div class="err" id="mkErr"></div><div class="ok" id="mkOk"></div>
     </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🏬 ร้านสมาชิก (รายเดือน)</h2><button class="ghost" onclick="loadShops()">รีเฟรช</button></div>
+      <div class="row" style="margin-top:8px">
+        <input id="sName" type="text" maxlength="40" placeholder="ชื่อร้าน" style="flex:1;min-width:160px">
+        <input id="sEm" type="email" placeholder="อีเมลล็อกอินของร้าน" style="flex:1;min-width:180px">
+        <input id="sPw" type="text" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัว)" style="min-width:160px">
+        <select id="sPlan"><option value="trial">trial (10 ใบรวม)</option><option value="basic">basic (60/เดือน)</option><option value="pro">pro (250/เดือน)</option><option value="unlimited">unlimited (1000/เดือน)</option></select>
+        <button id="sB" onclick="makeShop()">สร้างร้าน</button>
+      </div>
+      <div class="err" id="sErr"></div><div class="ok" id="sOk"></div>
+      <table id="shopList" style="margin-top:10px"></table>
+    </div>
     <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ร้าน</h2>
       <select id="shopSel"></select></div>
       <div class="kpi" style="margin-top:12px"><div><b id="kAll">0</b><span>QR ทั้งหมด</span></div><div><b id="kBlank">0</b><span>ยังว่าง</span></div><div><b id="kFilled">0</b><span>ลูกค้ากรอกแล้ว</span></div></div>
@@ -80,7 +91,7 @@ async function login(){
   const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
   const d=await r.json();if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
-  tok=d.idToken;sessionStorage.setItem('wc_tok',tok);load();
+  tok=d.idToken;sessionStorage.setItem('wc_tok',tok);load();loadShops();
 }
 function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%a.length]).join('')}
 async function makeBatch(){
@@ -119,7 +130,48 @@ function render(){
   $('sheet').innerHTML=blank.map(c=>{const q=qrcode(0,'M');q.addData(BASE+c.code);q.make();
     return '<div class="tag">'+q.createImgTag(4,0)+'<b>💌 สแกนเลย</b><small>'+esc(s)+' · '+esc(c.code)+'</small></div>'}).join('');
 }
-if(tok)load();
+
+// ---- ร้านสมาชิก ----
+const QUOTA={trial:10,basic:60,pro:250,unlimited:1000};let shops=[];
+const FS='https://firestore.googleapis.com/v1/';
+const AH=()=>({'Content-Type':'application/json',Authorization:'Bearer '+tok});
+async function makeShop(){
+  $('sErr').textContent='';$('sOk').textContent='';
+  const name=$('sName').value.trim(),em=$('sEm').value.trim(),pw=$('sPw').value,plan=$('sPlan').value;
+  if(!name||!em||pw.length<8){$('sErr').textContent='ใส่ชื่อร้าน อีเมล และรหัสผ่านอย่างน้อย 8 ตัว';return}
+  $('sB').disabled=true;
+  try{
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw,returnSecureToken:false})});
+    const u=await r.json();if(!u.localId)throw new Error(u.error&&u.error.message==='EMAIL_EXISTS'?'อีเมลนี้ถูกใช้แล้ว':'สร้างบัญชีไม่สำเร็จ');
+    const id=rid()+rid().slice(0,2),exp=new Date(Date.now()+(plan==='trial'?14:30)*864e5).toISOString();
+    const w={update:{name:R+'/shops/'+id,fields:{name:{stringValue:name},plan:{stringValue:plan},quota:{integerValue:String(QUOTA[plan])},expiresAt:{timestampValue:exp},ownerUid:{stringValue:u.localId},email:{stringValue:em}}},currentDocument:{exists:false}};
+    const c=await fetch(FS+R+':commit',{method:'POST',headers:AH(),body:JSON.stringify({writes:[w]})});
+    if(!c.ok)throw new Error('บันทึกร้านไม่สำเร็จ');
+    $('sOk').textContent='สร้างแล้ว: '+em+' / รหัสผ่าน '+pw+' (แสดงครั้งเดียว จดส่งให้ร้าน) · หน้าร้าน: https://sendjoy.store/shop.html';
+    $('sName').value=$('sEm').value=$('sPw').value='';loadShops();
+  }catch(e){$('sErr').textContent=e.message}
+  $('sB').disabled=false;
+}
+async function patchShop(id,fields){
+  const w={update:{name:R+'/shops/'+id,fields},updateMask:{fieldPaths:Object.keys(fields)},currentDocument:{exists:true}};
+  const c=await fetch(FS+R+':commit',{method:'POST',headers:AH(),body:JSON.stringify({writes:[w]})});
+  if(!c.ok)alert('บันทึกไม่สำเร็จ');loadShops();
+}
+function extend(id,days){const s=shops.find(x=>x.id===id);const base=Math.max(Date.now(),s.exp.getTime());
+  patchShop(id,{expiresAt:{timestampValue:new Date(base+days*864e5).toISOString()}})}
+function setPlan(id,plan){patchShop(id,{plan:{stringValue:plan},quota:{integerValue:String(QUOTA[plan])}})}
+async function loadShops(){
+  const get=async p=>{let o=[],pt='';do{const r=await fetch(FS+R+'/'+p+'?pageSize=300'+(pt?'&pageToken='+pt:''),{headers:AH()});if(!r.ok)return o;const d=await r.json();o=o.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);return o};
+  const [sh,us]=await Promise.all([get('shops'),get('usage')]);
+  const ym=new Date().toISOString().slice(0,7).replace('-','');
+  const cnt={};us.forEach(x=>{const id=x.name.split('/').pop();cnt[id]=+(x.fields.count||{}).integerValue||0});
+  shops=sh.map(x=>{const f=x.fields,id=x.name.split('/').pop(),plan=f.plan.stringValue;
+    return{id,name:f.name.stringValue,email:(f.email||{}).stringValue||'',plan,quota:+f.quota.integerValue,exp:new Date(f.expiresAt.timestampValue),used:cnt[id+'_'+(plan==='trial'?'total':ym)]||0}});
+  $('shopList').innerHTML='<tr><th>ร้าน</th><th>แพ็ก</th><th>หมดอายุ</th><th>ใช้แล้ว</th><th></th></tr>'+shops.map(s=>{
+    const left=Math.ceil((s.exp-Date.now())/864e5);
+    return '<tr><td><b>'+esc(s.name)+'</b><div style="font-size:11px;opacity:.5">'+esc(s.email)+'</div></td><td><select onchange="setPlan(\''+s.id+'\',this.value)">'+Object.keys(QUOTA).map(p=>'<option'+(p===s.plan?' selected':'')+'>'+p+'</option>').join('')+'</select></td><td>'+s.exp.toLocaleDateString('th-TH')+' <span style="color:'+(left<0?'#c92a2a':'#2b8a3e')+'">('+(left<0?'หมดแล้ว':'เหลือ '+left+' วัน')+')</span></td><td>'+s.used+' / '+s.quota+'</td><td><button class="ghost" onclick="extend(\''+s.id+'\',30)">+30 วัน</button> <button class="ghost" onclick="extend(\''+s.id+'\',365)">+365 วัน</button></td></tr>'}).join('');
+}
+if(tok){load();loadShops()}
 </script>
 </body>
 </html>

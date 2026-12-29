@@ -154,6 +154,7 @@ const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY';
 const $=id=>document.getElementById(id);let img='',url='';
 // โหมด QR ของร้าน: ?c=รหัส (QR เปล่าที่ร้านพิมพ์ไว้)
 const CODE=(new URLSearchParams(location.search).get('c')||'').toLowerCase();
+let SID='',UKEY='',USED=0;const EXPIRED='ร้านนี้หมดแพ็กแล้ว กรุณาติดต่อร้าน';
 const DOC='https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/';
 async function initCode(){
   if(!CODE)return;
@@ -164,6 +165,18 @@ async function initCode(){
     if(r.status===404)return bad('ไม่พบ QR นี้ ลองสแกนใหม่อีกครั้งนะ');
     const f=(await r.json()).fields||{};
     if(f.status&&f.status.stringValue==='filled'){location.replace('card.html?c='+CODE);return}
+    if(f.shopId){
+      // ร้านสมาชิก: เช็กแพ็กหมดอายุ/โควตาก่อนให้กรอก (rules บังคับซ้ำอีกชั้น)
+      SID=f.shopId.stringValue;
+      const sr=await fetch(DOC+'shops/'+SID+'?key='+K);
+      if(!sr.ok)return bad(EXPIRED);
+      const sf=(await sr.json()).fields,plan=sf.plan.stringValue,d=new Date();
+      const ym=d.toISOString().slice(0,7).replace('-','');
+      UKEY=SID+'_'+(plan==='trial'?'total':ym);
+      const ur=await fetch(DOC+'usage/'+UKEY+'?key='+K);
+      USED=ur.ok?+(await ur.json()).fields.count.integerValue:0;
+      if(new Date(sf.expiresAt.timestampValue)<=d||USED>=+sf.quota.integerValue)return bad(EXPIRED);
+    }
     $('shopN').textContent=(f.shop&&f.shop.stringValue)||'ร้านค้า';
     $('codeBox').classList.remove('hide');$('plans').classList.add('hide');
     $('save').textContent='บันทึกการ์ด 💌';$('save').dataset.label='บันทึกการ์ด 💌';
@@ -256,27 +269,30 @@ async function save(){
   const c=cfg();['theme','fx','anim','icon','title','cake'].forEach(k=>fields[k]={stringValue:c[k]});
   if(c.intro)fields.intro={stringValue:c.intro};
   try{
-    let w;
+    let w,extra=null;
     if(CODE){
       fields.status={stringValue:'filled'};
       w={update:{name:'projects/'+P+'/databases/(default)/documents/codes/'+CODE,fields},
         updateMask:{fieldPaths:Object.keys(fields)},
         updateTransforms:[{fieldPath:'filledAt',setToServerValue:'REQUEST_TIME'}],
         currentDocument:{exists:true}};
+      // ร้านสมาชิก: นับโควตา +1 ใน commit เดียวกัน (rules บังคับ)
+      if(SID)extra={update:{name:DOC.replace('https://firestore.googleapis.com/v1/','')+'usage/'+UKEY,
+        fields:{shopId:{stringValue:SID},count:{integerValue:String(USED+1)},last:{stringValue:CODE}}}};
     }else{
       w={update:{name:'projects/'+P+'/databases/(default)/documents/cards/'+id,fields},
         updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],
         currentDocument:{exists:false}};
     }
     const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents:commit?key='+K,{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:[w]})});
-    if(!r.ok){if(CODE&&r.status===403)throw new Error('locked');throw new Error(await r.text())}
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({writes:extra?[w,extra]:[w]})});
+    if(!r.ok){if(CODE&&r.status===403)throw new Error(SID?'expired':'locked');throw new Error(await r.text())}
     url=new URL(CODE?'card.html?c='+CODE:'card.html?id='+id,location.href).href;
     if(CODE){$('p3').querySelector('h1').textContent='บันทึกแล้ว!';$('p3').querySelector('.sub').textContent='ส่งของคืนให้ร้านได้เลย คนรับสแกน QR บนของขวัญจะเจอการ์ดนี้';}
     $('lnk').value=url;
     const q=qrcode(0,'M');q.addData(url);q.make();$('qr').innerHTML=q.createImgTag(8,8);
     show(3);
-  }catch(e){console.error(e);$('e2').textContent=e.message==='locked'?'QR นี้มีคนบันทึกไปแล้ว แก้ไม่ได้':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะ'}
+  }catch(e){console.error(e);$('e2').textContent=e.message==='expired'?EXPIRED+' หรือ QR นี้ถูกบันทึกไปแล้ว':e.message==='locked'?'QR นี้มีคนบันทึกไปแล้ว แก้ไม่ได้':'บันทึกไม่สำเร็จ ลองใหม่อีกครั้งนะ'}
   b.disabled=false;b.textContent=b.dataset.label||'สร้างการ์ดฟรี 💌';
 }
 function copy(){navigator.clipboard.writeText(url).then(()=>{$('cp').textContent='คัดลอกแล้ว ✓'})}
