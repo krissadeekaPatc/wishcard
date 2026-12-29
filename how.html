@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff8fb8">
+<title>วิธีใช้ Sendjoy · คนซื้อ คนรับ และร้านค้า</title>
+<meta name="description" content="วิธีสร้างการ์ดอวยพร QR วิธีเปิดการ์ด และคู่มือร้านค้า Sendjoy">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Mitr',sans-serif;color:#3b1d33;background:#fff8fb;line-height:1.65}
+a{color:#d6336c}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
+.logo{font-weight:600;font-size:20px;color:#d6336c;text-decoration:none}
+header nav a{font-size:15px;text-decoration:none;margin-left:14px;color:#7a4a6b}
+.hero{background:linear-gradient(150deg,#ff8fb8,#c77dff);color:#fff;border-radius:28px;padding:30px 26px;margin:4px 0 18px}
+.hero h1{font-size:clamp(28px,5vw,42px);line-height:1.2}
+.hero p{font-weight:300;opacity:.95;margin-top:6px}
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:14px}
+.chain span{background:#ffffff2a;border:1px solid #fff8;border-radius:99px;padding:4px 12px}
+.tabs{display:flex;gap:8px;position:sticky;top:0;background:#fff8fb;padding:10px 0;z-index:5;overflow-x:auto}
+.tabs a{font:500 15px Mitr;text-decoration:none;border:2px solid #f3c6dc;background:#fff;color:#7a4a6b;border-radius:99px;padding:8px 16px;white-space:nowrap}
+.tabs a.on{background:#ff6fa5;border-color:#ff6fa5;color:#fff}
+section{padding:18px 0 30px;scroll-margin-top:64px}
+h2{font-size:clamp(24px,4vw,30px);color:#d6336c}
+.sub{font-weight:300;opacity:.7;margin-bottom:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.st{background:#fff;border-radius:20px;padding:12px;box-shadow:0 8px 22px #c2679a1c}
+.ph{border-radius:14px;border:4px solid #2b1b2a;overflow:hidden;aspect-ratio:9/13;background:#eee}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.ph.mid img{object-position:center 55%}
+.n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ff6fa5,#a77bff);color:#fff;font-weight:600;font-size:14px;align-items:center;justify-content:center;margin:10px 6px 0 0;vertical-align:middle}
+.st b{font-size:17px;vertical-align:middle}
+.st p{font-size:14px;font-weight:300;margin-top:4px}
+.tip{background:#fff3bf;border-radius:14px;padding:10px 14px;font-size:14px;margin-top:14px}
+.warn{background:#ffe3e3;border-radius:14px;padding:10px 14px;font-size:14px;margin-top:14px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px #c2679a14;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #f3e2ec}
+th{font-weight:500;font-size:13px;opacity:.6}
+.faq details{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:8px;box-shadow:0 6px 18px #c2679a14}
+.faq summary{cursor:pointer;font-weight:500}
+.faq p{font-weight:300;margin-top:6px;font-size:15px}
+.btn{display:inline-block;font:500 16px Mitr;text-decoration:none;border-radius:99px;padding:12px 22px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff;margin:16px 8px 0 0}
+.btn.ghost{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
+.dl{font-size:14px;margin-top:10px}
+footer{padding:20px 0 40px;font-size:14px;opacity:.7;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+footer a{color:inherit;text-decoration:none;margin-right:12px}
+@media (max-width:520px){.steps{grid-template-columns:1fr 1fr;gap:10px}.st{padding:8px}.st b{font-size:15px}.st p{font-size:13px}header nav a.hm{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a class="logo" href="/">💌 Sendjoy</a><nav><a class="hm" href="/">หน้าแรก</a><a href="create.html">สร้างการ์ด</a><a href="shop.html">ร้านค้า</a></nav></header>
+
+  <div class="hero">
+    <h1>วิธีใช้ Sendjoy</h1>
+    <p>การ์ดอวยพรขยับได้ เปิดด้วย QR ไม่ต้องลงแอป</p>
+    <div class="chain"><span>สแกน QR</span>→<span>ใส่ชื่อ คำอวยพร รูป</span>→<span>บันทึก</span>→<span>คนรับสแกน เปิดการ์ด</span></div>
+  </div>
+
+  <nav class="tabs" id="tabs"><a href="#buyer" class="on">🛍️ คนซื้อ</a><a href="#receiver">🎁 คนรับ</a><a href="#shop">🏪 ร้านค้า</a><a href="#faq">❓ คำถาม</a></nav>
+
+  <section id="buyer">
+    <h2>สำหรับคนซื้อ</h2>
+    <p class="sub">ทำก่อนส่งของขวัญ ใช้เวลาไม่ถึง 1 นาที</p>
+    <div class="steps">
+      <div class="st"><div class="ph"><img src="how-img/b1.jpg" alt="ฟอร์มใส่ชื่อ คำอวยพร รูป" loading="lazy"></div><span class="n">1</span><b>สแกน ใส่ข้อมูล</b><p>สแกน QR ที่ร้านให้ หรือเปิด <a href="create.html">หน้าสร้างการ์ด</a> ใส่ชื่อคนรับ คำอวยพร และรูป</p></div>
+      <div class="st"><div class="ph"><img src="how-img/b2.jpg" alt="เลือกธีมและของลอย" loading="lazy"></div><span class="n">2</span><b>แต่งการ์ด</b><p>เลือกหัวข้อ คำทัก คำลงท้าย สีพื้น ของลอย และแบบเปลี่ยนหน้า</p></div>
+      <div class="st"><div class="ph"><img src="how-img/b3.jpg" alt="ตัวอย่างการ์ด" loading="lazy"></div><span class="n">3</span><b>ดูตัวอย่าง</b><p>กด "▶ ลองเปิดเต็มจอ" ดูได้ ตรวจชื่อและข้อความให้ดี</p></div>
+      <div class="st"><div class="ph"><img src="how-img/b4.jpg" alt="บันทึกแล้ว ได้ QR" loading="lazy"></div><span class="n">4</span><b>บันทึก</b><p>ได้ลิงก์และ QR ส่งทาง LINE ได้เลย ถ้าเป็น QR ร้าน แจ้งร้านว่าเสร็จแล้ว</p></div>
+    </div>
+    <div class="warn">🔒 บันทึกแล้ว <b>แก้ไม่ได้</b> ใครมีลิงก์หรือ QR ก็เปิดดูได้</div>
+    <a class="btn" href="create.html">💌 เริ่มสร้างการ์ดฟรี</a>
+    <p class="dl">📄 <a href="sendjoy-guide-buyer.pdf">โหลดคู่มือ PDF</a></p>
+  </section>
+
+  <section id="receiver">
+    <h2>สำหรับคนรับ</h2>
+    <p class="sub">สแกน QR บนของขวัญ แตะด้านขวาเพื่อไปต่อ แตะด้านซ้ายเพื่อย้อน</p>
+    <div class="steps">
+      <div class="st"><div class="ph mid"><img src="how-img/r1.jpg" alt="หน้าแรกของการ์ด" loading="lazy"></div><span class="n">1</span><b>เปิดการ์ด</b><p>เห็นชื่อตัวเองบนจอ</p></div>
+      <div class="st"><div class="ph mid"><img src="how-img/r2.jpg" alt="หน้าเป่าเทียน" loading="lazy"></div><span class="n">2</span><b>เป่าเทียน</b><p>แตะที่เค้ก ของจะลอยทั้งจอ</p></div>
+      <div class="st"><div class="ph mid"><img src="how-img/r3.jpg" alt="คำอวยพร" loading="lazy"></div><span class="n">3</span><b>อ่านคำอวยพร</b><p>ข้อความจากคนซื้อ</p></div>
+      <div class="st"><div class="ph mid"><img src="how-img/r4.jpg" alt="ขูดรูป" loading="lazy"></div><span class="n">4</span><b>ขูดดูรูปลับ</b><p>ใช้นิ้วถูที่กรอบ รูปจะโผล่</p></div>
+      <div class="st"><div class="ph mid"><img src="how-img/r5.jpg" alt="หน้าสุดท้าย" loading="lazy"></div><span class="n">5</span><b>จบการ์ด</b><p>กดโปรยอีกที หรือสร้างการ์ดของตัวเอง</p></div>
+    </div>
+    <a class="btn ghost" href="/c/nfubc529">👀 ลองเปิดการ์ดตัวอย่าง</a>
+  </section>
+
+  <section id="shop">
+    <h2>สำหรับร้านค้า</h2>
+    <p class="sub">ร้านพิมพ์ QR เปล่าเอง ลูกค้าสแกนใส่ข้อความ ร้านติดที่ช่อแล้วส่ง</p>
+    <table>
+      <tr><th>สถานะ QR</th><th>สแกนแล้วเจอ</th></tr>
+      <tr><td>ยังว่าง</td><td>ฟอร์มใส่ข้อความ</td></tr>
+      <tr><td>✅ กรอกแล้ว</td><td>การ์ดเซอร์ไพรส์</td></tr>
+    </table>
+    <div class="steps" style="margin-top:16px">
+      <div class="st"><div class="ph"><img src="how-img/s1.jpg" alt="หน้าเข้าสู่ระบบร้าน" loading="lazy"></div><span class="n">1</span><b>เข้าสู่ระบบ</b><p>เปิด <a href="shop.html">หน้าร้านค้า</a> ใส่อีเมลและรหัสที่ได้รับ</p></div>
+      <div class="st"><div class="ph"><img src="how-img/s2.jpg" alt="ภาพรวมแพ็ก" loading="lazy"></div><span class="n">2</span><b>ดูแพ็ก</b><p>แพ็กที่ใช้ วันที่เหลือ และใช้ไปกี่ใบเดือนนี้</p></div>
+      <div class="st"><div class="ph"><img src="how-img/s3.jpg" alt="สร้าง QR เปล่า" loading="lazy"></div><span class="n">3</span><b>สร้าง QR</b><p>ใส่จำนวน แล้วกด "สร้าง"</p></div>
+      <div class="st"><div class="ph"><img src="how-img/s5.jpg" alt="หน้าพิมพ์ QR" loading="lazy"></div><span class="n">4</span><b>พิมพ์</b><p>กด "🖨 พิมพ์ QR ที่ยังว่าง" ได้ A4 แบ่ง 4 คอลัมน์</p></div>
+      <div class="st"><div class="ph"><img src="how-img/s4.jpg" alt="รายการ QR" loading="lazy"></div><span class="n">5</span><b>ให้ลูกค้า แล้วเช็ก</b><p>ลูกค้าสแกนใส่ข้อความ ร้านกรองดู "✅ กรอกแล้ว" ก่อนส่งของ</p></div>
+      <div class="st"><div class="ph"><img src="how-img/s6.jpg" alt="แพ็กหมดอายุ" loading="lazy"></div><span class="n">6</span><b>หมดแพ็ก</b><p>สร้าง QR ใหม่ไม่ได้ การ์ดที่กรอกแล้วยังเปิดได้</p></div>
+    </div>
+    <div class="warn">⚠️ QR ยัง "ยังว่าง" อย่าส่ง คนรับจะเห็นฟอร์มแทนการ์ด</div>
+    <div class="tip">💡 นับเฉพาะใบที่ลูกค้ากรอก · พิมพ์เผื่อได้ · ตั้งเครื่องพิมพ์ "ขนาดจริง 100%"</div>
+    <h3 style="margin:22px 0 8px">แพ็กเกจ</h3>
+    <table>
+      <tr><th>แพ็ก</th><th>ราคา</th><th>การ์ด</th></tr>
+      <tr><td>ทดลอง</td><td>ฟรี 14 วัน</td><td>10 ใบ</td></tr>
+      <tr><td>Basic</td><td>390 บาท/เดือน</td><td>60 ใบ</td></tr>
+      <tr><td>Pro</td><td>890 บาท/เดือน</td><td>250 ใบ</td></tr>
+      <tr><td>Unlimited</td><td>1,590 บาท/เดือน</td><td>ไม่จำกัด*</td></tr>
+    </table>
+    <p style="font-size:13px;opacity:.65;margin-top:6px">*fair use 1,000 ใบ/เดือน</p>
+    <h3 style="margin:22px 0 8px">เริ่มใช้</h3>
+    <ol style="padding-left:22px;font-weight:300">
+      <li>โอนค่าแพ็กผ่าน PromptPay แล้วส่งสลิปมาที่ 091-773-8999</li>
+      <li>รับอีเมลและรหัสผ่านของร้านภายใน 1 วันทำการ</li>
+      <li>เข้า <a href="shop.html">หน้าร้านค้า</a> แล้วทำตามขั้นด้านบน</li>
+    </ol>
+    <a class="btn" href="tel:0917738999">📞 091-773-8999</a><a class="btn ghost" href="shop.html">เข้าสู่ระบบร้าน</a>
+    <p class="dl">📄 <a href="sendjoy-guide-shop.pdf">โหลดคู่มือร้าน PDF</a></p>
+  </section>
+
+  <section id="faq" class="faq">
+    <h2>คำถามที่พบบ่อย</h2>
+    <p class="sub">ถ้าไม่เจอคำตอบ โทร 091-773-8999</p>
+    <details><summary>ต้องลงแอปไหม</summary><p>ไม่ต้อง ใช้กล้องมือถือสแกน QR ได้เลย</p></details>
+    <details><summary>พิมพ์ผิด แก้ได้ไหม</summary><p>ไม่ได้ สร้างการ์ดใหม่ หรือขอ QR ใบใหม่จากร้าน</p></details>
+    <details><summary>สแกนแล้วเจอฟอร์ม ไม่เจอการ์ด</summary><p>คนซื้อยังไม่ได้บันทึก ติดต่อร้าน</p></details>
+    <details><summary>ขึ้นว่า "ร้านนี้หมดแพ็กแล้ว"</summary><p>แพ็กของร้านหมดอายุหรือใช้ครบแล้ว ติดต่อร้านที่ซื้อ</p></details>
+    <details><summary>เปิดการ์ดซ้ำได้ไหม</summary><p>ได้ สแกนกี่ครั้งก็ได้</p></details>
+    <details><summary>ใส่รูปได้กี่รูป</summary><p>1 รูป ซ่อนอยู่ใต้ชั้นขูด</p></details>
+    <details><summary>ใครเห็นการ์ดได้บ้าง</summary><p>ทุกคนที่มีลิงก์หรือ QR อย่าใส่ข้อมูลลับ</p></details>
+    <details><summary>อยากลบการ์ด</summary><p>ส่งลิงก์การ์ดมาที่ 091-773-8999 หรือ Krissadeeka.patc@gmail.com</p></details>
+  </section>
+
+  <footer><div><a href="/">หน้าแรก</a><a href="privacy.html">นโยบายความเป็นส่วนตัว</a><a href="terms.html">ข้อกำหนด</a></div><div>© 2026 Sendjoy</div></footer>
+</div>
+<script>
+const T=[...document.querySelectorAll('#tabs a')],S=T.map(a=>document.querySelector(a.getAttribute('href')));
+const on=()=>{let k=0;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)k=i});T.forEach((a,i)=>a.classList.toggle('on',i===k))};
+addEventListener('scroll',on,{passive:true});on();
+</script>
+<script src="track.js?v=4" defer></script>
+</body>
+</html>
