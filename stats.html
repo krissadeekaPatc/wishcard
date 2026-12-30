@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>สถิติการเข้าดู</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Mitr',sans-serif;background:#faf5fb;color:#3b1d33;padding:18px;max-width:900px;margin:auto}
@@ -27,11 +27,15 @@ th{font-weight:500;opacity:.7;font-size:13px}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
 </style>
 <link rel="stylesheet" href="forms.css">
+<link href="brand.css" rel="stylesheet">
 </head>
-<body>
+<body data-page="stats">
 <div id="login" class="card auth">
-  <h1>🔒 สถิติการเข้าดู</h1>
+  <img class="wordmark" src="sendjoy-rose.svg" alt="SendJoy" width="122" height="31">
+  <h1>สถิติการเข้าดู</h1>
+  <label for="em">อีเมล</label>
   <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <label for="pw">รหัสผ่าน</label>
   <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
   <button disabled>เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>

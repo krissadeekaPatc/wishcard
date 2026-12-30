@@ -1,0 +1,84 @@
+/* SendJoy · Design System. Keep printed QR layouts and recipient palettes independent. */
+:root {
+  --plum:#4a1d3d; --rose:#d6336c; --pink:#ff6fa5; --purple:#a77bff;
+  --gold:#ffd36e; --blush:#fff1f6; --lilac:#f3ebff; --cream:#fff5d8;
+  --divider:#ecdde7; --paper:#fff;
+  --fade:linear-gradient(100deg,var(--pink),var(--purple));
+  --glow:linear-gradient(115deg,#ff8fb8,#c77dff);
+  --copy:"Plus Jakarta Sans",Anuphan,sans-serif;
+  --title:"Plus Jakarta Sans",Mitr,sans-serif;
+}
+@media screen {
+  body {font:500 16px/1.6 var(--copy)}
+  body:not([data-page="card"]) {background:var(--paper);color:var(--plum)}
+  h1,h2,h3 {font-family:var(--title);font-weight:600;line-height:1.35}
+  body:not([data-page="card"]) h1 {font-size:clamp(24px,5vw,32px)}
+  h2 {font-size:clamp(20px,4vw,24px)}
+  .pr,.kpi b,.plan b {font-weight:750}
+  .wordmark {display:block;max-width:100%;height:auto}
+  .top,header {gap:16px;flex-wrap:wrap}
+  .card,.box,[data-page="how"] .st,.faq details {
+    border-radius:24px;box-shadow:0 0 0 1px var(--divider),0 8px 24px #4a1d3d09;
+    background:var(--paper);margin-bottom:16px
+  }
+  .grid .box,.steps .st {margin:0}
+  .tip,.who {background:var(--cream);color:var(--plum)}
+  .btn,button,.pill,.tabs a,.flt button,.ct a,nav button,.auth button,.link button {
+    font-family:var(--copy);font-weight:700
+  }
+  .btn,button,.auth button,.pill,.b {min-height:48px;border-radius:999px}
+  .btn,.auth button,.pill {font-size:16px;padding:11px 24px;line-height:1.5}
+  .btn,.btn.pk,button,.b,.step .n,[data-page="how"] .n {background:var(--fade);color:var(--plum)}
+  .btn.ghost,button.ghost,.g {background:white;color:var(--rose);border-color:var(--divider)}
+  .flt button.on,.tabs a.on,.plan .bd,.auth button,.hero .btn:not(.ghost),.pill {
+    background:var(--rose);color:white;border-color:var(--rose)
+  }
+  .btn[href*="line.me"] {color:var(--plum)!important;background:var(--fade)!important}
+  input,textarea,select,.flt input,input[type=text],#flt {
+    font:500 16px/1.5 var(--copy)!important;color:var(--plum);border-color:var(--divider)
+  }
+  :is(a,button,input,textarea,select):focus-visible {outline:3px solid var(--purple);outline-offset:3px}
+  :is(button,.btn):enabled:hover,a.btn:hover {filter:brightness(.96)}
+  .tabs {background:white}
+  .hero {background:var(--glow);color:var(--plum);border-radius:24px}
+  [data-page="index"] .hero {background:white;padding:24px 0 32px;border-radius:0}
+  .hero header nav a {color:var(--plum);font-weight:700;opacity:1}
+  [data-page="index"] .hero .blob {display:none}
+  .hrow {padding:clamp(24px,4vw,48px);background:var(--blush);border-radius:24px;justify-content:space-between;gap:32px}
+  .htxt {min-width:min(100%,280px)}
+  .htxt h1 {margin-top:0}
+  .htxt .btn {box-shadow:none}
+  .shops .cta a:not(.btn) {color:white}
+  [data-page="index"] .hero header {margin-bottom:8px}
+  .htxt h1 span {color:var(--rose)}
+  .stk button,.ths button {min-height:0}
+  .phone b {font-size:clamp(16px,4vw,20px);white-space:nowrap}
+  .phone {background:var(--glow);color:var(--plum);border-color:var(--plum);box-shadow:0 0 0 16px var(--lilac)}
+  .shops {background:var(--plum);border-radius:24px}
+  [data-page="index"] footer {background:var(--plum);opacity:1;border-radius:24px;padding:24px;margin-bottom:24px;color:white;align-items:center}
+  [data-page="index"] footer a {color:white}
+  body:has(> .auth:not(.hide)) {background:linear-gradient(130deg,var(--blush),white 48%,var(--lilac))}
+  .card.auth {padding:clamp(24px,5vw,32px);border-radius:24px;box-shadow:0 0 0 1px var(--divider),0 16px 48px #4a1d3d0c}
+  .auth .wordmark {margin-bottom:24px}
+  body .auth h1 {font-size:24px;margin:0 0 8px}
+  .auth label {display:block;margin-top:16px;font-size:14px;font-weight:700}
+  .auth input {margin-top:8px;border-width:1px;padding:11px 16px}
+  .auth button {margin-top:24px}
+  .auth p {font:500 16px/1.6 var(--copy)!important}
+  [data-page="404"] {box-sizing:border-box;margin:0}
+  [data-page="404"] .wordmark {margin:0 auto 24px}
+  [data-page="privacy"],[data-page="terms"] {line-height:1.85}
+  [data-page="create"] .wrap {min-width:0}
+  @media(max-width:760px) {
+    .hrow {justify-content:center}
+    .htxt {flex-basis:100%}
+    .phone {margin:16px auto}
+    .shops {padding:32px 16px}
+    .btns .btn {width:100%;text-align:center}
+    .hero .wrap {padding-inline:16px}
+    .hero header nav a {margin-left:0}
+    .hero header nav {display:flex;gap:8px;flex-wrap:wrap}
+    .top .wordmark,header .wordmark {width:102px}
+    .grid {grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+  }
+}

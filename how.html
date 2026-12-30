@@ -4,9 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ff8fb8">
-<title>วิธีใช้ Sendjoy · คนซื้อ คนรับ และร้านค้า</title>
-<meta name="description" content="วิธีสร้างการ์ดอวยพร QR วิธีเปิดการ์ด และคู่มือร้านค้า Sendjoy">
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>วิธีใช้ SendJoy · คนซื้อ คนรับ และร้านค้า</title>
+<meta name="description" content="วิธีสร้างการ์ดอวยพร QR วิธีเปิดการ์ด และคู่มือร้านค้า SendJoy">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Mitr',sans-serif;color:#3b1d33;background:#fff8fb;line-height:1.65}
@@ -17,7 +17,7 @@ header{display:flex;justify-content:space-between;align-items:center;padding:16p
 header nav a{font-size:15px;text-decoration:none;margin-left:14px;color:#7a4a6b}
 .hero{background:linear-gradient(150deg,#ff8fb8,#c77dff);color:#fff;border-radius:28px;padding:30px 26px;margin:4px 0 18px}
 .hero h1{font-size:clamp(28px,5vw,42px);line-height:1.2}
-.hero p{font-weight:300;opacity:.95;margin-top:6px}
+.hero p{font-weight:500;opacity:.95;margin-top:6px}
 .chain{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px;font-size:14px}
 .chain span{background:#ffffff2a;border:1px solid #fff8;border-radius:99px;padding:4px 12px}
 .tabs{display:flex;gap:8px;position:sticky;top:0;background:#fff8fb;padding:10px 0;z-index:5;overflow-x:auto}
@@ -25,7 +25,7 @@ header nav a{font-size:15px;text-decoration:none;margin-left:14px;color:#7a4a6b}
 .tabs a.on{background:#ff6fa5;border-color:#ff6fa5;color:#fff}
 section{padding:18px 0 30px;scroll-margin-top:64px}
 h2{font-size:clamp(24px,4vw,30px);color:#d6336c}
-.sub{font-weight:300;opacity:.7;margin-bottom:16px}
+.sub{font-weight:500;opacity:.7;margin-bottom:16px}
 .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
 .st{background:#fff;border-radius:20px;padding:12px;box-shadow:0 8px 22px #c2679a1c}
 .ph{border-radius:14px;border:4px solid #2b1b2a;overflow:hidden;aspect-ratio:9/13;background:#eee}
@@ -33,7 +33,7 @@ h2{font-size:clamp(24px,4vw,30px);color:#d6336c}
 .ph.mid img{object-position:center 55%}
 .n{display:inline-flex;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ff6fa5,#a77bff);color:#fff;font-weight:600;font-size:14px;align-items:center;justify-content:center;margin:10px 6px 0 0;vertical-align:middle}
 .st b{font-size:17px;vertical-align:middle}
-.st p{font-size:14px;font-weight:300;margin-top:4px}
+.st p{font-size:14px;font-weight:500;margin-top:4px}
 .tip{background:#fff3bf;border-radius:14px;padding:10px 14px;font-size:14px;margin-top:14px}
 .warn{background:#ffe3e3;border-radius:14px;padding:10px 14px;font-size:14px;margin-top:14px}
 table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 22px #c2679a14;font-size:15px}
@@ -41,7 +41,7 @@ th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #f3e2ec}
 th{font-weight:500;font-size:13px;opacity:.6}
 .faq details{background:#fff;border-radius:14px;padding:12px 16px;margin-bottom:8px;box-shadow:0 6px 18px #c2679a14}
 .faq summary{cursor:pointer;font-weight:500}
-.faq p{font-weight:300;margin-top:6px;font-size:15px}
+.faq p{font-weight:500;margin-top:6px;font-size:15px}
 .btn{display:inline-block;font:500 16px Mitr;text-decoration:none;border-radius:99px;padding:12px 22px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff;margin:16px 8px 0 0}
 .btn.ghost{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
 .dl{font-size:14px;margin-top:10px}
@@ -49,13 +49,14 @@ footer{padding:20px 0 40px;font-size:14px;opacity:.7;display:flex;gap:14px;flex-
 footer a{color:inherit;text-decoration:none;margin-right:12px}
 @media (max-width:520px){.steps{grid-template-columns:1fr 1fr;gap:10px}.st{padding:8px}.st b{font-size:15px}.st p{font-size:13px}header nav a.hm{display:none}}
 </style>
+<link href="brand.css" rel="stylesheet">
 </head>
-<body>
+<body data-page="how">
 <div class="wrap">
-  <header><a class="logo" href="/">💌 Sendjoy</a><nav><a class="hm" href="/">หน้าแรก</a><a href="shop.html">ร้านค้า</a></nav></header>
+  <header><a class="logo" href="/"><img class="wordmark" src="sendjoy-rose.svg" alt="SendJoy" width="122" height="31"></a><nav><a class="hm" href="/">หน้าแรก</a><a href="shop.html">ร้านค้า</a></nav></header>
 
   <div class="hero">
-    <h1>วิธีใช้ Sendjoy</h1>
+    <h1>วิธีใช้ SendJoy</h1>
     <p>การ์ดอวยพรขยับได้ เปิดด้วย QR ไม่ต้องลงแอป</p>
     <div class="chain"><span>สแกน QR</span>→<span>ใส่ชื่อ คำอวยพร รูป</span>→<span>บันทึก</span>→<span>คนรับสแกน เปิดการ์ด</span></div>
   </div>
@@ -138,7 +139,7 @@ footer a{color:inherit;text-decoration:none;margin-right:12px}
     <details><summary>อยากลบการ์ด</summary><p>ส่งลิงก์การ์ดมาที่ 091-773-8999 หรือ Krissadeeka.patc@gmail.com</p></details>
   </section>
 
-  <footer><div><a href="/">หน้าแรก</a><a href="privacy.html">นโยบายความเป็นส่วนตัว</a><a href="terms.html">ข้อกำหนด</a></div><div>© 2026 Sendjoy</div></footer>
+  <footer><div><a href="/">หน้าแรก</a><a href="privacy.html">นโยบายความเป็นส่วนตัว</a><a href="terms.html">ข้อกำหนด</a></div><div>© 2026 SendJoy</div></footer>
 </div>
 <script>
 const T=[...document.querySelectorAll('#tabs a')],S=T.map(a=>document.querySelector(a.getAttribute('href')));
