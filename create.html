@@ -356,11 +356,11 @@ async function save(){
 }
 function copy(){navigator.clipboard.writeText(url).then(()=>{$('cp').textContent='คัดลอกแล้ว ✓'})}
 function open_(){location.href=url+(CODE?'':'')}
-// ปิดสร้างการ์ดเองทั่วไป: เปิดได้จาก QR ร้าน (?c=) หรือลิงก์ทดลองที่เราส่งให้ (?try)
+// สร้างการ์ดได้จาก QR ร้าน (?c=) เท่านั้น
 (function(){const q=new URLSearchParams(location.search);
-  if(CODE||q.has('try')||q.has('preview'))return;
+  if(CODE)return;
   $('codeErr').classList.remove('hide');
-  $('codeErrT').innerHTML='การ์ดนี้สร้างผ่าน QR จากร้านค้า<br><span style="font-weight:300;font-size:14px">สแกน QR ที่ได้จากร้าน หรือขอลิงก์ทดลองที่ 091-773-8999</span><br><a href="/" style="display:inline-block;margin-top:12px">กลับหน้าแรก</a>';
+  $('codeErrT').innerHTML='การ์ดนี้สร้างผ่าน QR จากร้านค้า<br><span style="font-weight:300;font-size:14px">สแกน QR ที่ได้จากร้าน · ร้านที่สนใจใช้ Sendjoy โทร 091-773-8999</span><br><a href="/" style="display:inline-block;margin-top:12px">กลับหน้าแรก</a>';
   $('p1').classList.add('hide');document.querySelector('.steps').classList.add('hide');})();
 initCode();
 function dlQR(){const a=document.createElement('a');a.href=$('qr').querySelector('img').src;a.download='wishcard-qr.gif';a.click()}
