@@ -145,6 +145,6 @@ const T=[...document.querySelectorAll('#tabs a')],S=T.map(a=>document.querySelec
 const on=()=>{let k=0;S.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)k=i});T.forEach((a,i)=>a.classList.toggle('on',i===k))};
 addEventListener('scroll',on,{passive:true});on();
 </script>
-<script src="track.js?v=4" defer></script>
+<script src="track.js?v=5" defer></script>
 </body>
 </html>
