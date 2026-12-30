@@ -40,14 +40,15 @@ tr.lead{cursor:pointer}tr.lead:hover{background:#fff3f8}
 .log{font-size:13px;border-left:3px solid #f3c6dc;padding:4px 10px;margin:6px 0}
 @media(max-width:700px){.kpi{grid-template-columns:repeat(3,1fr)}.two,.fg{grid-template-columns:1fr}.hm{display:none}}
 </style>
+<link rel="stylesheet" href="forms.css">
 </head>
 <body>
-<div id="login" class="card">
+<div id="login" class="card auth">
   <h1>🔒 ยอดขาย Sendjoy</h1>
   <p style="font-weight:300;margin:6px 0 8px">เฉพาะผู้ดูแล</p>
-  <input id="em" type="email" placeholder="อีเมล" autocomplete="username" style="width:100%;margin-bottom:6px">
-  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" style="width:100%" onkeydown="if(event.key==='Enter')login()">
-  <div style="margin-top:8px"><button onclick="login()">เข้าสู่ระบบ</button></div>
+  <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <button onclick="login()">เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>
 </div>
 
@@ -82,7 +83,7 @@ tr.lead{cursor:pointer}tr.lead:hover{background:#fff3f8}
       <div class="row" style="margin-top:6px"><button onclick="importCSV()">นำเข้า</button><span class="ok" id="impOk"></span><span class="err" id="impErr"></span></div>
     </div>
     <div class="flt" id="flt"></div>
-    <div class="row" style="margin-bottom:10px"><input id="q" type="search" placeholder="ค้นชื่อร้าน เบอร์ จังหวัด" style="flex:1;min-width:180px" oninput="renderList()"></div>
+    <div class="row" style="margin-bottom:10px"><input id="q" type="search" placeholder="ค้นชื่อร้าน เบอร์ จังหวัด" style="flex:1 1 180px" oninput="renderList()"></div>
     <table id="list"></table>
   </div>
 </div>

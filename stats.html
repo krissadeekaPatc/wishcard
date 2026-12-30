@@ -26,12 +26,13 @@ th{font-weight:500;opacity:.7;font-size:13px}
 .hide{display:none}
 .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px}
 </style>
+<link rel="stylesheet" href="forms.css">
 </head>
 <body>
-<div id="login" class="card">
+<div id="login" class="card auth">
   <h1>🔒 สถิติการเข้าดู</h1>
-  <input id="em" type="email" value="admin@sendjoy.store" autocomplete="username">
-  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+  <input id="em" aria-label="อีเมล" type="email" value="admin@sendjoy.store" autocomplete="username">
+  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
   <button onclick="login()">เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>
 </div>
