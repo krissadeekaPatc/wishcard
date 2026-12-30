@@ -24,17 +24,18 @@ button,.b{font:500 14px Mitr;border:0;border-radius:99px;padding:8px 15px;backgr
 <link rel="stylesheet" href="../forms.css">
 </head>
 <body>
-<div id="lock" class="card auth">
+<div id="login" class="card auth">
   <h1>🔒 ชุดขาย Sendjoy</h1>
-  <p class="sub">สำหรับทีมขายเท่านั้น</p>
-  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
-  <button id="ub" onclick="unlock()">เปิด</button> <span class="err" id="err"></span>
+  <p class="sub">เฉพาะผู้ดูแล</p>
+  <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+  <button disabled>เข้าสู่ระบบ</button> <span class="err" id="err"></span>
 </div>
 
 <div id="main" class="hide">
   <div class="row" style="display:flex;justify-content:space-between;align-items:center">
     <div><h1>💌 ชุดขาย Sendjoy</h1><p class="sub">เปิดสไลด์ กด ← → เปลี่ยนหน้า · F11 เต็มจอ</p></div>
-    <button class="g" onclick="lockNow()">ล็อก</button>
+    <button class="g" id="adminLogout">ออกจากระบบ</button>
   </div>
   <h2>🎤 โชว์ร้าน</h2><div id="g-present"></div>
   <h2>📤 ส่งให้ร้าน</h2><div id="g-send"></div>
@@ -47,34 +48,38 @@ button,.b{font:500 14px Mitr;border:0;border-radius:99px;padding:8px 15px;backgr
 </div>
 
 <script>
-let KEY=null,M=[];const $=id=>document.getElementById(id),B='d/';
+let KEY=null,M=[];const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function open_(id){const r=await fetch(B+id,{cache:'no-store'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
-  return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
-async function unlock(pass){
-  pass=pass||$('pw').value;$('err').textContent='';$('ub').disabled=true;$('ub').textContent='กำลังเปิด...';
-  try{
-    const k=await (await fetch(B+'k.json',{cache:'no-store'})).json();
-    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
-    KEY=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob(k.salt),c=>c.charCodeAt(0)),iterations:k.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
-    M=JSON.parse(new TextDecoder().decode(await open_('m')));
-    sessionStorage.setItem('kit_p',pass);show();
-  }catch(e){KEY=null;sessionStorage.removeItem('kit_p');$('err').textContent='รหัสไม่ถูกต้อง'}
-  $('ub').disabled=false;$('ub').textContent='เปิด';
+async function open_(id, size=0) {
+  const count = Math.ceil((size+28)/600000);
+  const parts = await Promise.all(Array.from({length:count}, (_,i)=>kitBytes(id+'_'+i)));
+  const data = new Uint8Array(await new Blob(parts).arrayBuffer());
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12),
+    additionalData:new TextEncoder().encode(id)},KEY,data.slice(12));
 }
+window.startAdmin = async () => {
+  const raw = await kitBytes('key');
+  KEY = await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  raw.fill(0);
+  M = JSON.parse(new TextDecoder().decode(await open_('m')));
+  show();
+};
 function show(){
-  $('lock').classList.add('hide');$('main').classList.remove('hide');
+  $('login').classList.add('hide');$('main').classList.remove('hide');
   ['present','send','inside'].forEach(g=>$('g-'+g).innerHTML=M.filter(x=>x.group===g).map((x,i)=>{const n=M.indexOf(x),mb=x.size<1048576?Math.ceil(x.size/1024)+' KB':(x.size/1048576).toFixed(1)+' MB';
     return '<div class="it"><div><b>'+esc(x.title)+'</b><span>'+esc(x.desc)+(x.mime!=='text/html'?' · '+mb:'')+'</span></div><div class="a">'+
       '<button onclick="view('+n+')">เปิด</button>'+(x.mime!=='text/html'?'<button class="g" onclick="dl('+n+')">ดาวน์โหลด</button>':'')+'</div></div>'}).join(''));
 }
 const cache={};
-async function blob(n){const x=M[n];if(!cache[x.id])cache[x.id]=URL.createObjectURL(new Blob([await open_(x.id)],{type:x.mime}));return cache[x.id]}
+async function blob(n){const x=M[n];if(!cache[x.id])cache[x.id]=URL.createObjectURL(new Blob([await open_(x.id,x.size)],{type:x.mime}));return cache[x.id]}
 async function view(n){const w=window.open('','_blank');if(w)w.document.write('<p style="font-family:sans-serif;padding:20px">กำลังเปิด...</p>');
   try{const u=await blob(n);if(w)w.location.href=u;else location.href=u}catch(e){if(w)w.close();alert('เปิดไม่ได้ ลองใหม่อีกครั้ง')}}
 async function dl(n){try{const a=document.createElement('a');a.href=await blob(n);a.download=M[n].name;a.click()}catch(e){alert('ดาวน์โหลดไม่ได้')}}
-function lockNow(){sessionStorage.removeItem('kit_p');location.reload()}
-const sp=sessionStorage.getItem('kit_p');if(sp)unlock(sp);
+window.addEventListener('pagehide',()=>{
+  Object.values(cache).forEach(url=>URL.revokeObjectURL(url));
+  KEY=null; M=[];
+});
 </script>
+<script type="module" src="../admin-auth.js"></script>
 </body>
 </html>

@@ -49,13 +49,14 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 <body>
 <div id="login" class="card auth noprint">
   <h1>🔒 จัดการ QR ร้านค้า</h1>
-  <input id="em" aria-label="อีเมล" type="email" value="admin@sendjoy.store" autocomplete="username">
+  <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
   <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
-  <button onclick="login()">เข้าสู่ระบบ</button>
+  <button disabled>เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>
 </div>
 
 <div id="main" class="hide">
+  <div style="text-align:right;margin-bottom:10px"><button id="adminLogout">ออกจากระบบ</button></div>
   <div class="noprint">
     <div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>🏪 QR ร้านค้า</h1><span><a href="sales.html" style="color:#d6336c;margin-right:10px">📈 ยอดขาย</a><button class="ghost" onclick="load()">รีเฟรช</button></span></div>
     <div class="card"><h2>➕ สร้าง QR เปล่าชุดใหม่</h2>
@@ -90,16 +91,9 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 <script>
 const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects/'+P+'/databases/(default)/documents';
 const BASE='https://sendjoy.store/q/';
-const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('wc_tok')||'',all=[];
+const $=id=>document.getElementById(id);let all=[];
 try{localStorage.setItem('wc_notrack','1')}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function login(){
-  $('err').textContent='';
-  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
-  const d=await r.json();if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
-  tok=d.idToken;sessionStorage.setItem('wc_tok',tok);load();loadShops();
-}
 function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%a.length]).join('')}
 async function makeBatch(){
   $('mkErr').textContent='';$('mkOk').textContent='';
@@ -109,15 +103,14 @@ async function makeBatch(){
   const writes=[...Array(n)].map(()=>({update:{name:R+'/codes/'+rid(),fields:{status:{stringValue:'blank'},shop:{stringValue:shop},batch:{stringValue:batch}}},
     updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}],currentDocument:{exists:false}}));
   $('mkB').disabled=true;
-  const r=await fetch('https://firestore.googleapis.com/v1/'+R+':commit',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify({writes})});
+  const r=await adminFetch('https://firestore.googleapis.com/v1/'+R+':commit',{method:'POST',body:JSON.stringify({writes})});
   $('mkB').disabled=false;
   if(!r.ok){$('mkErr').textContent=r.status===401||r.status===403?'ไม่มีสิทธิ์ ลองเข้าสู่ระบบใหม่':'สร้างไม่สำเร็จ';return}
   $('mkOk').textContent='สร้าง '+n+' QR ให้ '+shop+' แล้ว';await load(shop);
 }
 async function load(pick){
   let docs=[],pt='';
-  do{const r=await fetch('https://firestore.googleapis.com/v1/'+R+'/codes?pageSize=300'+(pt?'&pageToken='+pt:''),{headers:{Authorization:'Bearer '+tok}});
-    if(r.status===401||r.status===403){sessionStorage.removeItem('wc_tok');$('login').classList.remove('hide');$('main').classList.add('hide');$('err').textContent='กรุณาเข้าสู่ระบบ';return}
+  do{const r=await adminFetch('https://firestore.googleapis.com/v1/'+R+'/codes?pageSize=300'+(pt?'&pageToken='+pt:''));
     const d=await r.json();docs=docs.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);
   $('login').classList.add('hide');$('main').classList.remove('hide');
   all=docs.map(x=>{const f=x.fields||{},g=k=>f[k]?(f[k].stringValue??f[k].timestampValue??''):'';
@@ -141,7 +134,6 @@ function render(){
 // ---- ร้านสมาชิก ----
 const QUOTA={trial:10,basic:60,pro:250,unlimited:1000};let shops=[];
 const FS='https://firestore.googleapis.com/v1/';
-const AH=()=>({'Content-Type':'application/json',Authorization:'Bearer '+tok});
 async function makeShop(){
   $('sErr').textContent='';$('sOk').textContent='';
   const name=$('sName').value.trim(),em=$('sEm').value.trim(),pw=$('sPw').value,plan=$('sPlan').value;
@@ -152,7 +144,7 @@ async function makeShop(){
     const u=await r.json();if(!u.localId)throw new Error(u.error&&u.error.message==='EMAIL_EXISTS'?'อีเมลนี้ถูกใช้แล้ว':'สร้างบัญชีไม่สำเร็จ');
     const id=rid()+rid().slice(0,2),exp=new Date(Date.now()+(plan==='trial'?14:30)*864e5).toISOString();
     const w={update:{name:R+'/shops/'+id,fields:{name:{stringValue:name},plan:{stringValue:plan},quota:{integerValue:String(QUOTA[plan])},expiresAt:{timestampValue:exp},ownerUid:{stringValue:u.localId},email:{stringValue:em}}},currentDocument:{exists:false}};
-    const c=await fetch(FS+R+':commit',{method:'POST',headers:AH(),body:JSON.stringify({writes:[w]})});
+    const c=await adminFetch(FS+R+':commit',{method:'POST',body:JSON.stringify({writes:[w]})});
     if(!c.ok)throw new Error('บันทึกร้านไม่สำเร็จ');
     $('sOk').textContent='สร้างแล้ว: '+em+' / รหัสผ่าน '+pw+' (แสดงครั้งเดียว จดส่งให้ร้าน) · หน้าร้าน: https://sendjoy.store/shop.html';
     $('sName').value=$('sEm').value=$('sPw').value='';loadShops();
@@ -161,16 +153,16 @@ async function makeShop(){
 }
 async function patchShop(id,fields){
   const w={update:{name:R+'/shops/'+id,fields},updateMask:{fieldPaths:Object.keys(fields)},currentDocument:{exists:true}};
-  const c=await fetch(FS+R+':commit',{method:'POST',headers:AH(),body:JSON.stringify({writes:[w]})});
+  const c=await adminFetch(FS+R+':commit',{method:'POST',body:JSON.stringify({writes:[w]})});
   if(!c.ok)alert('บันทึกไม่สำเร็จ');loadShops();
 }
 function extend(id,days){const s=shops.find(x=>x.id===id);const base=Math.max(Date.now(),s.exp.getTime());
   patchShop(id,{expiresAt:{timestampValue:new Date(base+days*864e5).toISOString()}})}
 function setPlan(id,plan){patchShop(id,{plan:{stringValue:plan},quota:{integerValue:String(QUOTA[plan])}})}
 async function loadShops(){
-  const get=async p=>{let o=[],pt='';do{const r=await fetch(FS+R+'/'+p+'?pageSize=300'+(pt?'&pageToken='+pt:''),{headers:AH()});if(!r.ok)return o;const d=await r.json();o=o.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);return o};
+  const get=async p=>{let o=[],pt='';do{const r=await adminFetch(FS+R+'/'+p+'?pageSize=300'+(pt?'&pageToken='+pt:''));if(!r.ok)return o;const d=await r.json();o=o.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);return o};
   const since=new Date(Date.now()-30*864e5).toISOString();
-  const svq=fetch(FS+R+':runQuery',{method:'POST',headers:AH(),body:JSON.stringify({structuredQuery:{from:[{collectionId:'sv'}],select:{fields:[{fieldPath:'shop'},{fieldPath:'kind'}]},
+  const svq=adminFetch(FS+R+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'sv'}],select:{fields:[{fieldPath:'shop'},{fieldPath:'kind'}]},
     where:{fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:since}}}}})}).then(r=>r.ok?r.json():[]).catch(()=>[]);
   const [sh,us,sv]=await Promise.all([get('shops'),get('usage'),svq]);
   const op={},en={};sv.filter(x=>x.document).forEach(x=>{const f=x.document.fields,id=f.shop.stringValue,k=f.kind.stringValue;if(k==='open')op[id]=(op[id]||0)+1;if(k==='end')en[id]=(en[id]||0)+1});
@@ -182,7 +174,8 @@ async function loadShops(){
     const left=Math.ceil((s.exp-Date.now())/864e5);
     return '<tr><td><b>'+esc(s.name)+'</b><div style="font-size:11px;opacity:.5">'+esc(s.email)+'</div></td><td><select onchange="setPlan(\''+s.id+'\',this.value)">'+Object.keys(QUOTA).map(p=>'<option'+(p===s.plan?' selected':'')+'>'+p+'</option>').join('')+'</select></td><td>'+s.exp.toLocaleDateString('th-TH')+' <span style="color:'+(left<0?'#c92a2a':left<=7?'#e8590c':'#2b8a3e')+'">('+(left<0?'หมดแล้ว':(left<=7?'⏰ ':'')+'เหลือ '+left+' วัน')+')</span></td><td>'+s.used+' / '+s.quota+'</td><td>'+(op[s.id]||0)+' ครั้ง<div style="font-size:11px;opacity:.5">จบ '+(en[s.id]||0)+'</div></td><td><button class="ghost" onclick="extend(\''+s.id+'\',30)">+30 วัน</button> <button class="ghost" onclick="extend(\''+s.id+'\',365)">+365 วัน</button></td></tr>'}).join('');
 }
-if(tok){load();loadShops()}
+window.startAdmin = () => Promise.all([load(),loadShops()]);
 </script>
+<script type="module" src="admin-auth.js"></script>
 </body>
 </html>
