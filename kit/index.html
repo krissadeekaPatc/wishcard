@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>ชุดขาย · Sendjoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Mitr',sans-serif;background:linear-gradient(160deg,#ffe3ee,#e9dcff);min-height:100vh;color:#4a1d3d;padding:18px;max-width:760px;margin:auto}
+h1{font-size:24px;margin-bottom:4px}h2{font-size:17px;margin:18px 0 8px}
+.card{background:#ffffffe6;border-radius:20px;padding:18px;box-shadow:0 12px 30px #c2679a2e;margin-bottom:12px}
+input{font:300 16px Mitr;padding:11px 14px;border:2px solid #f3c6dc;border-radius:14px;width:100%;margin:10px 0;color:#4a1d3d}
+button,.b{font:500 14px Mitr;border:0;border-radius:99px;padding:8px 15px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.g{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
+.it{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px}
+.it b{display:block;font-weight:500}.it span{font-size:13px;opacity:.7}.it .a{display:flex;gap:6px;flex-shrink:0}
+.inside .it{background:#fff8e1}
+.err{color:#c92a2a;font-size:14px}.sub{font-weight:300;opacity:.75;font-size:14px}
+.hide{display:none}
+@media(max-width:520px){.it{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<div id="lock" class="card">
+  <h1>🔒 ชุดขาย Sendjoy</h1>
+  <p class="sub">สำหรับทีมขายเท่านั้น</p>
+  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
+  <button id="ub" onclick="unlock()">เปิด</button> <span class="err" id="err"></span>
+</div>
+
+<div id="main" class="hide">
+  <div class="row" style="display:flex;justify-content:space-between;align-items:center">
+    <div><h1>💌 ชุดขาย Sendjoy</h1><p class="sub">เปิดสไลด์ กด ← → เปลี่ยนหน้า · F11 เต็มจอ</p></div>
+    <button class="g" onclick="lockNow()">ล็อก</button>
+  </div>
+  <h2>🎤 โชว์ร้าน</h2><div id="g-present"></div>
+  <h2>📤 ส่งให้ร้าน</h2><div id="g-send"></div>
+  <div class="it"><div><b>ลิงก์สาธารณะ</b><span>ส่งได้เลย ไม่ต้องใช้รหัส</span></div><div class="a">
+    <a class="b g" href="/c/nfubc529" target="_blank">การ์ดตัวอย่าง</a><a class="b g" href="/how" target="_blank">วิธีใช้</a><a class="b g" href="/" target="_blank">หน้าแรก</a></div></div>
+  <div class="inside"><h2>🔐 ภายใน · ห้ามโชว์ร้าน</h2><div id="g-inside"></div></div>
+  <h2>🛠 หลังบ้าน</h2>
+  <div class="it"><div><b>ยอดขาย · ร้านสมาชิก</b><span>ต้องล็อกอินแอดมิน</span></div><div class="a">
+    <a class="b g" href="/sales.html" target="_blank">ยอดขาย</a><a class="b g" href="/shop-admin.html" target="_blank">ร้านสมาชิก</a></div></div>
+</div>
+
+<script>
+let KEY=null,M=[];const $=id=>document.getElementById(id),B='d/';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function open_(id){const r=await fetch(B+id,{cache:'no-store'});if(!r.ok)throw 0;const b=new Uint8Array(await r.arrayBuffer());
+  return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},KEY,b.slice(12))}
+async function unlock(pass){
+  pass=pass||$('pw').value;$('err').textContent='';$('ub').disabled=true;$('ub').textContent='กำลังเปิด...';
+  try{
+    const k=await (await fetch(B+'k.json',{cache:'no-store'})).json();
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+    KEY=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob(k.salt),c=>c.charCodeAt(0)),iterations:k.iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    M=JSON.parse(new TextDecoder().decode(await open_('m')));
+    sessionStorage.setItem('kit_p',pass);show();
+  }catch(e){KEY=null;sessionStorage.removeItem('kit_p');$('err').textContent='รหัสไม่ถูกต้อง'}
+  $('ub').disabled=false;$('ub').textContent='เปิด';
+}
+function show(){
+  $('lock').classList.add('hide');$('main').classList.remove('hide');
+  ['present','send','inside'].forEach(g=>$('g-'+g).innerHTML=M.filter(x=>x.group===g).map((x,i)=>{const n=M.indexOf(x),mb=(x.size/1048576).toFixed(1);
+    return '<div class="it"><div><b>'+esc(x.title)+'</b><span>'+esc(x.desc)+(x.mime!=='text/html'?' · '+mb+' MB':'')+'</span></div><div class="a">'+
+      '<button onclick="view('+n+')">เปิด</button>'+(x.mime!=='text/html'?'<button class="g" onclick="dl('+n+')">ดาวน์โหลด</button>':'')+'</div></div>'}).join(''));
+}
+const cache={};
+async function blob(n){const x=M[n];if(!cache[x.id])cache[x.id]=URL.createObjectURL(new Blob([await open_(x.id)],{type:x.mime}));return cache[x.id]}
+async function view(n){const w=window.open('','_blank');if(w)w.document.write('<p style="font-family:sans-serif;padding:20px">กำลังเปิด...</p>');
+  try{const u=await blob(n);if(w)w.location.href=u;else location.href=u}catch(e){if(w)w.close();alert('เปิดไม่ได้ ลองใหม่อีกครั้ง')}}
+async function dl(n){try{const a=document.createElement('a');a.href=await blob(n);a.download=M[n].name;a.click()}catch(e){alert('ดาวน์โหลดไม่ได้')}}
+function lockNow(){sessionStorage.removeItem('kit_p');location.reload()}
+const sp=sessionStorage.getItem('kit_p');if(sp)unlock(sp);
+</script>
+</body>
+</html>
