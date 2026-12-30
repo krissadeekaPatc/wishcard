@@ -7,6 +7,7 @@
 <title>ร้านของฉัน · Sendjoy</title>
 <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="themes.js?v=3"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Mitr',sans-serif;background:linear-gradient(160deg,#ffe3ee,#e9dcff);min-height:100vh;color:#4a1d3d;padding:18px;max-width:900px;margin:auto}
@@ -33,12 +34,24 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 .err{color:#c92a2a;margin-top:6px;font-size:14px}.ok{color:#2b8a3e;margin-top:6px;font-size:14px}
 .warn{background:#fff3bf;border-radius:14px;padding:12px;margin-bottom:12px}
 .hide{display:none}
+h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;font-size:12px;opacity:.7}
+.ch{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #f3e2ec}
+.ch div{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}
+.ch i{flex:1;border-radius:3px 3px 0 0}.ch .f,.lg.f{background:#ff6fa5}.ch .o,.lg.o{background:#a77bff}
+.chx{display:flex;justify-content:space-between;font-size:11px;opacity:.6;margin-top:3px}
+.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+.hb{display:grid;grid-template-columns:92px 1fr 36px;gap:6px;align-items:center;font-size:13px;margin:4px 0}
+.hb em{font-style:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hb b{font-weight:500;text-align:right}
+.hb span{height:10px;border-radius:9px;background:#f3e2ec;overflow:hidden}.hb span i{display:block;height:100%;background:linear-gradient(90deg,#ff6fa5,#a77bff)}
+.none{opacity:.5;font-size:13px}
 #sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
 .tag{border:1px dashed #ccc;padding:10px 6px;text-align:center;background:#fff;break-inside:avoid}
 .tag img{width:120px;height:120px;image-rendering:pixelated;display:block;margin:0 auto}
 .tag b{display:block;font-size:13px;margin-top:4px}.tag small{font-size:10px;opacity:.65;display:block}
 @media screen and (max-width:640px){
   #sheet{grid-template-columns:repeat(5,1fr)}
+  .two{grid-template-columns:1fr}
   .tag{padding:4px 2px}
   .tag img{width:100%;height:auto;max-width:64px}
   .tag b{display:none}.tag small{font-size:8px}
@@ -71,6 +84,21 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
       <div class="bar"><i id="barI" style="width:0"></i></div>
       <div style="font-size:13px;opacity:.7" id="qNote"></div>
     </div>
+    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📊 สถิติร้าน</h2>
+      <div class="flt" id="rng" style="margin:0"><button type="button" data-d="7">7 วัน</button><button type="button" data-d="30" class="on">30 วัน</button><button type="button" data-d="90">90 วัน</button></div></div>
+      <div class="kpi" id="aK" style="margin-top:12px"></div>
+      <h3>รายวัน <small><i class="lg f"></i>ลูกค้ากรอก <i class="lg o"></i>คนรับเปิด</small></h3>
+      <div class="ch" id="cDay"></div><div class="chx" id="cDayX"></div>
+      <div class="two">
+        <div><h3>วันที่ลูกค้ากรอก</h3><div id="cDow"></div></div>
+        <div><h3>ช่วงเวลาที่ลูกค้ากรอก</h3><div id="cHr"></div></div>
+        <div><h3>หัวข้อยอดฮิต</h3><div id="cTitle"></div></div>
+        <div><h3>ธีมยอดฮิต</h3><div id="cTheme"></div></div>
+        <div><h3>คนรับเปิดจาก</h3><div id="cSrc"></div></div>
+        <div><h3>เครื่องที่เปิด</h3><div id="cDev"></div></div>
+      </div>
+      <div id="aNote" style="font-size:13px;opacity:.7;margin-top:12px"></div>
+    </div>
     <div class="card"><h2>➕ สร้าง QR เปล่า</h2>
       <div class="row"><input id="cnt" type="number" min="1" max="100" value="12" style="width:100px"><button id="mkB" onclick="makeBatch()">สร้าง</button>
       <span style="font-size:13px;opacity:.7" id="mkHint"></span></div>
@@ -102,8 +130,8 @@ async function login(){
 }
 function logout(){sessionStorage.clear();tok='';$('main').classList.add('hide');$('login').classList.remove('hide')}
 function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%a.length]).join('')}
-const q=(coll,field,val)=>fetch(FS+'projects/'+P+'/databases/(default)/documents:runQuery',{method:'POST',headers:H(),
-  body:JSON.stringify({structuredQuery:{from:[{collectionId:coll}],where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:val}}}}})});
+const q=(coll,field,val,sel)=>fetch(FS+'projects/'+P+'/databases/(default)/documents:runQuery',{method:'POST',headers:H(),
+  body:JSON.stringify({structuredQuery:{from:[{collectionId:coll}],...(sel?{select:{fields:sel.map(f=>({fieldPath:f}))}}:{}),where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:val}}}}})});
 const active=()=>shop&&shop.exp>Date.now();
 async function load(){
   const uid=sessionStorage.getItem('sj_uid');
@@ -117,9 +145,9 @@ async function load(){
   const ym=new Date().toISOString().slice(0,7).replace('-','');
   const ur=await fetch(FS+R+'/usage/'+shop.id+'_'+(shop.plan==='trial'?'total':ym)+'?key='+K);
   used=ur.ok?+((await ur.json()).fields.count.integerValue):0;
-  const cr=await q('codes','shopId',shop.id);
+  const [cr]=await Promise.all([q('codes','shopId',shop.id,['status','batch','name','createdAt','filledAt','title','theme']),loadSV()]);
   codes=(await cr.json()).filter(x=>x.document).map(x=>{const f=x.document.fields,g=k=>f[k]?(f[k].stringValue??f[k].timestampValue??''):'';
-    return{code:x.document.name.split('/').pop(),status:g('status'),batch:g('batch'),name:g('name'),created:new Date(g('createdAt')),filled:g('filledAt')?new Date(g('filledAt')):null}}).sort((a,b)=>b.created-a.created);
+    return{code:x.document.name.split('/').pop(),status:g('status'),batch:g('batch'),name:g('name'),created:new Date(g('createdAt')),filled:g('filledAt')?new Date(g('filledAt')):null,title:g('title'),theme:g('theme')}}).sort((a,b)=>b.created-a.created);
   render();
 }
 function render(){
@@ -136,8 +164,9 @@ function render(){
   const t=d=>d?d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
   const fq=($('fQ').value||'').trim().toLowerCase(),fl=codes.filter(c=>(FLT==='all'||(FLT==='filled')===(c.status==='filled'))&&(!fq||c.code.includes(fq)||(c.name||'').toLowerCase().includes(fq)));
   $('fA').textContent=codes.length;$('fB').textContent=blank.length;$('fF').textContent=codes.length-blank.length;
-  $('list').innerHTML='<tr><th>รหัส</th><th>สถานะ</th><th>ส่งให้</th><th>กรอกเมื่อ</th><th></th></tr>'+(fl.length?'':'<tr><td colspan="5" style="text-align:center;opacity:.6;padding:16px">ไม่พบ QR</td></tr>')+fl.map(c=>
-    '<tr><td><b>'+esc(c.code)+'</b><div style="font-size:11px;opacity:.5">ชุด '+esc(c.batch)+'</div></td><td><span class="st '+(c.status==='filled'?'filled">✅ กรอกแล้ว':'blank">ยังว่าง')+'</span></td><td>'+esc(c.name||'-')+'</td><td>'+t(c.filled)+'</td><td>'+(c.status==='filled'?'<a href="'+BASE+esc(c.code)+'" target="_blank">ดู</a>':'')+'</td></tr>').join('');
+  $('list').innerHTML='<tr><th>รหัส</th><th>สถานะ</th><th>ส่งให้</th><th>กรอกเมื่อ</th><th>เปิด</th><th></th></tr>'+(fl.length?'':'<tr><td colspan="6" style="text-align:center;opacity:.6;padding:16px">ไม่พบ QR</td></tr>')+fl.map(c=>
+    '<tr><td><b>'+esc(c.code)+'</b><div style="font-size:11px;opacity:.5">ชุด '+esc(c.batch)+'</div></td><td><span class="st '+(c.status==='filled'?'filled">✅ กรอกแล้ว':'blank">ยังว่าง')+'</span></td><td>'+esc(c.name||'-')+'</td><td>'+t(c.filled)+'</td><td>'+(c.status!=='filled'?'':OPN[c.code]?OPN[c.code]+' ครั้ง'+(ENDC.has(c.code)?' · จบ ✓':''):'<span style="opacity:.5">ยังไม่เปิด</span>')+'</td><td>'+(c.status==='filled'?'<a href="'+BASE+esc(c.code)+'" target="_blank">ดู</a>':'')+'</td></tr>').join('');
+  renderStats();
   $('sheet').innerHTML=active()?blank.map(c=>{const qr=qrcode(0,'M');qr.addData(BASE+c.code);qr.make();
     return '<div class="tag">'+qr.createImgTag(4,0)+'<b>💌 สแกนเลย</b><small>'+esc(shop.name)+' · '+esc(c.code)+'</small></div>'}).join(''):'';
 }
@@ -154,8 +183,53 @@ async function makeBatch(){
   if(!r.ok){$('mkErr').textContent=r.status===403?'สร้างไม่ได้ แพ็กอาจหมดอายุแล้ว':r.status===401?'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่':'สร้างไม่สำเร็จ';$('mkB').disabled=false;return}
   $('mkOk').textContent='สร้าง '+n+' QR แล้ว กด "พิมพ์" ได้เลย';await load();
 }
+// ---- สถิติร้าน (เก็บ 90 วันล่าสุด) ----
+let SV=[],OPN={},ENDC=new Set(),DAYS=30;
+async function loadSV(){
+  const uid=sessionStorage.getItem('sj_uid')||'',since=new Date(Date.now()-90*864e5).toISOString();
+  const r=await fetch(FS+R+':runQuery',{method:'POST',headers:H(),body:JSON.stringify({structuredQuery:{from:[{collectionId:'sv'}],
+    select:{fields:['code','vid','kind','dev','src','at'].map(f=>({fieldPath:f}))},
+    where:{compositeFilter:{op:'AND',filters:[{fieldFilter:{field:{fieldPath:'owner'},op:'EQUAL',value:{stringValue:uid}}},
+      {fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:since}}}]}}}})});
+  SV=r.ok?(await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields,g=k=>(f[k]||{}).stringValue||'';
+    return{code:g('code'),vid:g('vid'),kind:g('kind'),dev:g('dev'),src:g('src'),at:new Date(f.at.timestampValue)}}):[];
+  OPN={};ENDC=new Set();SV.forEach(e=>{if(e.kind==='open')OPN[e.code]=(OPN[e.code]||0)+1;if(e.kind==='end')ENDC.add(e.code)});
+}
+const BKK=d=>new Date(d.getTime()+7*36e5),dKey=d=>BKK(d).toISOString().slice(0,10);
+function hbars(el,rows){const mx=Math.max(1,...rows.map(r=>r[1]));
+  $(el).innerHTML=rows.some(r=>r[1])?rows.map(r=>'<div class="hb"><em>'+esc(r[0])+'</em><span><i style="width:'+(r[1]/mx*100)+'%"></i></span><b>'+r[1]+'</b></div>').join(''):'<div class="none">ยังไม่มีข้อมูล</div>'}
+function topN(list,n){const m={};list.forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,n)}
+function renderStats(){
+  const since=Date.now()-DAYS*864e5,fl=codes.filter(c=>c.filled&&c.filled>=since),ev=SV.filter(e=>e.at>=since),op=ev.filter(e=>e.kind==='open');
+  const opened=fl.filter(c=>OPN[c.code]),ended=opened.filter(c=>ENDC.has(c.code)),oc=new Set(op.map(e=>e.code)).size;
+  const pct=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+  $('aK').innerHTML=[[fl.length,'ลูกค้ากรอก (ใบ)'],[pct(opened.length,fl.length),'คนรับเปิดแล้ว'],[pct(ended.length,opened.length),'ดูจนจบ'],
+    [op.length,'เปิดทั้งหมด (ครั้ง)'],[oc?(op.length/oc).toFixed(1):'-','เปิดเฉลี่ย ครั้ง/ใบ'],[new Set(op.map(e=>e.vid)).size,'คนดู (เครื่อง)']]
+    .map(k=>'<div><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
+  const F={},O={};fl.forEach(c=>{const k=dKey(c.filled);F[k]=(F[k]||0)+1});op.forEach(e=>{const k=dKey(e.at);O[k]=(O[k]||0)+1});
+  const days=[...Array(DAYS)].map((_,i)=>dKey(new Date(Date.now()-(DAYS-1-i)*864e5))),mx=Math.max(1,...days.map(k=>Math.max(F[k]||0,O[k]||0)));
+  const lab=k=>+k.slice(8)+'/'+ +k.slice(5,7);
+  $('cDay').innerHTML=days.map(k=>'<div title="'+lab(k)+' · กรอก '+(F[k]||0)+' · เปิด '+(O[k]||0)+'"><i class="f" style="height:'+((F[k]||0)/mx*100)+'%"></i><i class="o" style="height:'+((O[k]||0)/mx*100)+'%"></i></div>').join('');
+  $('cDayX').innerHTML='<span>'+lab(days[0])+'</span><span>'+lab(days[DAYS>>1])+'</span><span>วันนี้</span>';
+  const DW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'],dw=Array(7).fill(0),hr=Array(8).fill(0);
+  fl.forEach(c=>{const b=BKK(c.filled);dw[b.getUTCDay()]++;hr[b.getUTCHours()/3|0]++});
+  hbars('cDow',[1,2,3,4,5,6,0].map(i=>[DW[i],dw[i]]));
+  hbars('cHr',hr.map((n,i)=>[String(i*3).padStart(2,'0')+'–'+String(i*3+3).padStart(2,'0')+' น.',n]));
+  const D=window.WC?WC.def:{};
+  hbars('cTitle',topN(fl.map(c=>c.title||D.title||'-'),5));
+  hbars('cTheme',topN(fl.map(c=>{const t=c.theme||D.theme;return window.WC&&WC.themes[t]?WC.themes[t].name:t||'-'}),5));
+  const SN={line:'LINE',facebook:'Facebook',instagram:'Instagram',web:'เบราว์เซอร์'},DN={ios:'iPhone / iPad',android:'Android',pc:'คอมพิวเตอร์'};
+  hbars('cSrc',Object.keys(SN).map(k=>[SN[k],op.filter(e=>e.src===k).length]));
+  hbars('cDev',Object.keys(DN).map(k=>[DN[k],op.filter(e=>e.dev===k).length]));
+  const first={};SV.forEach(e=>{if(e.kind==='open'&&(!first[e.code]||e.at<first[e.code]))first[e.code]=e.at});
+  const lag=opened.map(c=>(first[c.code]-c.filled)/36e5).filter(h=>h>=0).sort((a,b)=>a-b),med=lag.length?lag[lag.length>>1]:null;
+  const cake=ev.filter(e=>e.kind==='cake').length,scr=ev.filter(e=>e.kind==='scratch').length;
+  $('aNote').textContent=(med===null?'':'คนรับเปิดครั้งแรกหลังลูกค้ากรอก ประมาณ '+(med<1?Math.round(med*60)+' นาที':med<48?med.toFixed(1)+' ชม.':Math.round(med/24)+' วัน')+' · ')+
+    'เป่าเทียน '+cake+' ครั้ง · ขูดรูป '+scr+' ครั้ง · เก็บสถิติ 90 วันล่าสุด · ไม่นับเครื่องที่เคยเข้าหน้านี้ · ไม่มีข้อมูลส่วนตัวของคนรับ';
+}
+document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{DAYS=+b.dataset.d;document.querySelectorAll('#rng button').forEach(x=>x.classList.toggle('on',x===b));renderStats()});
 let FLT='all';
-document.querySelectorAll('.flt button').forEach(b=>b.onclick=()=>{FLT=b.dataset.f;document.querySelectorAll('.flt button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('.flt button[data-f]').forEach(b=>b.onclick=()=>{FLT=b.dataset.f;document.querySelectorAll('.flt button[data-f]').forEach(x=>x.classList.toggle('on',x===b));render()});
 $('fQ').addEventListener('input',()=>shop&&render());
 if(tok)load();
 </script>

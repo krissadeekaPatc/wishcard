@@ -168,14 +168,18 @@ function extend(id,days){const s=shops.find(x=>x.id===id);const base=Math.max(Da
 function setPlan(id,plan){patchShop(id,{plan:{stringValue:plan},quota:{integerValue:String(QUOTA[plan])}})}
 async function loadShops(){
   const get=async p=>{let o=[],pt='';do{const r=await fetch(FS+R+'/'+p+'?pageSize=300'+(pt?'&pageToken='+pt:''),{headers:AH()});if(!r.ok)return o;const d=await r.json();o=o.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);return o};
-  const [sh,us]=await Promise.all([get('shops'),get('usage')]);
+  const since=new Date(Date.now()-30*864e5).toISOString();
+  const svq=fetch(FS+R+':runQuery',{method:'POST',headers:AH(),body:JSON.stringify({structuredQuery:{from:[{collectionId:'sv'}],select:{fields:[{fieldPath:'shop'},{fieldPath:'kind'}]},
+    where:{fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:since}}}}})}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+  const [sh,us,sv]=await Promise.all([get('shops'),get('usage'),svq]);
+  const op={},en={};sv.filter(x=>x.document).forEach(x=>{const f=x.document.fields,id=f.shop.stringValue,k=f.kind.stringValue;if(k==='open')op[id]=(op[id]||0)+1;if(k==='end')en[id]=(en[id]||0)+1});
   const ym=new Date().toISOString().slice(0,7).replace('-','');
   const cnt={};us.forEach(x=>{const id=x.name.split('/').pop();cnt[id]=+(x.fields.count||{}).integerValue||0});
   shops=sh.map(x=>{const f=x.fields,id=x.name.split('/').pop(),plan=f.plan.stringValue;
     return{id,name:f.name.stringValue,email:(f.email||{}).stringValue||'',plan,quota:+f.quota.integerValue,exp:new Date(f.expiresAt.timestampValue),used:cnt[id+'_'+(plan==='trial'?'total':ym)]||0}});
-  $('shopList').innerHTML='<tr><th>ร้าน</th><th>แพ็ก</th><th>หมดอายุ</th><th>ใช้แล้ว</th><th></th></tr>'+shops.map(s=>{
+  $('shopList').innerHTML='<tr><th>ร้าน</th><th>แพ็ก</th><th>หมดอายุ</th><th>ใช้แล้ว</th><th>เปิด 30 วัน</th><th></th></tr>'+shops.map(s=>{
     const left=Math.ceil((s.exp-Date.now())/864e5);
-    return '<tr><td><b>'+esc(s.name)+'</b><div style="font-size:11px;opacity:.5">'+esc(s.email)+'</div></td><td><select onchange="setPlan(\''+s.id+'\',this.value)">'+Object.keys(QUOTA).map(p=>'<option'+(p===s.plan?' selected':'')+'>'+p+'</option>').join('')+'</select></td><td>'+s.exp.toLocaleDateString('th-TH')+' <span style="color:'+(left<0?'#c92a2a':'#2b8a3e')+'">('+(left<0?'หมดแล้ว':'เหลือ '+left+' วัน')+')</span></td><td>'+s.used+' / '+s.quota+'</td><td><button class="ghost" onclick="extend(\''+s.id+'\',30)">+30 วัน</button> <button class="ghost" onclick="extend(\''+s.id+'\',365)">+365 วัน</button></td></tr>'}).join('');
+    return '<tr><td><b>'+esc(s.name)+'</b><div style="font-size:11px;opacity:.5">'+esc(s.email)+'</div></td><td><select onchange="setPlan(\''+s.id+'\',this.value)">'+Object.keys(QUOTA).map(p=>'<option'+(p===s.plan?' selected':'')+'>'+p+'</option>').join('')+'</select></td><td>'+s.exp.toLocaleDateString('th-TH')+' <span style="color:'+(left<0?'#c92a2a':'#2b8a3e')+'">('+(left<0?'หมดแล้ว':'เหลือ '+left+' วัน')+')</span></td><td>'+s.used+' / '+s.quota+'</td><td>'+(op[s.id]||0)+' ครั้ง<div style="font-size:11px;opacity:.5">จบ '+(en[s.id]||0)+'</div></td><td><button class="ghost" onclick="extend(\''+s.id+'\',30)">+30 วัน</button> <button class="ghost" onclick="extend(\''+s.id+'\',365)">+365 วัน</button></td></tr>'}).join('');
 }
 if(tok){load();loadShops()}
 </script>

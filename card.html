@@ -114,7 +114,7 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
   <div style="font-size:60px">💌</div><div id="loadT">กำลังเปิดการ์ด...</div>
 </div>
 <script src="themes.js?v=3"></script>
-<script>window.wcQ=[];window.wcStep=function(x){window.wcQ&&wcQ.push(x)};</script>
+<script>window.wcQ=[];window.wcStep=function(x){window.wcQ&&wcQ.push(x)};window.wcSQ=null;window.wcShop=function(s,c){window.wcSQ=[s,c]};</script>
 <script>
 function start(NAME,C){
 const TX=WC.text(C);
@@ -189,6 +189,7 @@ show(0);
       v=k=>f[k]&&f[k].stringValue||'';has=k=>k in f;
       // QR ยังว่าง: พาไปหน้าใส่ข้อความ
       if(v('status')!=='filled'){location.replace('create.html?c='+code);return}
+      if(v('shopId'))window.wcShop(v('shopId'),code);
     }else if(qs.has('preview')){
       const d=JSON.parse(localStorage.getItem('wc_preview')||'{}');v=k=>d[k]||'';has=k=>k in d;
     }else{
@@ -238,6 +239,6 @@ show(0);
   }catch(e){T.textContent='เปิดการ์ดไม่ได้ ลองใหม่อีกครั้งนะ'}
 })();
 </script>
-<script src="track.js?v=4" defer></script>
+<script src="track.js?v=5" defer></script>
 </body>
 </html>

@@ -63,9 +63,40 @@
     const id = Date.now().toString(36) + vid.slice(0, 6);
     // บันทึกว่าเล่นไปถึงไหน (หน้า / เป่าเทียน / ขูดรูป) ครั้งละ 1 ขั้น ไม่ซ้ำ
     const sent = new Set(), q = (window.wcQ || []);
+    // สถิติให้ร้าน (เฉพาะการ์ดจาก QR ร้าน): เก็บแค่ยอดรวม ไม่มี IP ไม่มีรุ่นเครื่อง
+    const dev = /iPhone|iPad/.test(ua) ? 'ios' : /Android/.test(ua) ? 'android' : 'pc';
+    const src = /Line\//.test(ua) ? 'line' : /FBAN|FBAV/.test(ua) ? 'facebook' : /Instagram/.test(ua) ? 'instagram' : 'web';
+    let shopP = null; const svSent = new Set(), svWait = [];
+    function sv(kind) {
+      if (!shopP) { svWait.push(kind); return; }
+      if (svSent.has(kind)) return; svSent.add(kind);
+      shopP.then(function (o) {
+        if (!o) return;
+        fetch('https://firestore.googleapis.com/v1/projects/' + P + '/databases/(default)/documents:commit?key=' + K, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+          body: JSON.stringify({ writes: [{
+            update: { name: 'projects/' + P + '/databases/(default)/documents/sv/' + id + '_' + kind,
+              fields: { shop: { stringValue: o.shop }, owner: { stringValue: o.owner }, code: { stringValue: o.code },
+                vid: { stringValue: cut(vid, 40) }, kind: { stringValue: kind }, dev: { stringValue: dev }, src: { stringValue: src } } },
+            updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }],
+            currentDocument: { exists: false } }] })
+        }).catch(function () {});
+      });
+    }
+    window.wcShop = function (shop, code) {
+      if (shopP || !/^[a-z0-9]{1,30}$/i.test(shop)) return;
+      shopP = fetch('https://firestore.googleapis.com/v1/projects/' + P + '/databases/(default)/documents/shops/' + shop + '?key=' + K)
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) { return d && d.fields && d.fields.ownerUid ? { shop: shop, code: code, owner: d.fields.ownerUid.stringValue } : null; })
+        .catch(function () { return null; });
+      sv('open'); svWait.splice(0).forEach(sv);
+    };
     window.wcStep = function (step) {
       step = cut(step, 20);
       if (sent.has(step)) return; sent.add(step);
+      const m = step.match(/^s(\d+)\/(\d+)$/);
+      if (m && m[1] === m[2]) sv('end');
+      if (step === 'cake' || step === 'scratch') sv(step);
       fetch('https://firestore.googleapis.com/v1/projects/' + P + '/databases/(default)/documents:commit?key=' + K, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
         body: JSON.stringify({ writes: [{
@@ -75,6 +106,7 @@
           currentDocument: { exists: false } }] })
       }).catch(function () {});
     };
+    if (window.wcSQ) window.wcShop(window.wcSQ[0], window.wcSQ[1]);
     await fetch('https://firestore.googleapis.com/v1/projects/' + P + '/databases/(default)/documents:commit?key=' + K, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
       body: JSON.stringify({ writes: [{

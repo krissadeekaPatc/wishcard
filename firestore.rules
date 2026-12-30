@@ -140,6 +140,22 @@ service cloud.firestore {
         && request.resource.data.step is string && request.resource.data.step.size() <= 20
         && request.resource.data.at == request.time;
     }
+    // สถิติของร้าน: การ์ดจาก QR ร้านถูกเปิด/ดูจนจบ · ร้านอ่านได้แค่ของตัวเอง · ไม่มี IP ไม่มีรุ่นเครื่อง
+    match /sv/{svId} {
+      allow list: if isAdmin() || (request.auth != null && resource.data.owner == request.auth.uid);
+      allow get, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['shop', 'owner', 'code', 'vid', 'kind', 'dev', 'src', 'at'])
+        && request.resource.data.shop is string && request.resource.data.shop.size() > 0 && request.resource.data.shop.size() <= 30
+        && request.resource.data.code is string && request.resource.data.code.size() >= 8 && request.resource.data.code.size() <= 12
+        && request.resource.data.vid is string && request.resource.data.vid.size() <= 40
+        && request.resource.data.kind in ['open', 'end', 'cake', 'scratch']
+        && request.resource.data.dev in ['ios', 'android', 'pc']
+        && request.resource.data.src in ['line', 'facebook', 'instagram', 'web']
+        && request.resource.data.at == request.time
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.status == 'filled'
+        && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.get('shopId', '') == request.resource.data.shop
+        && request.resource.data.owner == get(shopDoc(request.resource.data.shop)).data.ownerUid;
+    }
     match /{document=**} {
       allow read, write: if false;
     }
