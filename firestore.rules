@@ -141,6 +141,10 @@ service cloud.firestore {
         && request.resource.data.step is string && request.resource.data.step.size() <= 20
         && request.resource.data.at == request.time;
     }
+    // รายชื่อร้านที่เราติดต่อขาย (CRM): แอดมินเท่านั้น
+    match /leads/{leadId} {
+      allow read, write: if isAdmin();
+    }
     // สถิติของร้าน: การ์ดจาก QR ร้านถูกเปิด/ดูจนจบ · ร้านอ่านได้แค่ของตัวเอง · ไม่มี IP ไม่มีรุ่นเครื่อง
     match /sv/{svId} {
       allow list: if isAdmin() || (request.auth != null && resource.data.owner == request.auth.uid);
