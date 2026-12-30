@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>ชุดขาย · Sendjoy</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>ชุดขาย · SendJoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Mitr',sans-serif;background:linear-gradient(160deg,#ffe3ee,#e9dcff);min-height:100vh;color:#4a1d3d;padding:18px;max-width:760px;margin:auto}
@@ -17,24 +17,28 @@ button,.b{font:500 14px Mitr;border:0;border-radius:99px;padding:8px 15px;backgr
 .it{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;border-radius:16px;padding:12px 14px;margin-bottom:8px}
 .it b{display:block;font-weight:500}.it span{font-size:13px;opacity:.7}.it .a{display:flex;gap:6px;flex-shrink:0}
 .inside .it{background:#fff8e1}
-.err{color:#c92a2a;font-size:14px}.sub{font-weight:300;opacity:.75;font-size:14px}
+.err{color:#c92a2a;font-size:14px}.sub{font-weight:500;opacity:.75;font-size:14px}
 .hide{display:none}
 @media(max-width:520px){.it{flex-direction:column;align-items:flex-start}}
 </style>
 <link rel="stylesheet" href="../forms.css">
+<link href="../brand.css" rel="stylesheet">
 </head>
-<body>
+<body data-page="kit">
 <div id="login" class="card auth">
-  <h1>🔒 ชุดขาย Sendjoy</h1>
+  <img class="wordmark" src="../sendjoy-rose.svg" alt="SendJoy" width="122" height="31">
+  <h1>ชุดขาย</h1>
   <p class="sub">เฉพาะผู้ดูแล</p>
+  <label for="em">อีเมล</label>
   <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <label for="pw">รหัสผ่าน</label>
   <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
   <button disabled>เข้าสู่ระบบ</button> <span class="err" id="err"></span>
 </div>
 
 <div id="main" class="hide">
   <div class="row" style="display:flex;justify-content:space-between;align-items:center">
-    <div><h1>💌 ชุดขาย Sendjoy</h1><p class="sub">เปิดสไลด์ กด ← → เปลี่ยนหน้า · F11 เต็มจอ</p></div>
+    <div><h1>💌 ชุดขาย SendJoy</h1><p class="sub">เปิดสไลด์ กด ← → เปลี่ยนหน้า · F11 เต็มจอ</p></div>
     <button class="g" id="adminLogout">ออกจากระบบ</button>
   </div>
   <h2>🎤 โชว์ร้าน</h2><div id="g-present"></div>

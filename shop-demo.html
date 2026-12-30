@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>Sendjoy สำหรับร้านค้า (ตัวอย่าง)</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>SendJoy สำหรับร้านค้า (ตัวอย่าง)</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -41,8 +41,8 @@ th{font-weight:500;opacity:.6;font-size:13px}
 .plan{border:2px solid #f3c6dc;border-radius:20px;padding:18px;background:#fff;position:relative}
 .plan.hot{border-color:#ff6fa5;box-shadow:0 0 0 3px #ff6fa533}
 .plan .badge{position:absolute;top:-11px;right:14px;background:#ff6fa5;color:#fff;font-size:12px;padding:3px 10px;border-radius:99px}
-.price{font-size:30px;font-weight:600;color:#d6336c}.price small{font-size:13px;opacity:.7;font-weight:300}
-.plan ul{list-style:none;line-height:2;font-weight:300;margin:10px 0 14px;font-size:14px}
+.price{font-size:30px;font-weight:600;color:#d6336c}.price small{font-size:13px;opacity:.7;font-weight:500}
+.plan ul{list-style:none;line-height:2;font-weight:500;margin:10px 0 14px;font-size:14px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3b1d33;color:#fff;padding:12px 20px;border-radius:14px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
@@ -53,11 +53,12 @@ th{font-weight:500;opacity:.6;font-size:13px}
   .grid{grid-template-columns:repeat(4,1fr);gap:6mm}.tag{break-inside:avoid;border-color:#bbb}
 }
 </style>
+<link href="brand.css" rel="stylesheet">
 </head>
-<body>
+<body data-page="shop-demo">
 <div class="demo">🧪 หน้าตัวอย่าง (Prototype) ข้อมูลทั้งหมดเป็นข้อมูลสมมติ</div>
 <header>
-  <div class="brand"><div class="logo">💐</div><div><b>ร้านดอกไม้ตัวอย่าง</b><span>Sendjoy for Shops</span></div></div>
+  <div class="brand"><div class="logo">💐</div><div><b>ร้านดอกไม้ตัวอย่าง</b><span>SendJoy for Shops</span></div></div>
   <div class="credit" id="credit"></div>
 </header>
 <nav>

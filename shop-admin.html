@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>จัดการ QR ร้านค้า</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -45,11 +45,15 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 }
 </style>
 <link rel="stylesheet" href="forms.css">
+<link href="brand.css" rel="stylesheet">
 </head>
-<body>
+<body data-page="shop-admin">
 <div id="login" class="card auth noprint">
-  <h1>🔒 จัดการ QR ร้านค้า</h1>
+  <img class="wordmark" src="sendjoy-rose.svg" alt="SendJoy" width="122" height="31">
+  <h1>จัดการ QR ร้านค้า</h1>
+  <label for="em">อีเมล</label>
   <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <label for="pw">รหัสผ่าน</label>
   <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
   <button disabled>เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>

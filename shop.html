@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ร้านของฉัน · Sendjoy</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>ร้านของฉัน · SendJoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="themes.js?v=3"></script>
 <style>
@@ -43,7 +43,7 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 .pk div.me{border-color:#ff6fa5;box-shadow:0 6px 18px #ff6fa533}
 .pk h3{margin:0 0 4px}.pk b{display:block;font-size:20px;color:#d6336c}.pk small{display:block;font-size:12px;opacity:.7;margin-top:2px}
 .pk em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font:500 11px Mitr;font-style:normal;background:#ff6fa5;color:#fff;border-radius:99px;padding:1px 8px;white-space:nowrap}
-h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;font-size:12px;opacity:.7}
+h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:500;font-size:12px;opacity:.7}
 .ch{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #f3e2ec}
 .ch div{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}
 .ch i{flex:1;border-radius:3px 3px 0 0}.ch .f,.lg.f{background:#ff6fa5}.ch .o,.lg.o{background:#a77bff}
@@ -75,12 +75,16 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;fon
 }
 </style>
 <link rel="stylesheet" href="forms.css">
+<link href="brand.css" rel="stylesheet">
 </head>
-<body>
+<body data-page="shop">
 <div id="login" class="card auth noprint">
-  <h1>💌 ร้านของฉัน</h1>
+  <img class="wordmark" src="sendjoy-rose.svg" alt="SendJoy" width="122" height="31">
+  <h1>ร้านของฉัน</h1>
   <p style="font-weight:300;margin-bottom:8px">เข้าสู่ระบบเพื่อสร้างและพิมพ์ QR การ์ดของร้านคุณ</p>
+  <label for="em">อีเมล</label>
   <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <label for="pw">รหัสผ่าน</label>
   <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
   <button onclick="login()">เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>

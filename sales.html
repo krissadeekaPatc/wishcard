@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>ยอดขาย · Sendjoy</title>
-<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<title>ยอดขาย · SendJoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Mitr',sans-serif;background:linear-gradient(160deg,#ffe3ee,#e9dcff);min-height:100vh;color:#4a1d3d;padding:18px;max-width:1100px;margin:auto}
@@ -41,12 +41,16 @@ tr.lead{cursor:pointer}tr.lead:hover{background:#fff3f8}
 @media(max-width:700px){.kpi{grid-template-columns:repeat(3,1fr)}.two,.fg{grid-template-columns:1fr}.hm{display:none}}
 </style>
 <link rel="stylesheet" href="forms.css">
+<link href="brand.css" rel="stylesheet">
 </head>
-<body>
+<body data-page="sales">
 <div id="login" class="card auth">
-  <h1>🔒 ยอดขาย Sendjoy</h1>
+  <img class="wordmark" src="sendjoy-rose.svg" alt="SendJoy" width="122" height="31">
+  <h1>ยอดขาย</h1>
   <p style="font-weight:300;margin:6px 0 8px">เฉพาะผู้ดูแล</p>
+  <label for="em">อีเมล</label>
   <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <label for="pw">รหัสผ่าน</label>
   <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
   <button disabled>เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>
