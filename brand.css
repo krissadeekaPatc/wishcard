@@ -53,7 +53,8 @@
   .htxt h1 span {color:var(--rose)}
   .stk button,.ths button {min-height:0}
   .phone b {font-size:clamp(16px,4vw,20px);white-space:nowrap}
-  .phone {background:var(--glow);color:var(--plum);border-color:var(--plum);box-shadow:0 0 0 16px var(--lilac)}
+  .phone span {opacity:1}
+  .phone {background:var(--glow);color:var(--paper);border-color:var(--plum);box-shadow:0 0 0 16px var(--lilac)}
   .shops {background:var(--plum);border-radius:24px}
   [data-page="index"] footer {background:var(--plum);opacity:1;border-radius:24px;padding:24px;margin-bottom:24px;color:white;align-items:center}
   [data-page="index"] footer a {color:white}
