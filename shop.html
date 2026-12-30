@@ -34,6 +34,15 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 .err{color:#c92a2a;margin-top:6px;font-size:14px}.ok{color:#2b8a3e;margin-top:6px;font-size:14px}
 .warn{background:#fff3bf;border-radius:14px;padding:12px;margin-bottom:12px}
 .hide{display:none}
+.warn.soon{background:#ffe8cc}.warn.bad{background:#ffe3e3;color:#a61e1e}
+.warn .ct{margin-top:8px}
+.ct{display:flex;gap:8px;flex-wrap:wrap}.ct a{font:500 14px Mitr;text-decoration:none;border-radius:99px;padding:8px 14px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff}
+.ct a.g{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
+.pk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.pk div{background:#fff;border:2px solid #f3e2ec;border-radius:16px;padding:12px;text-align:center;position:relative}
+.pk div.me{border-color:#ff6fa5;box-shadow:0 6px 18px #ff6fa533}
+.pk h3{margin:0 0 4px}.pk b{display:block;font-size:20px;color:#d6336c}.pk small{display:block;font-size:12px;opacity:.7;margin-top:2px}
+.pk em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font:500 11px Mitr;font-style:normal;background:#ff6fa5;color:#fff;border-radius:99px;padding:1px 8px;white-space:nowrap}
 h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;font-size:12px;opacity:.7}
 .ch{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #f3e2ec}
 .ch div{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}
@@ -52,6 +61,7 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;fon
 @media screen and (max-width:640px){
   #sheet{grid-template-columns:repeat(5,1fr)}
   .two{grid-template-columns:1fr}
+  .pk{grid-template-columns:1fr 1fr}
   .tag{padding:4px 2px}
   .tag img{width:100%;height:auto;max-width:64px}
   .tag b{display:none}.tag small{font-size:8px}
@@ -99,6 +109,11 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;fon
       </div>
       <div id="aNote" style="font-size:13px;opacity:.7;margin-top:12px"></div>
     </div>
+    <div class="card"><h2>📦 แพ็กเกจ</h2>
+      <div class="pk" id="pk"></div>
+      <div style="font-size:13px;opacity:.75;margin-bottom:10px">ทุกแพ็กเป็นรายเดือน · เกินโควตาใบละ 10 บาท · *Unlimited ใช้ได้ถึง 1,000 ใบ/เดือน · ต่ออายุ เปลี่ยนแพ็ก หรือสอบถาม ติดต่อเราได้เลย</div>
+      <div class="ct" id="ct"></div>
+    </div>
     <div class="card"><h2>➕ สร้าง QR เปล่า</h2>
       <div class="row"><input id="cnt" type="number" min="1" max="100" value="12" style="width:100px"><button id="mkB" onclick="makeBatch()">สร้าง</button>
       <span style="font-size:13px;opacity:.7" id="mkHint"></span></div>
@@ -117,6 +132,10 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;fon
 <script>
 const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects/'+P+'/databases/(default)/documents',FS='https://firestore.googleapis.com/v1/';
 const BASE='https://sendjoy.store/q/',MAXBLANK=100;
+// ช่องทางติดต่อ · LINE OA: ใส่ลิงก์ เช่น https://lin.ee/xxxx แล้วปุ่มจะขึ้นเอง
+const TEL='0917738999',TEL_S='091-773-8999',MAIL='Krissadeeka.patc@gmail.com',LINE='';
+const PLANS=[['trial','ทดลอง','ฟรี','10 ใบ · 14 วัน'],['basic','Basic','390','60 ใบ/เดือน'],['pro','Pro','890','250 ใบ/เดือน'],['unlimited','Unlimited','1,590','ไม่จำกัด*']];
+function contactHTML(){return (LINE?'<a href="'+LINE+'" target="_blank">💬 LINE</a>':'')+'<a href="tel:'+TEL+'"'+(LINE?' class="g"':'')+'>📞 '+TEL_S+'</a><a class="g" href="mailto:'+MAIL+'?subject='+encodeURIComponent('Sendjoy ต่ออายุ / เปลี่ยนแพ็ก')+'">✉️ อีเมล</a>'}
 const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('sj_tok')||'',shop=null,codes=[],used=0;
 try{localStorage.setItem('wc_notrack','1')}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -156,8 +175,16 @@ function render(){
   $('kUsed').textContent=used+' / '+shop.quota;$('kUsedL').textContent=shop.plan==='trial'?'ใช้ไปแล้ว (ทดลอง)':'ใช้เดือนนี้';
   $('barI').style.width=Math.min(100,used/shop.quota*100)+'%';
   $('qNote').textContent='โควตานับเมื่อลูกค้ากรอกการ์ดแล้ว · เหลือ '+remain+' ใบ'+(shop.plan==='trial'?'':' (รีเซ็ตทุกต้นเดือน)');
-  const eb=$('expBox');eb.classList.toggle('hide',active()&&remain>0);
-  eb.textContent=!active()?'แพ็กหมดอายุแล้ว สร้าง QR ใหม่ไม่ได้ และ QR ที่พิมพ์ไว้จะใช้ไม่ได้ กรุณาติดต่อผู้ดูแลเพื่อต่ออายุ':'โควตาเดือนนี้ใช้ครบแล้ว QR ที่ยังว่างจะใช้ไม่ได้จนกว่าจะเริ่มเดือนใหม่หรืออัปเกรดแพ็ก';
+  // แจ้งเตือน: หมดอายุ / ใกล้หมดอายุ (≤7 วัน) / โควตาหมด / โควตาใกล้หมด (≥80%)
+  const ds=shop.exp.toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric'});
+  const msg=!active()?['bad','⛔ แพ็กหมดอายุแล้ว ('+ds+') สร้าง QR ใหม่ไม่ได้ และ QR ที่พิมพ์ไว้จะใช้ไม่ได้ ติดต่อเราเพื่อต่ออายุ']
+    :left<=7?['soon','⏰ แพ็กจะหมดอายุในอีก '+left+' วัน ('+ds+') ต่ออายุก่อน QR ที่พิมพ์ไว้จะได้ใช้ต่อได้']
+    :remain<=0?['bad','⛔ โควตาใช้ครบแล้ว QR ที่ยังว่างจะใช้ไม่ได้'+(shop.plan==='trial'?' อัปเกรดแพ็กเพื่อใช้ต่อ':' จนกว่าจะเริ่มเดือนใหม่ หรืออัปเกรดแพ็ก')]
+    :used>=shop.quota*.8?['soon','⚠️ โควตาเหลือ '+remain+' ใบ อัปเกรดแพ็กได้ถ้าใช้ไม่พอ']:null;
+  const eb=$('expBox');eb.classList.toggle('hide',!msg);
+  if(msg){eb.className='warn '+msg[0];eb.innerHTML=esc(msg[1])+'<div class="ct">'+contactHTML()+'</div>'}
+  $('pk').innerHTML=PLANS.map(p=>'<div'+(p[0]===shop.plan?' class="me"><em>แพ็กของคุณ</em>':'>')+'<h3>'+p[1]+'</h3><b>'+(p[2]==='ฟรี'?'ฟรี':'฿'+p[2])+'</b><small>'+p[3]+'</small></div>').join('');
+  $('ct').innerHTML=contactHTML();
   const cap=Math.max(0,Math.min(MAXBLANK-blank.length,remain-blank.length));
   $('mkHint').textContent='สร้างได้อีกสูงสุด '+cap+' ใบ (QR ว่างค้างได้ไม่เกิน '+MAXBLANK+' และไม่เกินโควตาที่เหลือ)';
   $('mkB').disabled=!active()||cap<1;
