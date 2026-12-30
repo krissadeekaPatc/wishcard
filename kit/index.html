@@ -63,8 +63,8 @@ async function unlock(pass){
 }
 function show(){
   $('lock').classList.add('hide');$('main').classList.remove('hide');
-  ['present','send','inside'].forEach(g=>$('g-'+g).innerHTML=M.filter(x=>x.group===g).map((x,i)=>{const n=M.indexOf(x),mb=(x.size/1048576).toFixed(1);
-    return '<div class="it"><div><b>'+esc(x.title)+'</b><span>'+esc(x.desc)+(x.mime!=='text/html'?' · '+mb+' MB':'')+'</span></div><div class="a">'+
+  ['present','send','inside'].forEach(g=>$('g-'+g).innerHTML=M.filter(x=>x.group===g).map((x,i)=>{const n=M.indexOf(x),mb=x.size<1048576?Math.ceil(x.size/1024)+' KB':(x.size/1048576).toFixed(1)+' MB';
+    return '<div class="it"><div><b>'+esc(x.title)+'</b><span>'+esc(x.desc)+(x.mime!=='text/html'?' · '+mb:'')+'</span></div><div class="a">'+
       '<button onclick="view('+n+')">เปิด</button>'+(x.mime!=='text/html'?'<button class="g" onclick="dl('+n+')">ดาวน์โหลด</button>':'')+'</div></div>'}).join(''));
 }
 const cache={};
