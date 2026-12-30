@@ -59,6 +59,19 @@ textarea{resize:none;height:110px}
 .note{font-size:12px;opacity:.6;text-align:center;margin-top:14px;line-height:1.6}
 .hide{display:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
+.pg{border:2px solid #f3c6dc;border-radius:18px;padding:12px;margin-bottom:10px;background:#fff}
+.pgh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:500;font-size:14px}
+.pgh button{font:400 13px Mitr;border:0;background:#ffe3e3;color:#c92a2a;border-radius:99px;padding:4px 10px;cursor:pointer}
+.pg .mv{background:#f3e2ec;color:#7a4a6b;margin-left:4px}
+.pg input,.pg textarea{margin-top:6px}
+.pg textarea{height:80px}
+.stk{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.stk button{font-size:20px;border:2px solid transparent;background:#faf5fb;border-radius:10px;width:38px;height:38px;cursor:pointer}
+.stk button.sel{border-color:#ff6fa5;background:#ffe3ee}
+.ths{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.ths button{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #f3c6dc;cursor:pointer}
+.ths button.sel{box-shadow:0 0 0 3px #ff6fa5}
+.ths button.def{background:#fff;font-size:11px;color:#7a4a6b;width:auto;border-radius:99px;padding:0 8px}
 .chip{font:400 14px 'Mitr';border:2px solid #f3c6dc;background:#fff;color:#4a1d3d;border-radius:99px;padding:7px 13px;cursor:pointer}
 .chip.sel{border-color:#ff6fa5;background:#ffe3ee;color:#d6336c}
 .chip.ic{font-size:22px;padding:4px 10px}
@@ -92,9 +105,10 @@ textarea{resize:none;height:110px}
     <div class="card">
       <label for="n">ชื่อคนที่จะส่งให้</label>
       <input type="text" id="n" maxlength="30" placeholder="ใส่ชื่อ">
-      <label for="w">คำอวยพร</label>
-      <textarea id="w" maxlength="600" placeholder="พิมพ์คำอวยพรของคุณที่นี่"></textarea>
-      <div class="count" style="display:flex;justify-content:space-between"><span>💡 เว้น 1 บรรทัด = ขึ้นหน้าใหม่ (<span id="wp">1</span> หน้า)</span><span><span id="wc">0</span>/600</span></div>
+      <textarea id="w" maxlength="600" hidden></textarea><span id="wp" hidden></span><span id="wc" hidden></span>
+      <label>💌 หน้าคำอวยพร <span style="font-weight:300;opacity:.6">(ได้สูงสุด 8 หน้า)</span></label>
+      <div id="pgs"></div>
+      <button type="button" class="btn ghost" id="pgAdd" style="padding:11px;font-size:15px;margin-top:4px" onclick="addPage()">＋ เพิ่มหน้า</button>
       <label>รูปภาพ (ถ้ามี)</label>
       <label class="up" for="f" id="upl">📷 แตะเพื่อเลือกรูป</label>
       <input type="file" id="f" accept="image/*" hidden>
@@ -234,10 +248,37 @@ swatches();
   const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.onclick=()=>{$('t').value=v;mini()};$('tq').appendChild(b)});
 $('t').addEventListener('input',mini);$('it').addEventListener('input',mini);
 mini();
+// ---------- หน้าคำอวยพร (เพิ่ม/ลบหน้า เลือกธีม สติกเกอร์ หัวข้อ คำอธิบาย)
+const STK=['🎉','🌈','🍀','💰','💖','✨','🌷','🎈','🎂','💐','🧸','🥂','🍿','🌍','👀','🙏','🎓','💍','🐱','☀️'];
+let PG=[{s:'🎉',t:'',d:'',th:''}];
+function syncWish(){const w=PG.map(p=>[p.t,p.d].filter(Boolean).join('\n')).filter(Boolean).join('\n\n');$('w').value=w.slice(0,600)}
+function pagesJSON(){return JSON.stringify(PG.filter(p=>p.t||p.d).map(p=>({s:p.s,t:p.t.slice(0,40),d:p.d.slice(0,200),th:p.th})))}
+function renderPages(){
+  const box=$('pgs');box.innerHTML='';
+  PG.forEach((p,i)=>{
+    const el=document.createElement('div');el.className='pg';
+    el.innerHTML='<div class="pgh"><span>หน้า '+(i+1)+'</span><span>'+(i>0?'<button type="button" class="mv" data-a="up">↑</button>':'')+(i<PG.length-1?'<button type="button" class="mv" data-a="dn">↓</button>':'')+(PG.length>1?' <button type="button" data-a="del">ลบ</button>':'')+'</span></div>'
+      +'<div style="font-size:13px;opacity:.7">สติกเกอร์</div><div class="stk"></div>'
+      +'<div style="font-size:13px;opacity:.7;margin-top:6px">สีพื้นหน้านี้</div><div class="ths"></div>'
+      +'<input type="text" maxlength="40" placeholder="'+(i===0?'หัวข้อ (เว้นว่าง = ใช้หัวข้อการ์ด)':'หัวข้อ เช่น ปีนี้เป็นปีที่ดี')+'">'
+      +'<textarea maxlength="200" placeholder="คำอวยพรของหน้านี้"></textarea>';
+    const st=el.querySelector('.stk');STK.forEach(e=>{const b=document.createElement('button');b.type='button';b.textContent=e;if(p.s===e)b.className='sel';b.onclick=()=>{p.s=e;renderPages()};st.appendChild(b)});
+    const th=el.querySelector('.ths');const d0=document.createElement('button');d0.type='button';d0.className='def'+(p.th?'':' sel');d0.textContent='ตามการ์ด';d0.onclick=()=>{p.th='';renderPages()};th.appendChild(d0);
+    Object.entries(WC.themes).forEach(([k,t])=>{const b=document.createElement('button');b.type='button';b.title=t.name;b.style.background=WC.grad(t.bg[0]);if(p.th===k)b.className='sel';b.onclick=()=>{p.th=k;renderPages()};th.appendChild(b)});
+    const ti=el.querySelector('input'),ta=el.querySelector('textarea');ti.value=p.t;ta.value=p.d;
+    ti.oninput=()=>{p.t=ti.value;syncWish()};ta.oninput=()=>{p.d=ta.value;syncWish()};
+    el.querySelectorAll('.pgh button').forEach(b=>b.onclick=()=>{const a=b.dataset.a;
+      if(a==='del')PG.splice(i,1);if(a==='up')[PG[i-1],PG[i]]=[PG[i],PG[i-1]];if(a==='dn')[PG[i+1],PG[i]]=[PG[i],PG[i+1]];renderPages()});
+    box.appendChild(el);
+  });
+  $('pgAdd').style.display=PG.length>=8?'none':'';syncWish();
+}
+function addPage(){if(PG.length>=8)return;PG.push({s:STK[PG.length%STK.length],t:'',d:'',th:''});renderPages();$('pgs').lastChild.querySelector('input').focus()}
+renderPages();
 function fullPreview(){
   const c=cfg();
-  try{localStorage.setItem('wc_preview',JSON.stringify(Object.assign({name:$('n').value.trim()||'คนพิเศษ',wish:$('w').value.trim(),photo:img},c)))}
-  catch(e){localStorage.setItem('wc_preview',JSON.stringify(Object.assign({name:$('n').value.trim()||'คนพิเศษ',wish:$('w').value.trim()},c)))}
+  try{localStorage.setItem('wc_preview',JSON.stringify(Object.assign({name:$('n').value.trim()||'คนพิเศษ',wish:$('w').value.trim(),pages:pagesJSON(),photo:img},c)))}
+  catch(e){localStorage.setItem('wc_preview',JSON.stringify(Object.assign({name:$('n').value.trim()||'คนพิเศษ',wish:$('w').value.trim(),pages:pagesJSON()},c)))}
   window.open('card.html?preview=1','_blank');
 }
 $('w').addEventListener('input',()=>{$('wc').textContent=$('w').value.length;$('wp').textContent=Math.max(1,$('w').value.split(/\n\s*\n/).filter(x=>x.trim()).length)});
@@ -272,7 +313,7 @@ function toPreview(){
   $('e1').textContent='';
   const c=cfg();$('p2').querySelector('.pv').style.background=WC.grad(WC.themes[c.theme].bg[0]);
   $('pvn').textContent=c.title+' '+$('n').value.trim();
-  $('pvw').textContent=$('w').value.trim()||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ';
+  syncWish();$('pvw').textContent=($('w').value.trim()||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ')+'\n\n('+Math.max(1,PG.filter(p=>p.t||p.d).length)+' หน้า)';
   $('pvph').innerHTML=img?'<img src="'+img+'">':'';if(!img)$('pvph').textContent=c.icon;
   show(2);
 }
@@ -282,7 +323,7 @@ async function save(){
   if(CODE&&!confirm('บันทึกแล้วจะแก้ไม่ได้ ยืนยันนะ?'))return;
   const b=$('save');b.disabled=true;b.textContent='กำลังสร้าง...';$('e2').textContent='';
   const id=rid();
-  const fields={name:{stringValue:$('n').value.trim()},wish:{stringValue:$('w').value.trim()}};
+  syncWish();const fields={name:{stringValue:$('n').value.trim()},wish:{stringValue:$('w').value.trim()},pages:{stringValue:pagesJSON()}};
   if(img)fields.photo={stringValue:img};
   const c=cfg();['theme','fx','anim','icon','title','cake','greet','polite'].forEach(k=>fields[k]={stringValue:c[k]});
   ['intro','tag','endText','from'].forEach(k=>{if(c[k])fields[k]={stringValue:c[k]}});

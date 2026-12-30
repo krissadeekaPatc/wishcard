@@ -121,7 +121,7 @@ const TX=WC.text(C);
 const TH=WC.themes[C.theme],FX=WC.fx[C.fx];
 document.querySelectorAll('.nm').forEach(e=>e.textContent=NAME);
 const app=document.getElementById('app'),slides=[...document.querySelectorAll('.slide')],bars=document.getElementById('bars');
-const BG=slides.map((s,k)=>WC.grad(TH.bg[k%TH.bg.length]));
+const BG=slides.map((s,k)=>{const t=s.dataset.th&&WC.themes[s.dataset.th];return WC.grad(t?t.bg[0]:TH.bg[k%TH.bg.length])});
 TH.blobs.forEach((c,k)=>app.style.setProperty('--b'+(k+1),c));
 app.classList.add('anim-'+C.anim);
 const DUR=6000;let i=0,timer,blown=false;
@@ -210,9 +210,21 @@ show(0);
     document.getElementById('endP').textContent=TX.end;
     document.getElementById('again').textContent='โปรย'+WC.fx[C.fx].word+'อีกที ✨';
     // คำอวยพร: เว้นบรรทัดว่าง = ขึ้นหน้าใหม่ · หน้าที่มีหลายบรรทัด บรรทัดแรกเป็นหัวข้อ
-    const parts=(v('wish')||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+    // แบบใหม่: pages = JSON [{s,t,d,th}] จากตัวสร้างหน้า
+    let PGS=[];try{PGS=JSON.parse(v('pages')||'[]');if(!Array.isArray(PGS))PGS=[]}catch(e){PGS=[]}
+    PGS=PGS.filter(p=>p&&(p.t||p.d)).slice(0,8);
+    if(PGS.length){
+      const s0=document.getElementById('wishP').closest('.slide');let prev=s0;
+      PGS.forEach((p,k)=>{const sl=k?prev.cloneNode(true):s0;if(k)sl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+        sl.querySelector('.emoji').textContent=String(p.s||'🎉').slice(0,4);
+        const h1=sl.querySelector('h1');h1.textContent=String(p.t||(k?'':C.title)).slice(0,40);if(!h1.textContent)h1.style.display='none';
+        sl.querySelector('p').textContent=String(p.d||'').slice(0,200);
+        if(p.th&&WC.themes[p.th])sl.dataset.th=p.th;else delete sl.dataset.th;
+        if(k){prev.after(sl);prev=sl}});
+    }
+    const parts=PGS.length?[]:(v('wish')||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
     const EM=['🎉','🌈','🍀','💰','💖','✨','🌷','🎈'];
-    document.getElementById('wishP').textContent=parts[0];
+    if(parts.length)document.getElementById('wishP').textContent=parts[0];
     let prev=document.getElementById('wishP').closest('.slide');
     parts.slice(1).forEach((t,k)=>{const sl=prev.cloneNode(true);sl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
       const ls=t.split('\n'),h=ls.length>1?ls.shift():'';
