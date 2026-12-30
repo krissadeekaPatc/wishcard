@@ -21,12 +21,13 @@ button,.b{font:500 14px Mitr;border:0;border-radius:99px;padding:8px 15px;backgr
 .hide{display:none}
 @media(max-width:520px){.it{flex-direction:column;align-items:flex-start}}
 </style>
+<link rel="stylesheet" href="../forms.css">
 </head>
 <body>
-<div id="lock" class="card">
+<div id="lock" class="card auth">
   <h1>🔒 ชุดขาย Sendjoy</h1>
   <p class="sub">สำหรับทีมขายเท่านั้น</p>
-  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
+  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')unlock()">
   <button id="ub" onclick="unlock()">เปิด</button> <span class="err" id="err"></span>
 </div>
 

@@ -44,12 +44,13 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
   .tag img{width:30mm;height:30mm}
 }
 </style>
+<link rel="stylesheet" href="forms.css">
 </head>
 <body>
-<div id="login" class="card noprint">
+<div id="login" class="card auth noprint">
   <h1>🔒 จัดการ QR ร้านค้า</h1>
-  <input id="em" type="email" value="admin@sendjoy.store" autocomplete="username">
-  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+  <input id="em" aria-label="อีเมล" type="email" value="admin@sendjoy.store" autocomplete="username">
+  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
   <button onclick="login()">เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>
 </div>
@@ -59,22 +60,22 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
     <div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>🏪 QR ร้านค้า</h1><span><a href="sales.html" style="color:#d6336c;margin-right:10px">📈 ยอดขาย</a><button class="ghost" onclick="load()">รีเฟรช</button></span></div>
     <div class="card"><h2>➕ สร้าง QR เปล่าชุดใหม่</h2>
       <div class="row">
-        <input id="shop" type="text" maxlength="40" placeholder="ชื่อร้าน" style="flex:1;min-width:180px">
+        <input id="shop" type="text" maxlength="40" placeholder="ชื่อร้าน" style="flex:1 1 180px">
         <input id="cnt" type="number" min="1" max="100" value="12" style="width:100px">
         <button id="mkB" onclick="makeBatch()">สร้าง</button>
       </div>
       <div class="err" id="mkErr"></div><div class="ok" id="mkOk"></div>
     </div>
     <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">🏬 ร้านสมาชิก (รายเดือน)</h2><button class="ghost" onclick="loadShops()">รีเฟรช</button></div>
-      <div class="row" style="margin-top:8px">
-        <input id="sName" type="text" maxlength="40" placeholder="ชื่อร้าน" style="flex:1;min-width:160px">
-        <input id="sEm" type="email" placeholder="อีเมลล็อกอินของร้าน" style="flex:1;min-width:180px">
-        <input id="sPw" type="text" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัว)" style="min-width:160px">
+      <div class="shop-fields">
+        <input id="sName" type="text" maxlength="40" placeholder="ชื่อร้าน">
+        <input id="sEm" type="email" placeholder="อีเมลล็อกอินของร้าน">
+        <input id="sPw" type="text" placeholder="รหัสผ่าน (อย่างน้อย 8 ตัว)">
         <select id="sPlan"><option value="trial">trial (10 ใบรวม)</option><option value="basic">basic (60/เดือน)</option><option value="pro">pro (250/เดือน)</option><option value="unlimited">unlimited (1000/เดือน)</option></select>
         <button id="sB" onclick="makeShop()">สร้างร้าน</button>
       </div>
       <div class="err" id="sErr"></div><div class="ok" id="sOk"></div>
-      <table id="shopList" style="margin-top:10px"></table>
+      <div class="table-scroll"><table id="shopList" style="margin-top:10px"></table></div>
     </div>
     <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">ร้าน</h2>
       <select id="shopSel"></select></div>

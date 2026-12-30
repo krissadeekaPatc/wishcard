@@ -1,0 +1,48 @@
+@media screen {
+  input, select, textarea {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 16px;
+    min-height: 48px;
+  }
+  body:has(> .auth:not(.hide)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 16px;
+  }
+  .card.auth {
+    width: 100%;
+    max-width: 420px;
+    margin: auto;
+    padding: clamp(16px, 4vw, 28px);
+    overflow-wrap: anywhere;
+  }
+  .auth h1 {font-size: clamp(20px, 5vw, 24px)}
+  .auth input, .auth button {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    font-size: 16px;
+    margin: 12px 0 0;
+    padding: 9px 12px;
+  }
+  .auth .err:empty {display: none}
+  .auth .err:not(:empty) {display: block; margin-top: 10px}
+  .auth input:focus {outline: 2px solid #a77bff; outline-offset: 2px}
+  .fg label, .two > * {min-width: 0}
+  .shop-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .shop-fields > * {width: 100%; margin: 0}
+  .table-scroll {overflow-x: auto}
+  @media (max-width: 600px) {
+    body {padding-inline: 16px}
+    .shop-fields {grid-template-columns: minmax(0, 1fr)}
+    #shop, #fQ, #shopSel {flex: 1 1 100%; width: 100%}
+  }
+}

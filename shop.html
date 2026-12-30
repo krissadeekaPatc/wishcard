@@ -29,7 +29,7 @@ th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-we
 .flt button{font:400 14px Mitr;border:2px solid #f3c6dc;background:#fff;color:#7a4a6b;border-radius:99px;padding:6px 12px;cursor:pointer}
 .flt button.on{background:#ff6fa5;border-color:#ff6fa5;color:#fff}
 .flt button span{opacity:.75;font-size:12px}
-.flt input{flex:1;min-width:150px;font:300 14px Mitr;padding:7px 12px;border:2px solid #f3c6dc;border-radius:99px}
+.flt input{flex:1 1 150px;min-width:0;font:300 16px Mitr;padding:7px 12px;border:2px solid #f3c6dc;border-radius:99px}
 .st{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px}.blank{background:#eee;color:#666}.filled{background:#d3f9d8;color:#2b8a3e}
 .err{color:#c92a2a;margin-top:6px;font-size:14px}.ok{color:#2b8a3e;margin-top:6px;font-size:14px}
 .warn{background:#fff3bf;border-radius:14px;padding:12px;margin-bottom:12px}
@@ -74,13 +74,14 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;fon
   .tag img{width:30mm;height:30mm}
 }
 </style>
+<link rel="stylesheet" href="forms.css">
 </head>
 <body>
-<div id="login" class="card noprint">
+<div id="login" class="card auth noprint">
   <h1>💌 ร้านของฉัน</h1>
   <p style="font-weight:300;margin-bottom:8px">เข้าสู่ระบบเพื่อสร้างและพิมพ์ QR การ์ดของร้านคุณ</p>
-  <input id="em" type="email" placeholder="อีเมล" autocomplete="username">
-  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
   <button onclick="login()">เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>
 </div>
