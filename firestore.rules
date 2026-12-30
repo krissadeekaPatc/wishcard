@@ -18,6 +18,7 @@ service cloud.firestore {
         && (!('tag' in d) || (d.tag is string && d.tag.size() <= 30))
         && (!('endText' in d) || (d.endText is string && d.endText.size() <= 80))
         && (!('from' in d) || (d.from is string && d.from.size() <= 30))
+        && (!('pages' in d) || (d.pages is string && d.pages.size() <= 4000))
         && d.name is string && d.name.size() > 0 && d.name.size() <= 30
         && d.wish is string && d.wish.size() <= 600
         && (!('photo' in d)
@@ -30,7 +31,7 @@ service cloud.firestore {
       allow update, delete: if false;
       allow create: if cardId.size() >= 6 && cardId.size() <= 12
         && request.resource.data.keys().hasOnly(['name', 'wish', 'photo', 'createdAt',
-             'theme', 'fx', 'anim', 'icon', 'title', 'intro', 'cake', 'greet', 'polite', 'tag', 'endText', 'from'])
+             'theme', 'fx', 'anim', 'icon', 'title', 'intro', 'cake', 'greet', 'polite', 'tag', 'endText', 'from', 'pages'])
         && validContent(request.resource.data)
         && request.resource.data.createdAt == request.time;
     }
@@ -102,7 +103,7 @@ service cloud.firestore {
         && request.resource.data.batch == resource.data.batch
         && request.resource.data.createdAt == resource.data.createdAt
         && request.resource.data.keys().hasOnly(['status', 'shop', 'shopId', 'batch', 'createdAt', 'filledAt',
-             'name', 'wish', 'photo', 'theme', 'fx', 'anim', 'icon', 'title', 'intro', 'cake', 'greet', 'polite', 'tag', 'endText', 'from'])
+             'name', 'wish', 'photo', 'theme', 'fx', 'anim', 'icon', 'title', 'intro', 'cake', 'greet', 'polite', 'tag', 'endText', 'from', 'pages'])
         && validContent(request.resource.data)
         && request.resource.data.filledAt == request.time
         && (!('shopId' in resource.data) || shopFillOk(resource.data.shopId, code));
