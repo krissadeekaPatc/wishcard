@@ -133,7 +133,7 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:300;fon
 const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects/'+P+'/databases/(default)/documents',FS='https://firestore.googleapis.com/v1/';
 const BASE='https://sendjoy.store/q/',MAXBLANK=100;
 // ช่องทางติดต่อ · LINE OA: ใส่ลิงก์ เช่น https://lin.ee/xxxx แล้วปุ่มจะขึ้นเอง
-const TEL='0917738999',TEL_S='091-773-8999',MAIL='Krissadeeka.patc@gmail.com',LINE='';
+const TEL='0917738999',TEL_S='091-773-8999',MAIL='Krissadeeka.patc@gmail.com',LINE='https://line.me/R/ti/p/@875ptaml';
 const PLANS=[['trial','ทดลอง','ฟรี','10 ใบ · 14 วัน'],['basic','Basic','390','60 ใบ/เดือน'],['pro','Pro','890','250 ใบ/เดือน'],['unlimited','Unlimited','1,590','ไม่จำกัด*']];
 function contactHTML(){return (LINE?'<a href="'+LINE+'" target="_blank">💬 LINE</a>':'')+'<a href="tel:'+TEL+'"'+(LINE?' class="g"':'')+'>📞 '+TEL_S+'</a><a class="g" href="mailto:'+MAIL+'?subject='+encodeURIComponent('Sendjoy ต่ออายุ / เปลี่ยนแพ็ก')+'">✉️ อีเมล</a>'}
 const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('sj_tok')||'',shop=null,codes=[],used=0;

@@ -360,7 +360,7 @@ function open_(){location.href=url+(CODE?'':'')}
 (function(){const q=new URLSearchParams(location.search);
   if(CODE)return;
   $('codeErr').classList.remove('hide');
-  $('codeErrT').innerHTML='การ์ดนี้สร้างผ่าน QR จากร้านค้า<br><span style="font-weight:300;font-size:14px">สแกน QR ที่ได้จากร้าน · ร้านที่สนใจใช้ Sendjoy โทร 091-773-8999</span><br><a href="/" style="display:inline-block;margin-top:12px">กลับหน้าแรก</a>';
+  $('codeErrT').innerHTML='การ์ดนี้สร้างผ่าน QR จากร้านค้า<br><span style="font-weight:300;font-size:14px">สแกน QR ที่ได้จากร้าน · ร้านที่สนใจใช้ Sendjoy ทัก LINE <a href="https://line.me/R/ti/p/@875ptaml" target="_blank" rel="noopener">@875ptaml</a> หรือโทร 091-773-8999</span><br><a href="/" style="display:inline-block;margin-top:12px">กลับหน้าแรก</a>';
   $('p1').classList.add('hide');document.querySelector('.steps').classList.add('hide');})();
 initCode();
 function dlQR(){const a=document.createElement('a');a.href=$('qr').querySelector('img').src;a.download='wishcard-qr.gif';a.click()}
