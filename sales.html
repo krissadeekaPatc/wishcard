@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ยอดขาย · Sendjoy</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Mitr',sans-serif;background:linear-gradient(160deg,#ffe3ee,#e9dcff);min-height:100vh;color:#4a1d3d;padding:18px;max-width:1100px;margin:auto}
+h1{font-size:24px}h2{font-size:18px;margin-bottom:10px}h3{font-size:15px;font-weight:500;margin:12px 0 6px}
+a{color:#d6336c}
+.card{background:#ffffffdd;border-radius:20px;padding:16px;box-shadow:0 12px 30px #c2679a2e;margin-bottom:14px}
+input,select,textarea{font:300 15px Mitr;padding:8px 11px;border:2px solid #f3c6dc;border-radius:12px;background:#fff;color:#4a1d3d}
+textarea{width:100%;resize:vertical;min-height:70px}
+button{font:500 14px Mitr;border:0;border-radius:99px;padding:8px 16px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff;cursor:pointer}
+button.ghost{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpi{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.kpi div{background:#fff;border-radius:16px;padding:12px 8px;text-align:center}
+.kpi b{display:block;font-size:24px;color:#d6336c}.kpi span{font-size:12px;opacity:.7}
+.fn{display:grid;grid-template-columns:130px 1fr 44px;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.fn span{height:14px;border-radius:9px;background:#f3e2ec;overflow:hidden}.fn span i{display:block;height:100%}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.flt button{font:400 13px Mitr;border:2px solid #f3c6dc;background:#fff;color:#7a4a6b;padding:5px 11px}
+.flt button.on{background:#ff6fa5;border-color:#ff6fa5;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #f3e2ec;vertical-align:top}th{font-weight:500;opacity:.6;font-size:12px}
+tr.lead{cursor:pointer}tr.lead:hover{background:#fff3f8}
+.st{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px;white-space:nowrap}
+.due{color:#c92a2a;font-weight:500}.small{font-size:12px;opacity:.65}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.hide{display:none!important}
+.err{color:#c92a2a;font-size:14px;margin-top:6px}.ok{color:#2b8a3e;font-size:14px;margin-top:6px}
+#dlg{position:fixed;inset:0;background:#2b163066;display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;overflow:auto;z-index:9}
+#dlg .card{width:100%;max-width:640px;background:#fff}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.fg label{font-size:13px;opacity:.75;display:flex;flex-direction:column;gap:3px}
+.fg input,.fg select{width:100%}
+.log{font-size:13px;border-left:3px solid #f3c6dc;padding:4px 10px;margin:6px 0}
+@media(max-width:700px){.kpi{grid-template-columns:repeat(3,1fr)}.two,.fg{grid-template-columns:1fr}.hm{display:none}}
+</style>
+</head>
+<body>
+<div id="login" class="card">
+  <h1>🔒 ยอดขาย Sendjoy</h1>
+  <p style="font-weight:300;margin:6px 0 8px">เฉพาะผู้ดูแล</p>
+  <input id="em" type="email" placeholder="อีเมล" autocomplete="username" style="width:100%;margin-bottom:6px">
+  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" style="width:100%" onkeydown="if(event.key==='Enter')login()">
+  <div style="margin-top:8px"><button onclick="login()">เข้าสู่ระบบ</button></div>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="main" class="hide">
+  <div class="row" style="justify-content:space-between;margin-bottom:12px">
+    <h1>📈 ยอดขาย</h1>
+    <span class="row"><a href="shop-admin.html">ร้านสมาชิก / QR</a><a href="stats.html">สถิติเว็บ</a><button class="ghost" onclick="load()">รีเฟรช</button></span>
+  </div>
+
+  <div class="card">
+    <div class="kpi" id="kpi"></div>
+  </div>
+
+  <div class="two">
+    <div class="card"><h2>🪜 ขั้นการขาย</h2><div id="funnel"></div><div class="small" id="conv" style="margin-top:8px"></div></div>
+    <div class="card"><h2>📞 ต้องโทรตาม</h2><div id="todo"></div></div>
+  </div>
+
+  <div class="two">
+    <div class="card"><h2>🗺️ จังหวัด</h2><div id="prov"></div></div>
+    <div class="card"><h2>🚫 เหตุผลที่ไม่ซื้อ</h2><div id="why"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px">
+      <h2 style="margin:0">🏪 รายชื่อร้าน</h2>
+      <span class="row"><button onclick="edit()">＋ เพิ่มร้าน</button><button class="ghost" onclick="$('imp').classList.toggle('hide')">นำเข้า CSV</button><button class="ghost" onclick="exportCSV()">ส่งออก CSV</button></span>
+    </div>
+    <div id="imp" class="hide" style="margin-bottom:12px">
+      <div class="small" style="margin-bottom:4px">วาง CSV แถวแรกเป็นหัวตาราง: name,type,province,phone,line,contact,status,note,next,src (ใส่แค่ name ก็ได้)</div>
+      <textarea id="impT" placeholder="name,type,province,phone&#10;ร้านดอกไม้ ABC,ดอกไม้,เชียงใหม่,0812345678"></textarea>
+      <div class="row" style="margin-top:6px"><button onclick="importCSV()">นำเข้า</button><span class="ok" id="impOk"></span><span class="err" id="impErr"></span></div>
+    </div>
+    <div class="flt" id="flt"></div>
+    <div class="row" style="margin-bottom:10px"><input id="q" type="search" placeholder="ค้นชื่อร้าน เบอร์ จังหวัด" style="flex:1;min-width:180px" oninput="renderList()"></div>
+    <table id="list"></table>
+  </div>
+</div>
+
+<div id="dlg" class="hide" onclick="if(event.target===this)closeDlg()">
+  <div class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 id="dT" style="margin:0">ร้าน</h2><button class="ghost" onclick="closeDlg()">ปิด</button></div>
+    <div class="fg">
+      <label>ชื่อร้าน *<input id="fName" maxlength="80"></label>
+      <label>ประเภท<select id="fType"><option>ดอกไม้</option><option>ของขวัญ</option><option>เบเกอรี่</option><option>อื่นๆ</option></select></label>
+      <label>จังหวัด<input id="fProv" maxlength="40" list="provL"></label>
+      <label>ชื่อคนติดต่อ<input id="fContact" maxlength="60"></label>
+      <label>เบอร์โทร<input id="fPhone" maxlength="20" inputmode="tel"></label>
+      <label>LINE<input id="fLine" maxlength="60"></label>
+      <label>สถานะ<select id="fStatus"></select></label>
+      <label>โทรตามวันที่<input id="fNext" type="date"></label>
+      <label>มาจาก<input id="fSrc" maxlength="40" list="srcL" placeholder="Google Maps, FB, รู้จัก"></label>
+      <label>ผูกกับร้านสมาชิก<select id="fShop"></select></label>
+      <label id="fWhyL">เหตุผลที่ไม่ซื้อ<select id="fWhy"><option value="">-</option><option>แพง</option><option>ยังไม่พร้อม</option><option>ไม่ได้ใช้ QR</option><option>มีระบบอื่นแล้ว</option><option>ลูกค้าน้อย</option><option>ติดต่อไม่ได้</option><option>อื่นๆ</option></select></label>
+    </div>
+    <h3>ผลตอบรับ / โน้ต</h3>
+    <textarea id="fNote" maxlength="2000"></textarea>
+    <h3>บันทึกการโทรครั้งนี้</h3>
+    <textarea id="fLog" maxlength="500" placeholder="เช่น โทรคุยกับเจ้าของ สนใจ ขอดูตัวอย่างทาง LINE"></textarea>
+    <div class="row" style="margin-top:10px;justify-content:space-between"><span class="row"><button onclick="saveLead()">บันทึก</button><span class="err" id="dErr"></span></span><button class="ghost hide" id="dDel" onclick="delLead()">ลบร้านนี้</button></div>
+    <div id="dLog" style="margin-top:12px"></div>
+  </div>
+</div>
+<datalist id="provL"></datalist><datalist id="srcL"><option>Google Maps</option><option>Facebook</option><option>LINE</option><option>Instagram</option><option>รู้จัก</option><option>เดินเข้าร้าน</option></datalist>
+
+<script>
+const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects/'+P+'/databases/(default)/documents',FS='https://firestore.googleapis.com/v1/';
+const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('wc_tok')||'',leads=[],shops=[],FLT='all',cur=null;
+try{localStorage.setItem('wc_notrack','1')}catch(e){}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const AH=()=>({'Content-Type':'application/json',Authorization:'Bearer '+tok});
+const ST={new:['ยังไม่โทร','#eee','#666'],called:['โทรแล้ว รอตอบ','#fff3bf','#8a6100'],interested:['สนใจ','#ffe8cc','#c2410c'],trial:['ทดลองอยู่','#e5dbff','#5f3dc4'],paid:['จ่ายแล้ว','#d3f9d8','#2b8a3e'],lost:['ไม่สนใจ','#ffe3e3','#c92a2a']};
+const PRICE={basic:390,pro:890,unlimited:1590};
+const PROV='กรุงเทพมหานคร นนทบุรี ปทุมธานี สมุทรปราการ เชียงใหม่ เชียงราย ลำปาง พิษณุโลก นครสวรรค์ ขอนแก่น อุดรธานี นครราชสีมา อุบลราชธานี ชลบุรี ระยอง จันทบุรี ภูเก็ต สุราษฎร์ธานี สงขลา นครศรีธรรมราช กระบี่ หัวหิน/ประจวบฯ นครปฐม อยุธยา'.split(' ');
+$('provL').innerHTML=PROV.map(p=>'<option>'+p+'</option>').join('');
+$('fStatus').innerHTML=Object.keys(ST).map(k=>'<option value="'+k+'">'+ST[k][0]+'</option>').join('');
+const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+const stTag=s=>{const t=ST[s]||ST.new;return '<span class="st" style="background:'+t[1]+';color:'+t[2]+'">'+t[0]+'</span>'};
+
+async function login(){
+  $('err').textContent='';
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
+  const d=await r.json();if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
+  tok=d.idToken;sessionStorage.setItem('wc_tok',tok);load();
+}
+function needLogin(){sessionStorage.removeItem('wc_tok');tok='';$('main').classList.add('hide');$('login').classList.remove('hide');$('err').textContent='กรุณาเข้าสู่ระบบ'}
+async function getAll(c){let o=[],pt='';do{const r=await fetch(FS+R+'/'+c+'?pageSize=300'+(pt?'&pageToken='+pt:''),{headers:AH()});
+  if(r.status===401||r.status===403)throw 'auth';const d=await r.json();o=o.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);return o}
+const sv=(f,k)=>f[k]?(f[k].stringValue??f[k].timestampValue??f[k].integerValue??''):'';
+async function load(){
+  try{
+    const [ld,sh,us]=await Promise.all([getAll('leads'),getAll('shops'),getAll('usage')]);
+    const ym=new Date().toISOString().slice(0,7).replace('-',''),cnt={};
+    us.forEach(x=>cnt[x.name.split('/').pop()]=+sv(x.fields||{},'count')||0);
+    shops=sh.map(x=>{const f=x.fields,id=x.name.split('/').pop(),plan=sv(f,'plan');
+      return{id,name:sv(f,'name'),plan,quota:+sv(f,'quota'),exp:new Date(sv(f,'expiresAt')),used:cnt[id+'_'+(plan==='trial'?'total':ym)]||0}});
+    leads=ld.map(x=>{const f=x.fields||{},l={id:x.name.split('/').pop()};
+      ['name','type','province','phone','line','contact','status','note','next','src','shopId','why','created','updated'].forEach(k=>l[k]=sv(f,k));
+      try{l.log=JSON.parse(sv(f,'log')||'[]')}catch(e){l.log=[]}l.status=l.status||'new';return l});
+  }catch(e){if(e==='auth')return needLogin();throw e}
+  $('login').classList.add('hide');$('main').classList.remove('hide');
+  $('fShop').innerHTML='<option value="">-</option>'+shops.map(s=>'<option value="'+s.id+'">'+esc(s.name)+' ('+s.plan+')</option>').join('');
+  render();
+}
+function shopOf(l){return l.shopId&&shops.find(s=>s.id===l.shopId)}
+// ลีดที่ผูกกับร้านสมาชิก: สถานะตามร้านจริง (ทดลอง/จ่ายแล้ว/หมดอายุ)
+function liveStatus(l){const s=shopOf(l);if(!s)return l.status;if(s.exp<Date.now())return l.status==='lost'?'lost':l.status;return s.plan==='trial'?'trial':'paid'}
+function hb(el,rows,color){const mx=Math.max(1,...rows.map(r=>r[1]));
+  $(el).innerHTML=rows.length&&rows.some(r=>r[1])?rows.map(r=>'<div class="fn"><em style="font-style:normal">'+esc(r[0])+'</em><span><i style="width:'+(r[1]/mx*100)+'%;background:'+(r[2]||color||'linear-gradient(90deg,#ff6fa5,#a77bff)')+'"></i></span><b style="font-weight:500;text-align:right">'+r[1]+'</b></div>').join(''):'<div class="small">ยังไม่มีข้อมูล</div>'}
+function render(){
+  const L=leads.map(l=>Object.assign({},l,{live:liveStatus(l)})),c={};Object.keys(ST).forEach(k=>c[k]=0);L.forEach(l=>c[l.live]++);
+  const act=shops.filter(s=>s.exp>Date.now()),paid=act.filter(s=>PRICE[s.plan]),mrr=paid.reduce((a,s)=>a+PRICE[s.plan],0);
+  const soon=act.filter(s=>s.exp-Date.now()<7*864e5).length,t=today(),due=L.filter(l=>l.next&&l.next<=t&&!['paid','lost'].includes(l.live));
+  $('kpi').innerHTML=[[L.length,'ร้านในลิสต์'],[L.length-c.new,'ติดต่อแล้ว'],[c.trial,'ทดลองอยู่'],[paid.length,'ร้านจ่ายเงิน'],['฿'+mrr.toLocaleString(),'รายได้/เดือน'],[due.length,'ต้องโทรตาม'+(soon?' · ใกล้หมด '+soon:'')]]
+    .map(k=>'<div><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join('');
+  hb('funnel',Object.keys(ST).map(k=>[ST[k][0],c[k],ST[k][2]]));
+  const contacted=L.length-c.new;
+  $('conv').textContent=contacted?'ติดต่อแล้ว '+contacted+' ร้าน → สนใจขึ้นไป '+Math.round((c.interested+c.trial+c.paid)/contacted*100)+'% → จ่ายเงิน '+Math.round(c.paid/contacted*100)+'%'+(paid.length?' · เฉลี่ย ฿'+Math.round(mrr/paid.length)+'/ร้าน':''):'';
+  $('todo').innerHTML=due.length?'<table>'+due.sort((a,b)=>a.next.localeCompare(b.next)).slice(0,12).map(l=>'<tr class="lead" onclick="edit(\''+l.id+'\')"><td><b>'+esc(l.name)+'</b><div class="small">'+esc(l.province)+'</div></td><td>'+(l.phone?'<a href="tel:'+esc(l.phone)+'" onclick="event.stopPropagation()">'+esc(l.phone)+'</a>':'')+'</td><td>'+stTag(l.live)+'</td><td class="'+(l.next<t?'due':'')+'">'+(l.next<t?'เลย ':'')+esc(l.next)+'</td></tr>').join('')+'</table>':'<div class="small">วันนี้ไม่มีร้านต้องโทรตาม 🎉</div>';
+  const pv={};L.forEach(l=>{const k=l.province||'ไม่ระบุ';pv[k]=pv[k]||[0,0];pv[k][0]++;if(l.live==='paid')pv[k][1]++});
+  hb('prov',Object.entries(pv).sort((a,b)=>b[1][0]-a[1][0]).slice(0,8).map(([k,v])=>[k+(v[1]?' · จ่าย '+v[1]:''),v[0]]));
+  const wy={};L.filter(l=>l.live==='lost').forEach(l=>{const k=l.why||'ไม่ระบุ';wy[k]=(wy[k]||0)+1});
+  hb('why',Object.entries(wy).sort((a,b)=>b[1]-a[1]),'#ff8787');
+  $('flt').innerHTML=[['all','ทั้งหมด',L.length]].concat(Object.keys(ST).map(k=>[k,ST[k][0],c[k]])).map(f=>'<button class="'+(FLT===f[0]?'on':'')+'" onclick="FLT=\''+f[0]+'\';render()">'+f[1]+' '+f[2]+'</button>').join('');
+  renderList(L);
+}
+function renderList(L){
+  L=L||leads.map(l=>Object.assign({},l,{live:liveStatus(l)}));const q=($('q').value||'').trim().toLowerCase(),t=today();
+  const rows=L.filter(l=>(FLT==='all'||l.live===FLT)&&(!q||[l.name,l.phone,l.province,l.contact,l.line].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(b.updated||b.created).localeCompare(a.updated||a.created));
+  $('list').innerHTML='<tr><th>ร้าน</th><th>ติดต่อ</th><th>สถานะ</th><th class="hm">ผลตอบรับ</th><th>โทรตาม</th></tr>'+(rows.length?'':'<tr><td colspan="5" class="small" style="text-align:center;padding:16px">ยังไม่มีร้าน กด ＋ เพิ่มร้าน หรือ นำเข้า CSV</td></tr>')+rows.map(l=>{const s=shopOf(l);
+    return '<tr class="lead" onclick="edit(\''+l.id+'\')"><td><b>'+esc(l.name)+'</b><div class="small">'+esc([l.type,l.province].filter(Boolean).join(' · '))+'</div></td>'+
+    '<td>'+(l.phone?'<a href="tel:'+esc(l.phone)+'" onclick="event.stopPropagation()">'+esc(l.phone)+'</a>':'')+'<div class="small">'+esc([l.contact,l.line&&'LINE '+l.line].filter(Boolean).join(' · '))+'</div></td>'+
+    '<td>'+stTag(l.live)+(s?'<div class="small">'+esc(s.plan)+' · ใช้ '+s.used+'/'+s.quota+' · '+(s.exp<Date.now()?'หมดแล้ว':'เหลือ '+Math.ceil((s.exp-Date.now())/864e5)+' วัน')+'</div>':'')+'</td>'+
+    '<td class="hm small" style="max-width:260px">'+esc((l.log[0]&&l.log[0].n)||l.note).slice(0,90)+'</td>'+
+    '<td class="'+(l.next&&l.next<t&&!['paid','lost'].includes(l.live)?'due':'')+'">'+esc(l.next||'-')+'</td></tr>'}).join('');
+}
+function edit(id){
+  cur=id?leads.find(l=>l.id===id):null;const l=cur||{status:'new',type:'ดอกไม้',log:[]};
+  $('dT').textContent=cur?l.name:'เพิ่มร้าน';$('dDel').classList.toggle('hide',!cur);$('dErr').textContent='';
+  [['fName','name'],['fType','type'],['fProv','province'],['fContact','contact'],['fPhone','phone'],['fLine','line'],['fStatus','status'],['fNext','next'],['fSrc','src'],['fShop','shopId'],['fWhy','why'],['fNote','note']].forEach(([e,k])=>$(e).value=l[k]||'');
+  $('fType').value=l.type||'ดอกไม้';$('fStatus').value=l.status||'new';$('fLog').value='';
+  $('dLog').innerHTML=(l.log||[]).map(x=>'<div class="log"><div class="small">'+esc(new Date(x.at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'}))+' · '+stTag(x.s)+'</div>'+esc(x.n)+'</div>').join('');
+  $('dlg').classList.remove('hide');setTimeout(()=>$('fName').focus(),50);
+}
+function closeDlg(){$('dlg').classList.add('hide');cur=null}
+function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(12));return [...b].map(x=>a[x%a.length]).join('')}
+const fields=l=>{const f={};['name','type','province','phone','line','contact','status','note','next','src','shopId','why'].forEach(k=>f[k]={stringValue:String(l[k]||'').trim()});
+  f.log={stringValue:JSON.stringify((l.log||[]).slice(0,50))};f.created={stringValue:l.created||new Date().toISOString()};f.updated={stringValue:new Date().toISOString()};return f};
+async function commit(writes){const r=await fetch(FS+R+':commit',{method:'POST',headers:AH(),body:JSON.stringify({writes})});if(r.status===401||r.status===403){needLogin();throw new Error('auth')}if(!r.ok)throw new Error('บันทึกไม่สำเร็จ');}
+async function saveLead(){
+  const l=Object.assign({},cur||{log:[]});
+  [['fName','name'],['fType','type'],['fProv','province'],['fContact','contact'],['fPhone','phone'],['fLine','line'],['fStatus','status'],['fNext','next'],['fSrc','src'],['fShop','shopId'],['fWhy','why'],['fNote','note']].forEach(([e,k])=>l[k]=$(e).value);
+  if(!l.name.trim()){$('dErr').textContent='ใส่ชื่อร้าน';return}
+  l.phone=l.phone.replace(/[^\d+]/g,'');
+  const n=$('fLog').value.trim();if(n||(cur&&cur.status!==l.status))l.log=[{at:new Date().toISOString(),s:l.status,n:n||('เปลี่ยนสถานะเป็น '+ST[l.status][0])}].concat(l.log||[]);
+  const id=cur?cur.id:rid();
+  try{await commit([{update:{name:R+'/leads/'+id,fields:fields(l)}}]);closeDlg();load()}catch(e){$('dErr').textContent=e.message}
+}
+async function delLead(){if(!cur||!confirm('ลบ '+cur.name+' ?'))return;try{await commit([{delete:R+'/leads/'+cur.id}]);closeDlg();load()}catch(e){$('dErr').textContent=e.message}}
+// CSV
+function parseCSV(t){const rows=[];let r=[],v='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=ch}
+  else if(ch==='"')q=true;else if(ch===','){r.push(v);v=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(v);rows.push(r);r=[];v=''}else v+=ch}
+  if(v||r.length){r.push(v);rows.push(r)}return rows.filter(x=>x.some(c=>c.trim()))}
+const STK={'ยังไม่โทร':'new','โทรแล้ว':'called','รอตอบ':'called','สนใจ':'interested','ทดลอง':'trial','จ่ายแล้ว':'paid','ไม่สนใจ':'lost'};
+async function importCSV(){
+  $('impOk').textContent='';$('impErr').textContent='';
+  const rows=parseCSV($('impT').value);if(rows.length<2){$('impErr').textContent='ต้องมีหัวตาราง และอย่างน้อย 1 แถว';return}
+  const h=rows[0].map(x=>x.trim().toLowerCase());if(!h.includes('name')){$('impErr').textContent='หัวตารางต้องมี name';return}
+  const have=new Set(leads.map(l=>(l.phone||'')+'|'+l.name.trim()));let skip=0;
+  const ws=rows.slice(1).map(r=>{const l={log:[]};h.forEach((k,i)=>l[k]=(r[i]||'').trim());
+    l.province=l.province||'';l.phone=(l.phone||'').replace(/[^\d+]/g,'');l.status=ST[l.status]?l.status:(STK[l.status]||'new');
+    if(!l.name||have.has(l.phone+'|'+l.name)){skip++;return null}have.add(l.phone+'|'+l.name);
+    return{update:{name:R+'/leads/'+rid(),fields:fields(l)}}}).filter(Boolean);
+  try{for(let i=0;i<ws.length;i+=400)await commit(ws.slice(i,i+400));$('impOk').textContent='นำเข้า '+ws.length+' ร้าน'+(skip?' · ข้ามซ้ำ/ไม่มีชื่อ '+skip:'');$('impT').value='';load()}
+  catch(e){$('impErr').textContent=e.message}
+}
+function exportCSV(){
+  const cols=['name','type','province','phone','line','contact','status','why','note','next','src','last_call','updated'];
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const lines=[cols.join(',')].concat(leads.map(l=>cols.map(c=>q(c==='status'?ST[liveStatus(l)][0]:c==='last_call'?((l.log[0]||{}).n||''):l[c])).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='sendjoy-leads-'+today()+'.csv';a.click();
+}
+addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
+if(tok)load();
+</script>
+</body>
+</html>
