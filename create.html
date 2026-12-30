@@ -93,8 +93,8 @@ textarea{resize:none;height:110px}
       <label for="n">ชื่อคนที่จะส่งให้</label>
       <input type="text" id="n" maxlength="30" placeholder="ใส่ชื่อ">
       <label for="w">คำอวยพร</label>
-      <textarea id="w" maxlength="300" placeholder="พิมพ์คำอวยพรของคุณที่นี่"></textarea>
-      <div class="count"><span id="wc">0</span>/300</div>
+      <textarea id="w" maxlength="600" placeholder="พิมพ์คำอวยพรของคุณที่นี่"></textarea>
+      <div class="count" style="display:flex;justify-content:space-between"><span>💡 เว้น 1 บรรทัด = ขึ้นหน้าใหม่ (<span id="wp">1</span> หน้า)</span><span><span id="wc">0</span>/600</span></div>
       <label>รูปภาพ (ถ้ามี)</label>
       <label class="up" for="f" id="upl">📷 แตะเพื่อเลือกรูป</label>
       <input type="file" id="f" accept="image/*" hidden>
@@ -240,7 +240,7 @@ function fullPreview(){
   catch(e){localStorage.setItem('wc_preview',JSON.stringify(Object.assign({name:$('n').value.trim()||'คนพิเศษ',wish:$('w').value.trim()},c)))}
   window.open('card.html?preview=1','_blank');
 }
-$('w').addEventListener('input',()=>$('wc').textContent=$('w').value.length);
+$('w').addEventListener('input',()=>{$('wc').textContent=$('w').value.length;$('wp').textContent=Math.max(1,$('w').value.split(/\n\s*\n/).filter(x=>x.trim()).length)});
 
 // ย่อรูปในเครื่องให้เล็กพอเก็บใน Firestore (ไม่เกิน ~380 KB)
 $('f').addEventListener('change',e=>{

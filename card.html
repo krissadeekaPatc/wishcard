@@ -86,7 +86,7 @@ p{font-weight:300;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
 
   <div class="slide">
     <div class="glass">
-      <div class="emoji" style="font-size:56px">🎉</div>
+      <div class="emoji" style="font-size:56px" id="wishE">🎉</div>
       <h1 style="font-size:28px" id="titleW">HAPPY BIRTHDAY</h1>
       <p id="wishP" style="white-space:pre-line"></p>
     </div>
@@ -209,7 +209,16 @@ show(0);
     if(C.cake==='off')document.getElementById('cakeS').remove();
     document.getElementById('endP').textContent=TX.end;
     document.getElementById('again').textContent='โปรย'+WC.fx[C.fx].word+'อีกที ✨';
-    document.getElementById('wishP').textContent=v('wish')||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ';
+    // คำอวยพร: เว้นบรรทัดว่าง = ขึ้นหน้าใหม่ · หน้าที่มีหลายบรรทัด บรรทัดแรกเป็นหัวข้อ
+    const parts=(v('wish')||'สุขสันต์วันเกิดนะ ขอให้มีความสุขมากๆ').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+    const EM=['🎉','🌈','🍀','💰','💖','✨','🌷','🎈'];
+    document.getElementById('wishP').textContent=parts[0];
+    let prev=document.getElementById('wishP').closest('.slide');
+    parts.slice(1).forEach((t,k)=>{const sl=prev.cloneNode(true);sl.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+      const ls=t.split('\n'),h=ls.length>1?ls.shift():'';
+      sl.querySelector('.emoji').textContent=EM[(k+1)%EM.length];
+      const h1=sl.querySelector('h1');if(h)h1.textContent=h;else h1.remove();
+      sl.querySelector('p').textContent=ls.join('\n');prev.after(sl);prev=sl;});
     const p=v('photo');
     if(p)document.getElementById('ph').src=p;else document.getElementById('sc').remove();
     document.getElementById('load').remove();
