@@ -31,13 +31,14 @@ th{font-weight:500;opacity:.7;font-size:13px}
 <body>
 <div id="login" class="card auth">
   <h1>🔒 สถิติการเข้าดู</h1>
-  <input id="em" aria-label="อีเมล" type="email" value="admin@sendjoy.store" autocomplete="username">
+  <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
   <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
-  <button onclick="login()">เข้าสู่ระบบ</button>
+  <button disabled>เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>
 </div>
 
 <div id="main" class="hide">
+  <div style="text-align:right;margin-bottom:10px"><button id="adminLogout">ออกจากระบบ</button></div>
   <div class="row"><h1>📊 ใครเข้ามาดูบ้าง</h1><button onclick="load()">รีเฟรช</button></div>
   <div class="kpi"><div><b id="k1">0</b><span>เปิดทั้งหมด (ไม่นับบอท)</span></div><div><b id="k2">0</b><span>เครื่องไม่ซ้ำ</span></div><div><b id="k3">0</b><span>เครื่องที่กลับมาดูซ้ำ</span></div></div>
   <div class="card" style="margin-top:14px"><h3 style="margin-bottom:8px">แยกตามเครื่อง</h3><table id="dev"></table></div>
@@ -46,19 +47,11 @@ th{font-weight:500;opacity:.7;font-size:13px}
 </div>
 
 <script>
-const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY';
+const P='wishcard-af648';
 // เครื่องที่เปิดหน้าสถิติ = เครื่องเจ้าของ ต่อไปเปิดการ์ดจากเครื่องนี้จะไม่ถูกนับ
 try{localStorage.setItem('wc_notrack','1')}catch(e){}
-const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('wc_tok')||'';
+const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function login(){
-  $('err').textContent='';
-  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
-  const d=await r.json();
-  if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
-  tok=d.idToken;sessionStorage.setItem('wc_tok',tok);load();
-}
 const iphone={'375x667':'iPhone SE / 6–8','414x896':'iPhone XR / 11','375x812':'iPhone X / XS / 11 Pro / 12–13 mini','390x844':'iPhone 12 / 13 / 14','393x852':'iPhone 14 Pro / 15 / 16','428x926':'iPhone 12–14 Pro Max / Plus','430x932':'iPhone 14 Pro Max / 15 Plus / 15–16 Pro Max','402x874':'iPhone 16 Pro / 17','440x956':'iPhone 16–17 Pro Max'};
 // รหัสรุ่น Android -> ชื่อที่คนรู้จัก (ตัดตัวอักษรท้ายที่เป็นรหัสประเทศออกก่อนเทียบ)
 const android={
@@ -91,13 +84,12 @@ function guess(v){
 async function load(){
   let docs=[],pageToken='';
   do{
-    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/views?pageSize=300'+(pageToken?'&pageToken='+pageToken:''),{headers:{Authorization:'Bearer '+tok}});
-    if(r.status===401||r.status===403){sessionStorage.removeItem('wc_tok');$('login').classList.remove('hide');$('main').classList.add('hide');$('err').textContent='กรุณาเข้าสู่ระบบอีกครั้ง';return}
+    const r=await adminFetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/views?pageSize=300'+(pageToken?'&pageToken='+pageToken:''));
     const d=await r.json();docs=docs.concat(d.documents||[]);pageToken=d.nextPageToken||'';
   }while(pageToken);
   let ev=[];pageToken='';
   do{
-    const r=await fetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/events?pageSize=300'+(pageToken?'&pageToken='+pageToken:''),{headers:{Authorization:'Bearer '+tok}});
+    const r=await adminFetch('https://firestore.googleapis.com/v1/projects/'+P+'/databases/(default)/documents/events?pageSize=300'+(pageToken?'&pageToken='+pageToken:''));
     const d=await r.json();ev=ev.concat(d.documents||[]);pageToken=d.nextPageToken||'';
   }while(pageToken);
   const st={};ev.forEach(x=>{const f=x.fields||{},vw=f.view&&f.view.stringValue,sp=f.step&&f.step.stringValue;if(vw&&sp)(st[vw]=st[vw]||[]).push(sp)});
@@ -117,7 +109,8 @@ async function load(){
     const o=d[0];return '<tr><td><b>'+esc(guess(o))+'</b><div class="sub">'+esc(o.os)+' · '+esc(o.browser)+' · '+esc(o.loc)+' · ID '+esc(o.vid.slice(0,6))+'</div></td><td>'+d.length+(d.length>1?' <span class="tag">ซ้ำ</span>':'')+'</td><td>'+(d.some(x=>prog(x).done)?'<span class="tag" style="background:#d3f9d8;color:#2b8a3e">✅ ดูจบ</span>':pTxt(d.reduce((b,x)=>prog(x).mx>prog(b).mx?x:b,d[0])))+'</td><td>'+t(o.at)+'<div class="sub">ครั้งแรก '+t(d[d.length-1].at)+'</div></td></tr>'}).join('');
   $('log').innerHTML='<tr><th>เวลา</th><th>เครื่อง</th><th>เล่นถึงไหน</th><th>IP</th></tr>'+v.map(o=>'<tr><td>'+t(o.at)+'</td><td>'+esc(guess(o))+' <span class="sub">#'+esc(o.n)+'</span></td><td>'+pTxt(o)+(o.card?' <span class="sub">การ์ด '+esc(o.card)+'</span>':'')+'</td><td class="sub">'+esc(o.ip)+'</td></tr>').join('');
 }
-if(tok)load();
+window.startAdmin = load;
 </script>
+<script type="module" src="admin-auth.js"></script>
 </body>
 </html>

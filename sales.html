@@ -47,12 +47,13 @@ tr.lead{cursor:pointer}tr.lead:hover{background:#fff3f8}
   <h1>🔒 ยอดขาย Sendjoy</h1>
   <p style="font-weight:300;margin:6px 0 8px">เฉพาะผู้ดูแล</p>
   <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
-  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
-  <button onclick="login()">เข้าสู่ระบบ</button>
+  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password">
+  <button disabled>เข้าสู่ระบบ</button>
   <div class="err" id="err"></div>
 </div>
 
 <div id="main" class="hide">
+  <div style="text-align:right;margin-bottom:10px"><button id="adminLogout">ออกจากระบบ</button></div>
   <div class="row" style="justify-content:space-between;margin-bottom:12px">
     <h1>📈 ยอดขาย</h1>
     <span class="row"><a href="shop-admin.html">ร้านสมาชิก / QR</a><a href="stats.html">สถิติเว็บ</a><button class="ghost" onclick="load()">รีเฟรช</button></span>
@@ -115,11 +116,10 @@ tr.lead{cursor:pointer}tr.lead:hover{background:#fff3f8}
 <datalist id="provL"></datalist><datalist id="srcL"><option>Google Maps</option><option>Facebook</option><option>LINE</option><option>Instagram</option><option>รู้จัก</option><option>เดินเข้าร้าน</option></datalist>
 
 <script>
-const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects/'+P+'/databases/(default)/documents',FS='https://firestore.googleapis.com/v1/';
-const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('wc_tok')||'',leads=[],shops=[],FLT='all',cur=null;
+const P='wishcard-af648',R='projects/'+P+'/databases/(default)/documents',FS='https://firestore.googleapis.com/v1/';
+const $=id=>document.getElementById(id);let leads=[],shops=[],FLT='all',cur=null;
 try{localStorage.setItem('wc_notrack','1')}catch(e){}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const AH=()=>({'Content-Type':'application/json',Authorization:'Bearer '+tok});
 const ST={new:['ยังไม่โทร','#eee','#666'],called:['โทรแล้ว รอตอบ','#fff3bf','#8a6100'],interested:['สนใจ','#ffe8cc','#c2410c'],trial:['ทดลองอยู่','#e5dbff','#5f3dc4'],paid:['จ่ายแล้ว','#d3f9d8','#2b8a3e'],lost:['ไม่สนใจ','#ffe3e3','#c92a2a']};
 const PRICE={basic:390,pro:890,unlimited:1590};
 const PROV='กรุงเทพมหานคร นนทบุรี ปทุมธานี สมุทรปราการ เชียงใหม่ เชียงราย ลำปาง พิษณุโลก นครสวรรค์ ขอนแก่น อุดรธานี นครราชสีมา อุบลราชธานี ชลบุรี ระยอง จันทบุรี ภูเก็ต สุราษฎร์ธานี สงขลา นครศรีธรรมราช กระบี่ หัวหิน/ประจวบฯ นครปฐม อยุธยา'.split(' ');
@@ -128,15 +128,7 @@ $('fStatus').innerHTML=Object.keys(ST).map(k=>'<option value="'+k+'">'+ST[k][0]+
 const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const stTag=s=>{const t=ST[s]||ST.new;return '<span class="st" style="background:'+t[1]+';color:'+t[2]+'">'+t[0]+'</span>'};
 
-async function login(){
-  $('err').textContent='';
-  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+K,{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value,returnSecureToken:true})});
-  const d=await r.json();if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
-  tok=d.idToken;sessionStorage.setItem('wc_tok',tok);load();
-}
-function needLogin(){sessionStorage.removeItem('wc_tok');tok='';$('main').classList.add('hide');$('login').classList.remove('hide');$('err').textContent='กรุณาเข้าสู่ระบบ'}
-async function getAll(c){let o=[],pt='';do{const r=await fetch(FS+R+'/'+c+'?pageSize=300'+(pt?'&pageToken='+pt:''),{headers:AH()});
+async function getAll(c){let o=[],pt='';do{const r=await adminFetch(FS+R+'/'+c+'?pageSize=300'+(pt?'&pageToken='+pt:''));
   if(r.status===401||r.status===403)throw 'auth';const d=await r.json();o=o.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);return o}
 const sv=(f,k)=>f[k]?(f[k].stringValue??f[k].timestampValue??f[k].integerValue??''):'';
 async function load(){
@@ -199,7 +191,7 @@ function closeDlg(){$('dlg').classList.add('hide');cur=null}
 function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(12));return [...b].map(x=>a[x%a.length]).join('')}
 const fields=l=>{const f={};['name','type','province','phone','line','contact','status','note','next','src','shopId','why'].forEach(k=>f[k]={stringValue:String(l[k]||'').trim()});
   f.log={stringValue:JSON.stringify((l.log||[]).slice(0,50))};f.created={stringValue:l.created||new Date().toISOString()};f.updated={stringValue:new Date().toISOString()};return f};
-async function commit(writes){const r=await fetch(FS+R+':commit',{method:'POST',headers:AH(),body:JSON.stringify({writes})});if(r.status===401||r.status===403){needLogin();throw new Error('auth')}if(!r.ok)throw new Error('บันทึกไม่สำเร็จ');}
+async function commit(writes){const r=await adminFetch(FS+R+':commit',{method:'POST',body:JSON.stringify({writes})});if(r.status===401||r.status===403){needLogin();throw new Error('auth')}if(!r.ok)throw new Error('บันทึกไม่สำเร็จ');}
 async function saveLead(){
   const l=Object.assign({},cur||{log:[]});
   [['fName','name'],['fType','type'],['fProv','province'],['fContact','contact'],['fPhone','phone'],['fLine','line'],['fStatus','status'],['fNext','next'],['fSrc','src'],['fShop','shopId'],['fWhy','why'],['fNote','note']].forEach(([e,k])=>l[k]=$(e).value);
@@ -235,7 +227,8 @@ function exportCSV(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv'}));a.download='sendjoy-leads-'+today()+'.csv';a.click();
 }
 addEventListener('keydown',e=>{if(e.key==='Escape')closeDlg()});
-if(tok)load();
+window.startAdmin = load;
 </script>
+<script type="module" src="admin-auth.js"></script>
 </body>
 </html>
