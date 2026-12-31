@@ -187,3 +187,17 @@ test('แสดงผลเงินและ CSV', () => {
   const out = PC.csv([['ชื่อ', 'ราคา'], ['ช่อ "พิเศษ", ใหญ่', '990.00'], ['=SUM(A1)', '-5.00']]);
   assert.equal(out, '\ufeffชื่อ,ราคา\r\n"ช่อ ""พิเศษ"", ใหญ่",990.00\r\n\'=SUM(A1),-5.00');
 });
+
+test('แก้ตามผลตรวจ: ชื่อล่าสุด ช่วงยาว และสูตรใน CSV', () => {
+  const now = Date.parse('2026-12-31T05:00:00Z'), d = k => Date.parse(k + 'T05:00:00Z');
+  const mk = (name, day) => ({ productId: 'p1', name, qty: 1, price: 10000, unitCost: 4000, status: 'done', soldAt: d(day) });
+  const range = PC.lastDays(30, now);
+  for (const list of [[mk('ชื่อใหม่', '2026-12-20'), mk('ชื่อเก่า', '2026-12-05')], [mk('ชื่อเก่า', '2026-12-05'), mk('ชื่อใหม่', '2026-12-20')]]) {
+    const s = PC.summarize(list, range);
+    assert.equal(s.products.length, 1);
+    assert.equal(s.products[0].name, 'ชื่อใหม่');
+  }
+  const exp = { '202612': { rent: 3100000 } };
+  assert.equal(PC.proratedExpenses(exp, PC.customRange('2000-01-01', '2026-12-31')).total, 3100000);
+  assert.equal(PC.csv([[' =1+1', '＝SUM(A1)', '\n@x']]), '\ufeff\' =1+1,\'＝SUM(A1),"\'\n@x"');
+});

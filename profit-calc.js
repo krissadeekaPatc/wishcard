@@ -148,8 +148,9 @@
       var b = series[Math.floor((at - range.from) / (size * DAY))];
       if (b) { b.revenue += c.revenue; b.direct += c.direct; b.profit += c.profit; b.orders++; }
       var key = o.productId || 'name:' + (o.name || '');
-      var p = products[key] || (products[key] = { key: key, name: o.name || '-', revenue: 0, direct: 0, profit: 0, qty: 0, orders: 0 });
-      p.name = o.name || p.name; p.revenue += c.revenue; p.direct += c.direct; p.profit += c.profit; p.orders++;
+      var p = products[key] || (products[key] = { key: key, name: o.name || '-', at: at, revenue: 0, direct: 0, profit: 0, qty: 0, orders: 0 });
+      if (at >= p.at && o.name) { p.name = o.name; p.at = at; } // ใช้ชื่อล่าสุดของสินค้า
+      p.revenue += c.revenue; p.direct += c.direct; p.profit += c.profit; p.orders++;
       if (c.completed) p.qty += c.qty;
     });
     total.margin = margin(total.profit, total.revenue);
@@ -164,7 +165,7 @@
   function monthKeys(range) {
     var out = [], d = new Date(range.from + BKK), end = dayKey(range.to - 1).slice(0, 7);
     var y = d.getUTCFullYear(), m = d.getUTCMonth();
-    for (var i = 0; i < 240; i++) {
+    for (var i = 0; i < 1200; i++) {
       var k = y + '-' + String(m + 1).padStart(2, '0');
       out.push(k);
       if (k >= end) break;
@@ -202,7 +203,7 @@
     return '\ufeff' + rows.map(function (r) {
       return r.map(function (c) {
         var s = String(c == null ? '' : c);
-        if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; // กันสูตรใน Excel
+        if (/^\s*[=+\-@＝＋－＠]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; // กันสูตรใน Excel
         return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
       }).join(',');
     }).join('\r\n');
