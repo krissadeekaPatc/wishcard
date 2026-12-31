@@ -72,6 +72,78 @@ service cloud.firestore {
       allow list: if isAdmin() || (request.auth != null && resource.data.ownerUid == request.auth.uid);
       allow write: if isAdmin();
     }
+    // ---- ต้นทุนและกำไรของร้าน: เฉพาะเจ้าของร้านเท่านั้น (แอดมินก็อ่านไม่ได้) · เงินเป็นสตางค์จำนวนเต็ม ----
+    function money(v) { return v is int && v >= 0 && v <= 100000000000; }
+    function text(v, max) { return v is string && v.size() <= max; }
+    function validProduct(d) {
+      return d.keys().hasOnly(['name', 'category', 'sku', 'price', 'items', 'labor', 'packaging', 'other', 'card',
+               'unitCost', 'archived', 'createdAt', 'updatedAt'])
+        && d.keys().hasAll(['name', 'category', 'sku', 'price', 'items', 'labor', 'packaging', 'other', 'card',
+               'unitCost', 'archived', 'createdAt', 'updatedAt'])
+        && text(d.name, 60) && d.name.size() > 0 && text(d.category, 30) && text(d.sku, 30)
+        && text(d.items, 6000)
+        && money(d.price) && money(d.labor) && money(d.packaging) && money(d.other) && money(d.card) && money(d.unitCost)
+        && d.unitCost >= d.labor + d.packaging + d.other + d.card
+        && d.archived is bool
+        && d.updatedAt == request.time;
+    }
+    match /shops/{shopId}/products/{productId} {
+      allow read: if ownsShop(shopId);
+      allow delete: if false;
+      allow create: if ownsShop(shopId) && productId.matches('^[a-z0-9]{10,20}$')
+        && validProduct(request.resource.data) && request.resource.data.createdAt == request.time;
+      allow update: if ownsShop(shopId)
+        && validProduct(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
+    }
+    // บันทึกการขาย: ตัวเลขและสำเนาต้นทุน (snap) ถูกล็อกตั้งแต่สร้าง แก้ได้เฉพาะสถานะ ยอดคืนเงิน และโน้ต · ลบไม่ได้
+    match /shops/{shopId}/orders/{orderId} {
+      allow read: if ownsShop(shopId);
+      allow delete: if false;
+      allow create: if ownsShop(shopId) && orderId.matches('^[a-z0-9]{10,20}$')
+        && request.resource.data.keys().hasOnly(['productId', 'name', 'category', 'qty', 'price', 'discount', 'shipIn',
+             'shipOut', 'fee', 'other', 'unitCost', 'snap', 'override', 'code', 'note', 'status', 'refund',
+             'soldAt', 'createdAt', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['productId', 'name', 'category', 'qty', 'price', 'discount', 'shipIn',
+             'shipOut', 'fee', 'other', 'unitCost', 'snap', 'override', 'code', 'note', 'status', 'refund',
+             'soldAt', 'createdAt', 'updatedAt'])
+        && text(request.resource.data.productId, 20)
+        && text(request.resource.data.name, 60) && request.resource.data.name.size() > 0
+        && text(request.resource.data.category, 30)
+        && request.resource.data.qty is int && request.resource.data.qty >= 1 && request.resource.data.qty <= 100000
+        && money(request.resource.data.price) && money(request.resource.data.discount)
+        && money(request.resource.data.shipIn) && money(request.resource.data.shipOut)
+        && money(request.resource.data.fee) && money(request.resource.data.other)
+        && money(request.resource.data.unitCost)
+        && text(request.resource.data.snap, 6000)
+        && request.resource.data.override is bool
+        && request.resource.data.code.matches('^([a-z0-9]{8,12})?$')
+        && text(request.resource.data.note, 200)
+        && request.resource.data.status == 'done' && request.resource.data.refund == 0
+        && request.resource.data.soldAt is timestamp
+        && request.resource.data.soldAt < request.time + duration.value(2, 'd')
+        && request.resource.data.soldAt > timestamp.date(2020, 1, 1)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+      allow update: if ownsShop(shopId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'refund', 'note', 'updatedAt'])
+        && request.resource.data.status in ['done', 'cancelled', 'refunded']
+        && money(request.resource.data.refund)
+        && (request.resource.data.status == 'refunded' || request.resource.data.refund == 0)
+        && text(request.resource.data.note, 200)
+        && request.resource.data.updatedAt == request.time;
+    }
+    // ค่าใช้จ่ายคงที่รายเดือน (doc id = YYYYMM)
+    match /shops/{shopId}/expenses/{month} {
+      allow read: if ownsShop(shopId);
+      allow delete: if false;
+      allow create, update: if ownsShop(shopId) && month.matches('^20[0-9]{2}(0[1-9]|1[0-2])$')
+        && request.resource.data.keys().hasOnly(['rent', 'salary', 'subscription', 'utilities', 'ads', 'other', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['rent', 'salary', 'subscription', 'utilities', 'ads', 'other', 'updatedAt'])
+        && money(request.resource.data.rent) && money(request.resource.data.salary)
+        && money(request.resource.data.subscription) && money(request.resource.data.utilities)
+        && money(request.resource.data.ads) && money(request.resource.data.other)
+        && request.resource.data.updatedAt == request.time;
+    }
     // ตัวนับการใช้งานต่อเดือน (trial = รวมทั้งหมด): เพิ่มได้ทีละ 1 และต้องผูกกับการกรอกการ์ด 1 ใบใน commit เดียวกันเท่านั้น
     match /usage/{uid} {
       allow get: if true;
