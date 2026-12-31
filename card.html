@@ -44,7 +44,8 @@ p{font-weight:500;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2
  border-radius:28px;padding:30px 24px;box-shadow:0 20px 50px #0003}
 .sbar{position:absolute;z-index:6;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;max-width:78%;
  background:#ffffff2e;border-radius:99px;padding:4px 12px 4px 4px;color:#fff;font-size:12px;pointer-events:none}
-.sbar img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;flex:none}.sbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;flex:none;padding:3px;box-sizing:border-box}
+.sbar{transition:opacity .3s}#app.bar-off .sbar{opacity:0}.sbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app.has-shop .hint{bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px))}
 .hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;font-size:13px;opacity:.8;animation:blink 1.8s infinite}
 @keyframes blink{50%{opacity:.3}}
@@ -136,6 +137,7 @@ function show(n){
   slides.forEach((s,k)=>s.classList.toggle('on',k===i));
   window.wcStep&&wcStep('s'+(i+1)+'/'+slides.length);
   app.style.setProperty('--bg',BG[i]);
+  app.classList.toggle('bar-off',!(i===0||slides[i].hasAttribute('data-end'))); // แถบโลโก้ร้าน: เฉพาะหน้าแรกและหน้าสุดท้าย ไม่ทับคำอวยพร
   [...bars.children].forEach((b,k)=>{b.className=k<i?'done':'';b.firstChild.style.animation='none'});
   const hold=slides[i].hasAttribute('data-hold');
   if(!hold){const b=bars.children[i];b.className='cur';b.style.setProperty('--d',DUR+'ms');b.firstChild.style.animation='';

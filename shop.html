@@ -63,10 +63,10 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:500;fon
 .lgp .q{background:#fff;border:1px solid #f3c6dc;border-radius:14px;padding:8px}.lgp .q>.qrw>img:first-child{width:112px;height:112px;image-rendering:pixelated;display:block}
 .lgp .c{flex:1 1 180px;min-height:112px;border-radius:14px;background:linear-gradient(160deg,#ff8fb8,#a77bff);display:flex;align-items:flex-end;justify-content:center;padding:10px}
 .sbar{display:inline-flex;align-items:center;gap:7px;max-width:100%;background:#ffffff2e;border-radius:99px;padding:4px 12px 4px 4px;color:#fff;font-size:12px}
-.sbar img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;flex:none}.sbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbar img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;flex:none;padding:3px;box-sizing:border-box}.sbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag b{display:block;font-size:13px;margin-top:4px}.tag small{font-size:10px;opacity:.65;display:block}
 @media screen and (max-width:640px){
-  #sheet{grid-template-columns:repeat(5,1fr)}
+  #sheet{grid-template-columns:repeat(5,minmax(0,1fr))}
   .two{grid-template-columns:1fr}
   .pk{grid-template-columns:1fr 1fr}
   .tag{padding:4px 2px}
@@ -109,7 +109,7 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:500;fon
     <div class="card"><div class="row" style="justify-content:space-between"><div style="flex:1 1 220px"><h2 style="margin:0">💰 ต้นทุนและกำไร</h2>
       <div style="font-size:13px;opacity:.7">คิดต้นทุนสินค้า บันทึกการขาย และดูกำไรของร้าน</div></div><a class="btn" href="profit.html" style="text-decoration:none;display:inline-block">เปิดดู</a></div></div>
     <div class="card noprint"><h2>🏷 โลโก้ร้าน <small style="font-weight:300;opacity:.6;font-size:13px">ไม่บังคับ</small></h2>
-      <div style="font-size:13px;opacity:.75">โลโก้จะอยู่กลาง QR ที่พิมพ์ใหม่ และแถบล่างของการ์ดทุกใบ · ใช้โลโก้ทรงจัตุรัสหรือวงกลมจะสวยที่สุด · QR ที่พิมพ์ไปแล้วยังใช้ได้เหมือนเดิม</div>
+      <div style="font-size:13px;opacity:.75">โลโก้จะอยู่กลาง QR ที่พิมพ์ใหม่ และแถบล่างของการ์ดจาก QR ของร้าน · ใช้โลโก้ทรงจัตุรัสหรือวงกลมจะสวยที่สุด · QR ที่พิมพ์ไปแล้วยังใช้ได้เหมือนเดิม</div>
       <div class="lgp" id="lgPv"></div>
       <input type="file" id="lgF" accept="image/png,image/jpeg,image/webp" hidden>
       <div class="row"><button type="button" id="lgPick" onclick="$('lgF').click()">เลือกรูปโลโก้</button><button type="button" id="lgSave" class="hide" onclick="saveLogo()">บันทึกโลโก้</button><button type="button" id="lgCancel" class="ghost hide" onclick="pickLogo('')">ยกเลิก</button><button type="button" id="lgDel" class="ghost hide" onclick="delLogo()">ลบโลโก้</button></div>
@@ -168,7 +168,7 @@ async function login(){
   const d=await r.json();if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
   tok=d.idToken;sessionStorage.setItem('sj_tok',tok);sessionStorage.setItem('sj_uid',d.localId);load();
 }
-function logout(){sessionStorage.clear();tok='';$('main').classList.add('hide');$('login').classList.remove('hide')}
+function logout(){sessionStorage.clear();tok='';logo='';logoNew='';logoErr=false;$('lgF').value='';$('main').classList.add('hide');$('login').classList.remove('hide')}
 function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%a.length]).join('')}
 const q=(coll,field,val,sel)=>fetch(FS+'projects/'+P+'/databases/(default)/documents:runQuery',{method:'POST',headers:H(),
   body:JSON.stringify({structuredQuery:{from:[{collectionId:coll}],...(sel?{select:{fields:sel.map(f=>({fieldPath:f}))}}:{}),where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:val}}}}})});
@@ -220,17 +220,21 @@ function render(){
     return '<div class="tag">'+qrTag(BASE+c.code,logo)+'<b>💌 สแกนเลย</b><small>'+esc(shop.name)+' · '+esc(c.code)+'</small></div>'}).join(''):'';
 }
 // ---- โลโก้ร้าน (ไม่บังคับ): เก็บเป็นรูปจัตุรัส 256px พื้นขาว ไม่ตัดส่วนใดของโลโก้ออก ----
-let logo='',logoNew='';
+let logo='',logoNew='',logoErr=false;
 const okLogo=s=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(s)&&s.length<=60000;
 // มีโลโก้: ใช้ QR ระดับ H (ทนการบังได้ 30%) แล้ววางโลโก้กลาง 24% ของความกว้าง · ไม่มีโลโก้: QR แบบเดิมทุกอย่าง
 function qrTag(url,lg){const qr=qrcode(0,lg?'H':'M');qr.addData(url);qr.make();
   return lg?'<span class="qrw">'+qr.createImgTag(4,0)+'<img class="qlg" src="'+esc(lg)+'" alt=""></span>':qr.createImgTag(4,0)}
 async function loadLogo(){
-  try{const r=await fetch(FS+R+'/shopLogos/'+shop.id+'?key='+K);const s=r.ok?((await r.json()).fields.data||{}).stringValue||'':'';logo=okLogo(s)?s:''}catch(e){logo=''}
+  // 404 = ร้านยังไม่ได้ตั้งโลโก้ · ผิดพลาดแบบอื่นต้องบอกร้าน ไม่งั้นอาจพิมพ์ QR ทั้งชุดโดยไม่มีโลโก้
+  logoErr=false;
+  try{const r=await fetch(FS+R+'/shopLogos/'+shop.id+'?key='+K);if(!r.ok&&r.status!==404)throw 0;
+    const s=r.ok?((await r.json()).fields.data||{}).stringValue||'':'';logo=okLogo(s)?s:''}catch(e){logo='';logoErr=true}
 }
 function renderLogo(){
   const cur=logoNew||logo;
-  $('lgPv').innerHTML=cur?'<div class="q">'+qrTag(BASE+'ตัวอย่าง',cur)+'</div><div class="c"><div class="sbar"><img src="'+esc(cur)+'" alt=""><span>'+esc(shop.name)+'</span></div></div>':'';
+  if(logoErr&&!$('lgErr').textContent)$('lgErr').textContent='โหลดโลโก้ร้านไม่ได้ กด "รีเฟรช" ก่อนพิมพ์ QR';
+  $('lgPv').innerHTML=cur?'<div class="q">'+qrTag('https://sendjoy.store/',cur)+'</div><div class="c"><div class="sbar"><img src="'+esc(cur)+'" alt=""><span>'+esc(shop.name)+'</span></div></div>':'';
   $('lgPick').textContent=cur?'เปลี่ยนรูป':'เลือกรูปโลโก้';
   $('lgSave').classList.toggle('hide',!logoNew);$('lgCancel').classList.toggle('hide',!logoNew);$('lgDel').classList.toggle('hide',!logo||!!logoNew);
 }
@@ -245,17 +249,17 @@ function readLogo(file){return new Promise((ok,no)=>{
     okLogo(d)?ok(d):no(new Error('size'))};
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('type'))};im.src=u})}
 async function saveLogo(){
-  if(!okLogo(logoNew))return;$('lgSave').disabled=true;$('lgErr').textContent='';
-  const r=await fetch(FS+R+':commit',{method:'POST',headers:H(),body:JSON.stringify({writes:[{update:{name:R+'/shopLogos/'+shop.id,fields:{data:{stringValue:logoNew}}},
+  const d=logoNew;if(!okLogo(d))return;const btn=['lgSave','lgCancel','lgPick'];btn.forEach(b=>$(b).disabled=true);$('lgErr').textContent='';
+  const r=await fetch(FS+R+':commit',{method:'POST',headers:H(),body:JSON.stringify({writes:[{update:{name:R+'/shopLogos/'+shop.id,fields:{data:{stringValue:d}}},
     updateTransforms:[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}]}]})}).catch(()=>null);
-  $('lgSave').disabled=false;
+  btn.forEach(b=>$(b).disabled=false);
   if(!r||!r.ok){$('lgErr').textContent=r&&r.status===401?'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่':'บันทึกโลโก้ไม่สำเร็จ ลองใหม่อีกครั้ง';return}
-  logo=logoNew;logoNew='';$('lgOk').textContent='บันทึกโลโก้แล้ว QR ที่พิมพ์ใหม่และการ์ดทุกใบจะมีโลโก้ร้าน';render();
+  logo=d;logoNew='';logoErr=false;$('lgOk').textContent='บันทึกโลโก้แล้ว QR ที่พิมพ์ใหม่และการ์ดจาก QR ของร้านจะมีโลโก้';render();
 }
 async function delLogo(){
   if(!confirm('ลบโลโก้ร้าน? QR และการ์ดจะกลับเป็นแบบไม่มีโลโก้'))return;$('lgErr').textContent='';
   const r=await fetch(FS+R+'/shopLogos/'+shop.id,{method:'DELETE',headers:H()}).catch(()=>null);
-  if(!r||!r.ok){$('lgErr').textContent='ลบโลโก้ไม่สำเร็จ ลองใหม่อีกครั้ง';return}
+  if(!r||!r.ok){$('lgErr').textContent=r&&r.status===401?'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่':'ลบโลโก้ไม่สำเร็จ ลองใหม่อีกครั้ง';return}
   logo='';logoNew='';$('lgOk').textContent='ลบโลโก้แล้ว';render();
 }
 async function makeBatch(){

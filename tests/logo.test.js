@@ -77,6 +77,7 @@ async function main() {
   const saved = (await (await adminFetch('/shopLogos/' + SA)).json()).fields;
   assert.match(saved.data.stringValue, /^data:image\/jpeg;base64,/); assert.ok(saved.data.stringValue.length <= 60000); assert.ok(saved.updatedAt.timestampValue);
   assert.equal(await a.locator('#sheet .qlg').count(), 3);
+  if (zbar) { const f = path.join(SHOTS, 'qr-preview.png'); await a.locator('#lgPv .qrw').screenshot({ path: f }); assert.equal(scan(f)[0], 'https://sendjoy.store/'); }
   await a.screenshot({ path: path.join(SHOTS, 'L1-shop-logo.png'), fullPage: true });
   step('อัปโหลด ดูตัวอย่าง และบันทึกโลโก้ (ไฟล์ผิดชนิดถูกปฏิเสธ)');
 
@@ -88,11 +89,16 @@ async function main() {
     const f1 = path.join(SHOTS, 'qr-logo-screen.png'); await a.locator('#sheet .tag .qrw').first().screenshot({ path: f1 });
     assert.equal(scan(f1)[0], 'https://sendjoy.store/q/' + (await a.$eval('#sheet .tag small', e => e.textContent.split(' · ').pop())));
     await a.emulateMedia({ media: 'print' }); const f2 = path.join(SHOTS, 'qr-logo-print.png'); await a.screenshot({ path: f2, fullPage: true });
-    const found = scan(f2); assert.equal(found.length, 3, 'หน้าพิมพ์ต้องสแกนได้ครบ 3 ใบ: ' + found.length); assert.equal(new Set(found).size, 3);
+    const found = scan(f2).filter(u => u.includes('/q/')); assert.equal(found.length, 3, 'หน้าพิมพ์ต้องสแกนได้ครบ 3 ใบ: ' + found.length); assert.equal(new Set(found).size, 3);
     await a.emulateMedia({ media: 'screen' });
     const m = await session(A, { ...devices['iPhone 13'] }); await openShop(m, 'ร้านดอกไม้มีโลโก้'); const f3 = path.join(SHOTS, 'qr-logo-mobile.png');
-    await m.locator('#sheetWrap').screenshot({ path: f3 }); assert.equal(scan(f3).length, 3, 'จอมือถือต้องสแกนได้ครบ'); await m.context().close();
+    await m.locator('#sheetWrap').screenshot({ path: f3 }); assert.equal(scan(f3).filter(u => u.includes('/q/')).length, 3, 'จอมือถือต้องสแกนได้ครบ'); await m.context().close();
   }
+  // จอแคบ 320–390px ที่มี QR เต็มแถว 5 ใบ: ต้องไม่ล้นจอ
+  await a.fill('#cnt', '5'); await a.click('#mkB'); await a.waitForFunction(() => document.querySelectorAll('#sheet .tag').length === 8);
+  for (const w of [320, 360, 390]) { const n = await session(A, { viewport: { width: w, height: 700 } }); await openShop(n, 'ร้านดอกไม้มีโลโก้');
+    const o = await n.evaluate(() => ({ page: document.documentElement.scrollWidth - innerWidth, tag: Math.max(...[...document.querySelectorAll('#sheet .tag')].map(t => t.getBoundingClientRect().right)) - document.getElementById('sheet').getBoundingClientRect().right }));
+    assert.ok(o.page <= 0 && o.tag <= 1, 'ล้นจอที่ ' + w + 'px ' + JSON.stringify(o)); await n.context().close(); }
   step('QR ที่มีโลโก้สแกนได้ทั้งบนจอ หน้าพิมพ์ และจอมือถือ' + (zbar ? '' : ' (ข้ามการสแกน: ไม่มี zbarimg)'));
 
   // ---------- 4. การ์ด: ร้านที่มีโลโก้มีแถบล่าง ร้านที่ไม่มีไม่มีแถบ ----------
@@ -105,8 +111,9 @@ async function main() {
   assert.ok(box.hintBottom <= box.barTop, 'แถบโลโก้ต้องไม่ทับข้อความ "แตะเพื่อไปต่อ" ' + JSON.stringify(box));
   assert.ok(box.barBottom <= box.appBottom && box.left >= 0 && box.right <= box.w, JSON.stringify(box));
   await v.screenshot({ path: path.join(SHOTS, 'L2-card-bar.png') });
-  await v.mouse.click(box.w / 2, box.barTop + 8); await v.waitForTimeout(600); // แตะบนแถบต้องยังเปลี่ยนหน้าได้
+  await v.mouse.click(box.w - 20, box.barTop + 8); await v.waitForTimeout(700); // แตะแนวเดียวกับแถบต้องยังเปลี่ยนหน้าได้
   assert.equal(await v.evaluate(() => [...document.querySelectorAll('.slide')].findIndex(s => s.classList.contains('on'))), 1);
+  assert.equal(await v.evaluate(() => getComputedStyle(document.getElementById('shopBar')).opacity), '0', 'หน้าคำอวยพรต้องไม่มีแถบทับ');
   assert.deepEqual(v.errors, []);
   const b = await session(B); await openShop(b, 'ร้านเค้กไม่มีโลโก้'); await b.fill('#cnt', '1'); await b.click('#mkB'); await b.waitForFunction(() => document.querySelectorAll('#sheet .tag').length === 1);
   const codeB = (await codes(b))[0]; await fillCard(codeB, 'คุณพ่อ');
