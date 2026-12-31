@@ -4,7 +4,8 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-const { chromium, devices } = require('playwright');
+const { chromium, webkit, devices } = require('playwright');
+const engine = process.env.BROWSER === 'webkit' ? webkit : chromium; // BROWSER=webkit = เอนจินเดียวกับ Safari
 
 const ROOT = path.join(__dirname, '..'), SHOTS = process.env.SHOTS || '';
 const EMU = 'http://' + (process.env.FIRESTORE_EMULATOR_HOST || '127.0.0.1:8080');
@@ -34,7 +35,7 @@ async function main() {
     assert.equal(r.status, 200);
   }
 
-  const browser = await chromium.launch();
+  const browser = await engine.launch();
   let liveCalls = 0;
   async function session(uid, device) {
     const ctx = await browser.newContext(device ? { ...devices[device] } : { viewport: { width: 1200, height: 900 } });
