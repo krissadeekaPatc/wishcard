@@ -149,3 +149,26 @@ test('กฎเดิมยังทำงานเหมือนเดิม',
   await assertSucceeds(fill(anon()));
   await assertFails(updateDoc(doc(anon(), 'codes/abcd2345ef'), { name: 'แก้ทีหลัง' }));
 });
+
+test('โลโก้ร้าน: เจ้าของตั้งและลบของตัวเอง คนอื่นอ่านได้อย่างเดียว แอดมินลบได้', async () => {
+  const L = 'shopLogos/shopaaaaaaa1', png = 'data:image/png;base64,iVBORw0KGgo=', logo = (over = {}) => ({ data: png, updatedAt: serverTimestamp(), ...over });
+  await assertSucceeds(setDoc(doc(db(A), L), logo()));
+  await assertSucceeds(setDoc(doc(db(A), L), logo({ data: 'data:image/jpeg;base64,/9j/4AAQ' })));
+  for (const d of [anon(), db(B), admin()]) await assertSucceeds(getDoc(doc(d, L)));
+  for (const d of [anon(), db(A), db(B), admin()]) await assertFails(getDocs(collection(d, 'shopLogos')));
+  // คนอื่นตั้งหรือแก้โลโก้ร้าน A ไม่ได้ (รวมแอดมิน) และร้าน A ตั้งให้ร้าน B หรือร้านที่ไม่มีอยู่ไม่ได้
+  for (const d of [anon(), db(B), admin()]) await assertFails(setDoc(doc(d, L), logo()));
+  await assertFails(setDoc(doc(db(A), 'shopLogos/shopbbbbbbb2'), logo()));
+  await assertFails(setDoc(doc(db(A), 'shopLogos/nosuchshop01'), logo()));
+  // รูปแบบข้อมูล
+  for (const bad of [{ data: 'data:image/svg+xml;base64,PHN2Zz4=' }, { data: 'data:text/html;base64,PGI+' }, { data: 'https://example.com/a.png' },
+    { data: 'data:image/png;base64,AAAA"><script>' }, { data: 'data:image/png;base64,' + 'A'.repeat(60001) }, { data: 123 }, { data: '' },
+    { extra: 1 }, { updatedAt: Timestamp.fromMillis(1) }]) await assertFails(setDoc(doc(db(A), L), logo(bad)));
+  await assertFails(setDoc(doc(db(A), L), { data: png }));
+  await assertSucceeds(setDoc(doc(db(A), L), logo({ data: 'data:image/jpeg;base64,' + 'A'.repeat(59000) })));
+  // ลบ
+  for (const d of [anon(), db(B)]) await assertFails(deleteDoc(doc(d, L)));
+  await assertSucceeds(deleteDoc(doc(db(A), L)));
+  await assertSucceeds(setDoc(doc(db(A), L), logo()));
+  await assertSucceeds(deleteDoc(doc(admin(), L)));
+});

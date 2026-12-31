@@ -72,6 +72,19 @@ service cloud.firestore {
       allow list: if isAdmin() || (request.auth != null && resource.data.ownerUid == request.auth.uid);
       allow write: if isAdmin();
     }
+    // โลโก้ร้าน (ไม่บังคับ): ใครก็อ่านทีละร้านได้ เพื่อแสดงกลาง QR และแถบล่างของการ์ด
+    // เจ้าของร้านตั้งหรือลบของร้านตัวเอง · แอดมินลบได้ (กรณีรูปไม่เหมาะสม) แต่ตั้งแทนร้านไม่ได้
+    match /shopLogos/{shopId} {
+      allow get: if true;
+      allow list: if false;
+      allow create, update: if ownsShop(shopId)
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.keys().hasAll(['data', 'updatedAt'])
+        && request.resource.data.data is string && request.resource.data.data.size() <= 60000
+        && request.resource.data.data.matches('^data:image/(png|jpeg);base64,[A-Za-z0-9+/]+=*$')
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if ownsShop(shopId) || isAdmin();
+    }
     // ---- ต้นทุนและกำไรของร้าน: เฉพาะเจ้าของร้านเท่านั้น (แอดมินก็อ่านไม่ได้) · เงินเป็นสตางค์จำนวนเต็ม ----
     function money(v) { return v is int && v >= 0 && v <= 100000000000; }
     function text(v, max) { return v is string && v.size() <= max; }
