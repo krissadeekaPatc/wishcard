@@ -42,6 +42,11 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#fff,#ffe1f0);-webkit-b
 p{font-weight:500;font-size:18px;line-height:1.9;max-width:320px;text-shadow:0 2px 12px #0003}
 .glass{background:#ffffff26;border:1px solid #ffffff55;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
  border-radius:28px;padding:30px 24px;box-shadow:0 20px 50px #0003}
+.sbar{position:absolute;z-index:6;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);display:inline-flex;align-items:center;gap:7px;max-width:78%;
+ background:#ffffff2e;border-radius:99px;padding:4px 12px 4px 4px;color:#fff;font-size:12px;pointer-events:none}
+.sbar img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;flex:none;padding:3px;box-sizing:border-box}
+.sbar{transition:opacity .3s}#app.bar-off .sbar{opacity:0}.sbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app.has-shop .hint{bottom:max(56px,calc(env(safe-area-inset-bottom) + 44px))}
 .hint{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));left:0;right:0;font-size:13px;opacity:.8;animation:blink 1.8s infinite}
 @keyframes blink{50%{opacity:.3}}
 .cake{position:relative;font-size:130px;line-height:1;cursor:pointer;animation:pop 2s infinite}
@@ -132,6 +137,7 @@ function show(n){
   slides.forEach((s,k)=>s.classList.toggle('on',k===i));
   window.wcStep&&wcStep('s'+(i+1)+'/'+slides.length);
   app.style.setProperty('--bg',BG[i]);
+  app.classList.toggle('bar-off',!(i===0||slides[i].hasAttribute('data-end'))); // แถบโลโก้ร้าน: เฉพาะหน้าแรกและหน้าสุดท้าย ไม่ทับคำอวยพร
   [...bars.children].forEach((b,k)=>{b.className=k<i?'done':'';b.firstChild.style.animation='none'});
   const hold=slides[i].hasAttribute('data-hold');
   if(!hold){const b=bars.children[i];b.className='cur';b.style.setProperty('--d',DUR+'ms');b.firstChild.style.animation='';
@@ -176,6 +182,17 @@ cv.addEventListener('pointerup',()=>down=false);cv.addEventListener('pointercanc
 })();
 show(0);
 }
+// แถบโลโก้ร้านด้านล่าง: แสดงเฉพาะร้านที่ตั้งโลโก้ไว้ ไม่มีโลโก้ = การ์ดเหมือนเดิมทุกอย่าง · โหลดไม่ได้ก็ไม่กระทบการ์ด
+function shopBar(sid,name){
+  if(!/^[a-z0-9]{1,30}$/i.test(sid))return;
+  fetch('https://firestore.googleapis.com/v1/projects/wishcard-af648/databases/(default)/documents/shopLogos/'+sid+'?key=AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY')
+    .then(r=>r.ok?r.json():null).then(d=>{
+      const s=d&&d.fields&&d.fields.data&&d.fields.data.stringValue||'';
+      if(!/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(s)||s.length>60000)return;
+      const app=document.getElementById('app'),bar=document.createElement('div'),im=document.createElement('img'),sp=document.createElement('span');
+      bar.className='sbar';bar.id='shopBar';im.src=s;im.alt='';sp.textContent=name||'';bar.append(im,sp);app.append(bar);app.classList.add('has-shop');
+    }).catch(()=>{});
+}
 (async function(){
   const qs=new URLSearchParams(location.search),id=qs.get('id')||'',code=(qs.get('c')||'').toLowerCase();
   const T=document.getElementById('loadT');
@@ -190,7 +207,7 @@ show(0);
       v=k=>f[k]&&f[k].stringValue||'';has=k=>k in f;
       // QR ยังว่าง: พาไปหน้าใส่ข้อความ
       if(v('status')!=='filled'){location.replace('create.html?c='+code);return}
-      if(v('shopId'))window.wcShop(v('shopId'),code);
+      if(v('shopId')){window.wcShop(v('shopId'),code);shopBar(v('shopId'),v('shop'))}
     }else if(qs.has('preview')){
       const d=JSON.parse(localStorage.getItem('wc_preview')||'{}');v=k=>d[k]||'';has=k=>k in d;
     }else{

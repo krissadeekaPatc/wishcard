@@ -162,6 +162,9 @@ async function patchShop(id,fields){
 }
 function extend(id,days){const s=shops.find(x=>x.id===id);const base=Math.max(Date.now(),s.exp.getTime());
   patchShop(id,{expiresAt:{timestampValue:new Date(base+days*864e5).toISOString()}})}
+// ลบโลโก้ของร้าน (กรณีรูปไม่เหมาะสม) · ร้านที่ไม่มีโลโก้กดแล้วไม่เกิดอะไร
+async function delLogo(id){const s=shops.find(x=>x.id===id);if(!s||!confirm('ลบโลโก้ของร้าน '+s.name+'?'))return;
+  try{await adminFetch(FS+R+'/shopLogos/'+id,{method:'DELETE'});alert('ลบโลโก้แล้ว')}catch(e){alert('ลบโลโก้ไม่สำเร็จ')}}
 function setPlan(id,plan){patchShop(id,{plan:{stringValue:plan},quota:{integerValue:String(QUOTA[plan])}})}
 async function loadShops(){
   const get=async p=>{let o=[],pt='';do{const r=await adminFetch(FS+R+'/'+p+'?pageSize=300'+(pt?'&pageToken='+pt:''));if(!r.ok)return o;const d=await r.json();o=o.concat(d.documents||[]);pt=d.nextPageToken||''}while(pt);return o};
@@ -176,7 +179,7 @@ async function loadShops(){
     return{id,name:f.name.stringValue,email:(f.email||{}).stringValue||'',plan,quota:+f.quota.integerValue,exp:new Date(f.expiresAt.timestampValue),used:cnt[id+'_'+(plan==='trial'?'total':ym)]||0}}).sort((a,b)=>a.exp-b.exp);
   $('shopList').innerHTML='<tr><th>ร้าน</th><th>แพ็ก</th><th>หมดอายุ</th><th>ใช้แล้ว</th><th>เปิด 30 วัน</th><th></th></tr>'+shops.map(s=>{
     const left=Math.ceil((s.exp-Date.now())/864e5);
-    return '<tr><td><b>'+esc(s.name)+'</b><div style="font-size:11px;opacity:.5">'+esc(s.email)+'</div></td><td><select onchange="setPlan(\''+s.id+'\',this.value)">'+Object.keys(QUOTA).map(p=>'<option'+(p===s.plan?' selected':'')+'>'+p+'</option>').join('')+'</select></td><td>'+s.exp.toLocaleDateString('th-TH')+' <span style="color:'+(left<0?'#c92a2a':left<=7?'#e8590c':'#2b8a3e')+'">('+(left<0?'หมดแล้ว':(left<=7?'⏰ ':'')+'เหลือ '+left+' วัน')+')</span></td><td>'+s.used+' / '+s.quota+'</td><td>'+(op[s.id]||0)+' ครั้ง<div style="font-size:11px;opacity:.5">จบ '+(en[s.id]||0)+'</div></td><td><button class="ghost" onclick="extend(\''+s.id+'\',30)">+30 วัน</button> <button class="ghost" onclick="extend(\''+s.id+'\',365)">+365 วัน</button></td></tr>'}).join('');
+    return '<tr><td><b>'+esc(s.name)+'</b><div style="font-size:11px;opacity:.5">'+esc(s.email)+'</div></td><td><select onchange="setPlan(\''+s.id+'\',this.value)">'+Object.keys(QUOTA).map(p=>'<option'+(p===s.plan?' selected':'')+'>'+p+'</option>').join('')+'</select></td><td>'+s.exp.toLocaleDateString('th-TH')+' <span style="color:'+(left<0?'#c92a2a':left<=7?'#e8590c':'#2b8a3e')+'">('+(left<0?'หมดแล้ว':(left<=7?'⏰ ':'')+'เหลือ '+left+' วัน')+')</span></td><td>'+s.used+' / '+s.quota+'</td><td>'+(op[s.id]||0)+' ครั้ง<div style="font-size:11px;opacity:.5">จบ '+(en[s.id]||0)+'</div></td><td><button class="ghost" onclick="extend(\''+s.id+'\',30)">+30 วัน</button> <button class="ghost" onclick="extend(\''+s.id+'\',365)">+365 วัน</button> <button class="ghost" onclick="delLogo(\''+s.id+'\')">ลบโลโก้</button></td></tr>'}).join('');
 }
 window.startAdmin = () => Promise.all([load(),loadShops()]);
 </script>
