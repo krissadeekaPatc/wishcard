@@ -5,7 +5,9 @@
     "calc": "node --test calc.test.js",
     "rules": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node --test tests/rules.test.js\"",
     "ui": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node tests/ui.test.js\"",
-    "logo": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node tests/logo.test.js\""
+    "retry": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node tests/retry.test.js\"",
+    "logo": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node tests/logo.test.js\"",
+    "logoguard": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node tests/logoguard.test.js\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "^4.0.1",

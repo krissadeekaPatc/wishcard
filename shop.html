@@ -145,7 +145,12 @@ td .nil{color:var(--ink-3)}
   #list td:has(>.nil:only-child),#list td:empty{display:none}
   #list td[colspan]{grid-column:1/-1}
 }
+.lgw{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:12px 14px;margin-top:12px}.lgw.wait{background:var(--idle-bg);color:var(--idle)}
+.lgw b{display:block;font-weight:600}.lgw .row{margin-top:10px}
+#printStop{display:none}
 @media print{
+  body.printstop #sheetWrap{display:none!important}
+  body.printstop #printStop{display:block!important;font-size:14pt;padding:20mm 10mm;text-align:center}
   @page{size:A4;margin:8mm}
   body{background:#fff;padding:0;max-width:none}
   .noprint{display:none!important}
@@ -194,8 +199,9 @@ td .nil{color:var(--ink-3)}
           <input id="cnt" type="number" inputmode="numeric" min="1" max="100" value="12"><span>ใบ</span>
           <button id="mkB" onclick="makeBatch()">สร้าง QR</button>
           <span class="sp"></span>
-          <button class="ghost" onclick="print()">พิมพ์ QR ที่ยังว่าง</button>
+          <button type="button" class="ghost" id="prB" onclick="printQR()">พิมพ์ QR ที่ยังว่าง</button>
         </div>
+        <div id="lgWarn" class="lgw noprint hide" role="alert" tabindex="-1"></div>
         <p class="note" id="mkHint" style="margin-top:8px"></p>
         <div class="err" id="mkErr" role="alert"></div><div class="ok" id="mkOk" role="status"></div>
         <div class="flt"><button type="button" data-f="all" class="on">ทั้งหมด <span id="fA">0</span></button><button type="button" data-f="blank">ยังว่าง <span id="fB">0</span></button><button type="button" data-f="filled">กรอกแล้ว <span id="fF">0</span></button>
@@ -229,7 +235,7 @@ td .nil{color:var(--ink-3)}
         <div class="lgp" id="lgPv"></div>
         <input type="file" id="lgF" accept="image/png,image/jpeg,image/webp" hidden>
         <div class="row" style="margin-top:12px"><button type="button" id="lgPick" onclick="$('lgF').click()">เลือกรูปโลโก้</button><button type="button" id="lgSave" class="hide" onclick="saveLogo()">บันทึกโลโก้</button><button type="button" id="lgCancel" class="ghost hide" onclick="pickLogo('')">ยกเลิก</button><button type="button" id="lgDel" class="ghost hide" onclick="delLogo()">ลบโลโก้</button></div>
-        <div class="err" id="lgErr" role="alert"></div><div class="ok" id="lgOk" role="status"></div>
+        <div class="err" id="lgLoad" role="alert"></div><div class="err" id="lgErr" role="alert"></div><div class="ok" id="lgOk" role="status"></div>
       </div>
       <div class="card"><h2>แพ็กเกจ</h2>
         <div class="pk" id="pk"></div>
@@ -238,6 +244,7 @@ td .nil{color:var(--ink-3)}
       </div>
     </section>
   </div>
+  <div id="printStop">ยังพิมพ์ QR ไม่ได้ เพราะโลโก้ร้านยังโหลดไม่เสร็จหรือโหลดไม่สำเร็จ<br>กลับไปที่หน้าร้าน แล้วกด "ลองโหลดอีกครั้ง" หรือ "พิมพ์โดยไม่มีโลโก้"</div>
   <div class="card" id="sheetWrap"><h2 class="noprint">ตัวอย่างหน้าพิมพ์</h2><p class="note noprint" style="margin-bottom:12px">พิมพ์บน A4 แถวละ 4 ใบ แล้วตัดตามเส้นประ</p><div id="sheet"></div></div>
 </div>
 
@@ -259,26 +266,35 @@ async function login(){
   const d=await r.json();if(!d.idToken){$('err').textContent='อีเมลหรือรหัสผ่านไม่ถูกต้อง';return}
   tok=d.idToken;sessionStorage.setItem('sj_tok',tok);sessionStorage.setItem('sj_uid',d.localId);load();
 }
-function logout(){sessionStorage.clear();tok='';logo='';logoNew='';logoErr=false;$('lgF').value='';$('main').classList.add('hide');$('login').classList.remove('hide')}
+// ออกจากระบบ: ล้างทุกอย่างของร้านเดิม และทำให้คำตอบที่ยังค้างอยู่ของร้านเดิมถูกทิ้ง (ไม่ให้โลโก้ร้านเก่าไปโผล่ในร้านใหม่)
+function logout(){sessionStorage.clear();tok='';shop=null;codes=[];used=0;loadSeq++;resetLogo();
+  ['lgErr','lgOk','mkErr','mkOk'].forEach(i=>$(i).textContent='');$('lgF').value='';$('lgPv').innerHTML='';$('sheet').innerHTML='';$('list').innerHTML='';
+  $('main').classList.add('hide');$('login').classList.remove('hide')}
 function rid(){const a='abcdefghjkmnpqrstuvwxyz23456789',b=crypto.getRandomValues(new Uint8Array(10));return [...b].map(x=>a[x%a.length]).join('')}
 const q=(coll,field,val,sel)=>fetch(FS+'projects/'+P+'/databases/(default)/documents:runQuery',{method:'POST',headers:H(),
   body:JSON.stringify({structuredQuery:{from:[{collectionId:coll}],...(sel?{select:{fields:sel.map(f=>({fieldPath:f}))}}:{}),where:{fieldFilter:{field:{fieldPath:field},op:'EQUAL',value:{stringValue:val}}}}})});
 const active=()=>shop&&shop.exp>Date.now();
+let loadSeq=0;
 async function load(){
-  const uid=sessionStorage.getItem('sj_uid');
+  const uid=sessionStorage.getItem('sj_uid'),seq=++loadSeq;
   let r=await q('shops','ownerUid',uid||'');
+  if(seq!==loadSeq)return;
   if(r.status===401||r.status===403){logout();$('err').textContent='กรุณาเข้าสู่ระบบอีกครั้ง';return}
   const rows=(await r.json()).filter(x=>x.document);
+  if(seq!==loadSeq)return;
   $('login').classList.add('hide');$('main').classList.remove('hide');
   if(!rows.length){$('sn').textContent='ไม่พบร้านของบัญชีนี้';$('list').innerHTML='';return}
-  const d=rows[0].document,f=d.fields;
+  const d=rows[0].document,f=d.fields,sid=d.name.split('/').pop();
+  if(!shop||shop.id!==sid){resetLogo();$('lgPv').innerHTML='';$('sheet').innerHTML='';['lgErr','lgOk'].forEach(i=>$(i).textContent='')}
   shop={id:d.name.split('/').pop(),name:f.name.stringValue,plan:f.plan.stringValue,quota:+f.quota.integerValue,exp:new Date(f.expiresAt.timestampValue)};
   const ym=new Date().toISOString().slice(0,7).replace('-','');
   const ur=await fetch(FS+R+'/usage/'+shop.id+'_'+(shop.plan==='trial'?'total':ym)+'?key='+K);
-  used=ur.ok?+((await ur.json()).fields.count.integerValue):0;
+  const usedNow=ur.ok?+((await ur.json()).fields.count.integerValue):0;
+  if(seq!==loadSeq)return;used=usedNow;
   const [cr]=await Promise.all([q('codes','shopId',shop.id,['status','batch','name','createdAt','filledAt','title','theme']),loadSV(),loadLogo()]);
-  codes=(await cr.json()).filter(x=>x.document).map(x=>{const f=x.document.fields,g=k=>f[k]?(f[k].stringValue??f[k].timestampValue??''):'';
+  const list=(await cr.json()).filter(x=>x.document).map(x=>{const f=x.document.fields,g=k=>f[k]?(f[k].stringValue??f[k].timestampValue??''):'';
     return{code:x.document.name.split('/').pop(),status:g('status'),batch:g('batch'),name:g('name'),created:new Date(g('createdAt')),filled:g('filledAt')?new Date(g('filledAt')):null,title:g('title'),theme:g('theme')}}).sort((a,b)=>b.created-a.created);
+  if(seq!==loadSeq)return;codes=list;
   render();
 }
 function render(){
@@ -307,24 +323,67 @@ function render(){
     return '<tr><td><b>'+esc(c.code)+'</b><small>ชุด '+esc(c.batch)+'</small></td><td><span class="st '+(c.status==='filled'?'filled">กรอกแล้ว':'blank">ยังว่าง')+'</span></td><td>'+(c.name?esc(c.name):nil)+'</td><td>'+(c.filled?t(c.filled):nil)+'</td><td>'+(c.status!=='filled'?'':OPN[c.code]?'เปิด '+OPN[c.code]+' ครั้ง'+(ENDC.has(c.code)?' ดูจนจบ':''):'<span class="nil">ยังไม่เปิด</span>')+'</td><td>'+(c.status==='filled'?'<a href="'+BASE+esc(c.code)+'" target="_blank" rel="noopener" aria-label="ดูการ์ด '+esc(c.code)+'">ดู</a>':'')+'</td></tr>'}).join('');
   renderStats();
   renderLogo();
-  $('sheet').innerHTML=active()?blank.map(c=>{
+  renderSheet();
+}
+function renderSheet(){
+  $('sheet').innerHTML=shop&&active()?codes.filter(c=>c.status!=='filled').map(c=>{
     return '<div class="tag">'+qrTag(BASE+c.code,logo)+'<b>💌 สแกนเลย</b><small>'+esc(shop.name)+' · '+esc(c.code)+'</small></div>'}).join(''):'';
 }
 // ---- โลโก้ร้าน (ไม่บังคับ): เก็บเป็นรูปจัตุรัส 256px พื้นขาว ไม่ตัดส่วนใดของโลโก้ออก ----
-let logo='',logoNew='',logoErr=false;
+// สถานะโลโก้: idle (ยังไม่เข้าร้าน) · loading · none (ร้านไม่ได้ตั้งโลโก้ = 404) · ok · error (โหลดไม่สำเร็จ)
+let logo='',logoNew='',logoState='idle',logoSeq=0,printNoLogo=false;
+function resetLogo(){logo='';logoNew='';logoState='idle';printNoLogo=false;logoSeq++;renderGuard()}
 const okLogo=s=>/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/.test(s)&&s.length<=60000;
 // มีโลโก้: ใช้ QR ระดับ H (ทนการบังได้ 30%) แล้ววางโลโก้กลาง 24% ของความกว้าง · ไม่มีโลโก้: QR แบบเดิมทุกอย่าง
 function qrTag(url,lg){const qr=qrcode(0,lg?'H':'M');qr.addData(url);qr.make();
   return lg?'<span class="qrw">'+qr.createImgTag(4,0)+'<img class="qlg" src="'+esc(lg)+'" alt=""></span>':qr.createImgTag(4,0)}
 async function loadLogo(){
   // 404 = ร้านยังไม่ได้ตั้งโลโก้ · ผิดพลาดแบบอื่นต้องบอกร้าน ไม่งั้นอาจพิมพ์ QR ทั้งชุดโดยไม่มีโลโก้
-  logoErr=false;
-  try{const r=await fetch(FS+R+'/shopLogos/'+shop.id+'?key='+K);if(!r.ok&&r.status!==404)throw 0;
-    const s=r.ok?((await r.json()).fields.data||{}).stringValue||'':'';logo=okLogo(s)?s:''}catch(e){logo='';logoErr=true}
+  const seq=++logoSeq,sid=shop.id;logoState='loading';printNoLogo=false;renderGuard();
+  let next='',state='error';
+  try{const r=await fetch(FS+R+'/shopLogos/'+sid+'?key='+K);
+    if(r.status===404)state='none';
+    else if(r.ok){const v=((await r.json()).fields||{}).data;next=v&&okLogo(v.stringValue||'')?v.stringValue:'';state=next?'ok':'none'}
+  }catch(e){state='error'}
+  if(seq!==logoSeq||!shop||shop.id!==sid)return; // คำตอบเก่าหรือของร้านอื่น: ทิ้ง
+  logo=next;logoState=state;renderSheet();renderGuard(); // หน้าพิมพ์ต้องตรงกับสถานะโลโก้ทันที ก่อนปลดล็อกปุ่มพิมพ์
 }
+async function retryLogo(){if(!shop||logoState==='loading')return;await loadLogo();if(shop)render();if(logoState!=='error')$('prB').focus()}
+// พิมพ์ได้เมื่อ: โลโก้โหลดสำเร็จ / ร้านไม่มีโลโก้ / ร้านกดยืนยันพิมพ์โดยไม่มีโลโก้ · นอกนั้นหน้าพิมพ์จะมีแค่ข้อความเตือน (กัน Ctrl/Cmd+P)
+const printBlocked=()=>logoState==='loading'||(logoState==='error'&&!printNoLogo);
+function renderGuard(){
+  const w=$('lgWarn'),st=logoState;
+  document.body.classList.toggle('printstop',printBlocked());
+  $('prB').disabled=st==='loading';
+  w.classList.toggle('hide',st!=='loading'&&st!=='error');w.classList.toggle('wait',st==='loading');
+  const html=st==='loading'?'<b>กำลังโหลดโลโก้ร้าน… รอสักครู่ก่อนพิมพ์ QR</b>'
+    :st==='error'?'<b>โหลดโลโก้ร้านไม่สำเร็จ กรุณาลองใหม่ก่อนพิมพ์ QR</b><div class="row"><button type="button" id="lgRetry" onclick="retryLogo()">ลองโหลดอีกครั้ง</button><button type="button" id="lgSkip" class="ghost" onclick="printQR(true)">พิมพ์โดยไม่มีโลโก้</button></div>':'';
+  if(w.dataset.st!==st){w.dataset.st=st;w.innerHTML=html}
+  $('lgLoad').textContent=st==='error'?'โหลดโลโก้ร้านไม่สำเร็จ กรุณาลองใหม่ก่อนพิมพ์ QR':'';
+}
+function imagesReady(){
+  const imgs=[...document.querySelectorAll('#sheet img')];
+  return Promise.race([Promise.all(imgs.map(i=>i.complete&&i.naturalWidth?true:(i.decode?i.decode():Promise.reject()).then(()=>true,()=>false))),new Promise(r=>setTimeout(()=>r(null),4000))])
+    .then(r=>!!r&&r.every(Boolean)&&imgs.every(i=>i.naturalWidth>0));
+}
+let printing=false;
+async function printQR(noLogo){
+  if(!shop||printing||logoState==='loading')return;
+  if(logoState==='error'&&!noLogo){if($('main').dataset.view&&$('main').dataset.view!=='qr'){location.hash='#qr';view()}const w=$('lgWarn');w.scrollIntoView({block:'center'});w.focus();return}
+  printing=true;
+  try{
+    if(logoState==='error'){printNoLogo=true;renderGuard()}
+    // รูป QR และโลโก้ต้องพร้อมทุกรูปก่อนเปิดหน้าพิมพ์ ถ้าโลโก้ในหน้าพิมพ์เสีย ให้ถือว่าโหลดโลโก้ไม่สำเร็จ
+    if(!await imagesReady()){if(logo){logo='';logoState='error';printNoLogo=false;render()}else $('mkErr').textContent='เตรียมรูป QR ไม่สำเร็จ กด "รีเฟรช" แล้วลองพิมพ์อีกครั้ง';return}
+    window.print();
+  }finally{printing=false}
+}
+// ยืนยัน "พิมพ์โดยไม่มีโลโก้" ใช้ได้กับการพิมพ์ครั้งนั้นครั้งเดียว
+addEventListener('afterprint',()=>{if(printNoLogo){printNoLogo=false;renderGuard()}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&e.key.toLowerCase()==='p'&&shop&&!$('main').classList.contains('hide')){e.preventDefault();printQR()}});
 function renderLogo(){
   const cur=logoNew||logo;
-  if(logoErr&&!$('lgErr').textContent)$('lgErr').textContent='โหลดโลโก้ร้านไม่ได้ กด "รีเฟรช" ก่อนพิมพ์ QR';
+  renderGuard();
   $('lgPv').innerHTML=cur?'<div class="q">'+qrTag('https://sendjoy.store/',cur)+'</div><div class="c"><div class="sbar"><img src="'+esc(cur)+'" alt=""><span>'+esc(shop.name)+'</span></div></div>':'';
   $('lgPick').textContent=cur?'เปลี่ยนรูป':'เลือกรูปโลโก้';
   $('lgSave').classList.toggle('hide',!logoNew);$('lgCancel').classList.toggle('hide',!logoNew);$('lgDel').classList.toggle('hide',!logo||!!logoNew);
@@ -340,18 +399,20 @@ function readLogo(file){return new Promise((ok,no)=>{
     okLogo(d)?ok(d):no(new Error('size'))};
   im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('type'))};im.src=u})}
 async function saveLogo(){
-  const d=logoNew;if(!okLogo(d))return;const btn=['lgSave','lgCancel','lgPick'];btn.forEach(b=>$(b).disabled=true);$('lgErr').textContent='';
+  const d=logoNew,sid=shop.id;if(!okLogo(d))return;const btn=['lgSave','lgCancel','lgPick'];btn.forEach(b=>$(b).disabled=true);$('lgErr').textContent='';
   const r=await fetch(FS+R+':commit',{method:'POST',headers:H(),body:JSON.stringify({writes:[{update:{name:R+'/shopLogos/'+shop.id,fields:{data:{stringValue:d}}},
     updateTransforms:[{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}]}]})}).catch(()=>null);
   btn.forEach(b=>$(b).disabled=false);
+  if(!shop||shop.id!==sid)return;
   if(!r||!r.ok){$('lgErr').textContent=r&&r.status===401?'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่':'บันทึกโลโก้ไม่สำเร็จ ลองใหม่อีกครั้ง';return}
-  logo=d;logoNew='';logoErr=false;$('lgOk').textContent='บันทึกโลโก้แล้ว QR ที่พิมพ์ใหม่และการ์ดจาก QR ของร้านจะมีโลโก้';render();
+  logoSeq++;logo=d;logoNew='';logoState='ok';printNoLogo=false;$('lgOk').textContent='บันทึกโลโก้แล้ว QR ที่พิมพ์ใหม่และการ์ดจาก QR ของร้านจะมีโลโก้';render();
 }
 async function delLogo(){
   if(!confirm('ลบโลโก้ร้าน? QR และการ์ดจะกลับเป็นแบบไม่มีโลโก้'))return;$('lgErr').textContent='';
-  const r=await fetch(FS+R+'/shopLogos/'+shop.id,{method:'DELETE',headers:H()}).catch(()=>null);
+  const sid=shop.id,r=await fetch(FS+R+'/shopLogos/'+sid,{method:'DELETE',headers:H()}).catch(()=>null);
+  if(!shop||shop.id!==sid)return;
   if(!r||!r.ok){$('lgErr').textContent=r&&r.status===401?'หมดเวลาเข้าสู่ระบบ กรุณาเข้าใหม่':'ลบโลโก้ไม่สำเร็จ ลองใหม่อีกครั้ง';return}
-  logo='';logoNew='';$('lgOk').textContent='ลบโลโก้แล้ว';render();
+  logoSeq++;logo='';logoNew='';logoState='none';printNoLogo=false;$('lgOk').textContent='ลบโลโก้แล้ว';render();
 }
 async function makeBatch(){
   $('mkErr').textContent='';$('mkOk').textContent='';
@@ -369,13 +430,14 @@ async function makeBatch(){
 // ---- สถิติร้าน (เก็บ 90 วันล่าสุด) ----
 let SV=[],OPN={},ENDC=new Set(),DAYS=30;
 async function loadSV(){
-  const uid=sessionStorage.getItem('sj_uid')||'',since=new Date(Date.now()-90*864e5).toISOString();
+  const uid=sessionStorage.getItem('sj_uid')||'',seq=loadSeq,since=new Date(Date.now()-90*864e5).toISOString();
   const r=await fetch(FS+R+':runQuery',{method:'POST',headers:H(),body:JSON.stringify({structuredQuery:{from:[{collectionId:'sv'}],
     select:{fields:['code','vid','kind','dev','src','at'].map(f=>({fieldPath:f}))},
     where:{compositeFilter:{op:'AND',filters:[{fieldFilter:{field:{fieldPath:'owner'},op:'EQUAL',value:{stringValue:uid}}},
       {fieldFilter:{field:{fieldPath:'at'},op:'GREATER_THAN_OR_EQUAL',value:{timestampValue:since}}}]}}}})});
-  SV=r.ok?(await r.json()).filter(x=>x.document).map(x=>{const f=x.document.fields,g=k=>(f[k]||{}).stringValue||'';
-    return{code:g('code'),vid:g('vid'),kind:g('kind'),dev:g('dev'),src:g('src'),at:new Date(f.at.timestampValue)}}):[];
+  const rows=r.ok?await r.json():[];if(seq!==loadSeq)return; // คำตอบของร้านเดิมหลังสลับบัญชี: ทิ้ง
+  SV=rows.filter(x=>x.document).map(x=>{const f=x.document.fields,g=k=>(f[k]||{}).stringValue||'';
+    return{code:g('code'),vid:g('vid'),kind:g('kind'),dev:g('dev'),src:g('src'),at:new Date(f.at.timestampValue)}});
   OPN={};ENDC=new Set();SV.forEach(e=>{if(e.kind==='open')OPN[e.code]=(OPN[e.code]||0)+1;if(e.kind==='end')ENDC.add(e.code)});
 }
 const BKK=d=>new Date(d.getTime()+7*36e5),dKey=d=>BKK(d).toISOString().slice(0,10);
