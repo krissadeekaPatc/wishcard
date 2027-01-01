@@ -189,7 +189,7 @@ input.bad{border-color:#c92a2a;background:#fff5f5}
         </div>
         <div class="warn">อย่าใส่ซ้ำ: ค่าแรงที่ใส่ในต้นทุนสินค้าแล้ว ไม่ต้องใส่ในเงินเดือนอีก · ถ้าใส่ค่าการ์ด SendJoy ต่อชิ้นในสินค้าแล้ว ไม่ต้องใส่ค่าแพ็กที่นี่</div>
         <div class="row sp" style="margin-top:14px"><b id="eTotal">รวม ฿0</b><button type="submit" id="eSave">บันทึก</button></div>
-        <div class="err" id="eErr"></div><div class="note" id="eOk"></div>
+        <div class="err" id="eErr" role="alert"></div><div class="note" id="eOk"></div>
       </form>
     </div>
   </section>
@@ -218,7 +218,7 @@ input.bad{border-color:#c92a2a;background:#fff5f5}
     </div>
     <button type="button" class="ghost sm hide" id="cardHint" data-act="card-avg" style="margin-top:8px"></button>
     <div id="pWarn"></div>
-    <div class="err" id="pErr"></div>
+    <div class="err" id="pErr" role="alert"></div>
   </div>
   <div class="df">
     <div class="sum"><div><span>ต้นทุนต่อชิ้น</span><b id="pCost">฿0</b></div><div><span>กำไรต่อชิ้น</span><b id="pProfit">฿0</b></div><div><span>มาร์จิน</span><b id="pMargin">–</b></div></div>
@@ -248,7 +248,7 @@ input.bad{border-color:#c92a2a;background:#fff5f5}
       <label>รหัส QR การ์ด <small>ไม่บังคับ</small><input id="o-code" maxlength="12" placeholder="เช่น abcd2345ef" autocapitalize="off"></label>
       <label>โน้ต <small>ไม่บังคับ</small><input id="o-note" maxlength="200"></label>
     </div>
-    <div class="err" id="oErr"></div>
+    <div class="err" id="oErr" role="alert"></div>
   </div>
   <div class="df">
     <div class="sum four"><div><span>รายรับสุทธิ</span><b id="oRev">฿0</b></div><div><span>ต้นทุนตรง</span><b id="oCost">฿0</b></div><div><span>กำไรขั้นต้น</span><b id="oProfit">฿0</b></div><div><span>มาร์จิน</span><b id="oMargin">–</b></div></div>
@@ -263,7 +263,7 @@ input.bad{border-color:#c92a2a;background:#fff5f5}
     <p class="note" id="sInfo"></p>
     <label id="s-refundBox">ยอดเงินที่คืนลูกค้า (บาท)<input id="s-refund" inputmode="decimal"></label>
     <label>เหตุผล <small>ไม่บังคับ</small><input id="s-note" maxlength="200"></label>
-    <div class="err" id="sErr"></div>
+    <div class="err" id="sErr" role="alert"></div>
   </div>
   <div class="df"><div class="row sp"><button type="button" class="ghost" data-act="close">ไม่เปลี่ยน</button><button type="submit" id="sSave">ยืนยัน</button></div></div>
 </form></dialog>
@@ -332,6 +332,8 @@ async function verified(name,id,data,isNew,run){
 }
 const CONFLICT_MSG='รายการนี้ถูกบันทึกไว้แล้วด้วยข้อมูลที่ไม่ตรงกับที่กรอกตอนนี้ ระบบไม่ได้บันทึกทับ กรุณาปิดหน้าต่างนี้แล้วตรวจรายการที่บันทึกไว้';
 const UNSURE_MSG='ยังยืนยันไม่ได้ว่าบันทึกสำเร็จหรือไม่ ตรวจอินเทอร์เน็ตแล้วกดบันทึกอีกครั้ง ระบบจะไม่บันทึกซ้ำ';
+// ข้อความบันทึกไม่สำเร็จอยู่ท้ายฟอร์มที่เลื่อนได้: เลื่อนมาให้เห็นทุกครั้ง ไม่งั้นบนมือถือจะเหมือนกดแล้วไม่มีอะไรเกิดขึ้น
+function showErr(id,msg){const el=$(id);el.textContent=msg;el.scrollIntoView({block:'nearest'})}
 const saveErr=e=>e.conflict?CONFLICT_MSG:e.uncertain?UNSURE_MSG:'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง';
 
 const live={
@@ -538,7 +540,7 @@ async function saveProduct(e){
   try{const saved=await store.saveProduct(id,p,isNew),now=Date.now();
     putProduct(saved||{id,...p,createdAt:now,updatedAt:now});
     $('dlgP').close();if(tab==='dash'&&products.length===1)tab='products';render();
-  }catch(err){if(err.message!=='auth'){$('pErr').textContent=err.gone?'ไม่พบสินค้านี้แล้ว กรุณาปิดแล้วรีเฟรช':saveErr(err);if(err.persisted){putProduct(err.persisted);render()}}}
+  }catch(err){if(err.message!=='auth'){showErr('pErr',err.gone?'ไม่พบสินค้านี้แล้ว กรุณาปิดแล้วรีเฟรช':saveErr(err));if(err.persisted){putProduct(err.persisted);render()}}}
   saving=false;$('pSave').disabled=false;
 }
 function putProduct(doc){const i=products.findIndex(x=>x.id===doc.id);if(i<0)products.push(doc);else products[i]={...products[i],...doc}}
@@ -599,7 +601,7 @@ async function saveOrder(e){
     if(saved){flash=inRange?'':flash;await reloadOrders()}
     else{if(inRange&&!orders.some(x=>x.id===id)){orders.push({id,...o,soldAt,createdAt:Date.now(),updatedAt:Date.now()});orders.sort((a,b)=>b.soldAt-a.soldAt)}
       if(rangeMode!=='custom'&&curRange().to!==loadedRange.to){flash='';reloadOrders()}else render()}
-  }catch(err){if(err.message!=='auth'){$('oErr').textContent=saveErr(err);if(err.conflict)reloadOrders()}}
+  }catch(err){if(err.message!=='auth'){showErr('oErr',saveErr(err));if(err.conflict)reloadOrders()}}
   saving=false;$('oSave').disabled=false;
 }
 
@@ -618,7 +620,7 @@ async function saveStatus(e){
   if(saving)return;
   const data={status:to,refund,note:$('s-note').value.trim()};saving=true;$('sSave').disabled=true;
   try{const saved=await store.setStatus(o.id,data);Object.assign(o,saved||data);$('dlgS').close();render()}
-  catch(err){if(err.message!=='auth'){$('sErr').textContent=err.gone?'ไม่พบรายการนี้แล้ว กรุณาปิดแล้วรีเฟรช':saveErr(err);if(err.persisted){Object.assign(o,err.persisted);render()}}}
+  catch(err){if(err.message!=='auth'){showErr('sErr',err.gone?'ไม่พบรายการนี้แล้ว กรุณาปิดแล้วรีเฟรช':saveErr(err));if(err.persisted){Object.assign(o,err.persisted);render()}}}
   saving=false;$('sSave').disabled=false;
 }
 

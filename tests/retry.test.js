@@ -64,6 +64,9 @@ async function main() {
     await p.click('#oSave');
     await p.waitForFunction(() => /ไม่ตรงกับที่กรอกตอนนี้/.test(document.getElementById('oErr').textContent));
     assert.ok(await p.isVisible('#dlgO[open]'));
+    // ข้อความต้องอยู่ในส่วนที่มองเห็นจริงบนจอมือถือ ไม่ใช่ซ่อนอยู่ท้ายฟอร์มที่ต้องเลื่อนหา
+    assert.ok(await p.evaluate(() => { const e = document.getElementById('oErr'), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.height > 0 && (t === e || e.contains(t)); }), label + ': ร้านต้องเห็นข้อความแจ้งข้อมูลชนกันโดยไม่ต้องเลื่อน');
+    if (process.env.SHOTS && label === 'ราคา') await p.screenshot({ path: path.join(process.env.SHOTS, 'R1-conflict-390.png') });
     const now = await orders();
     assert.equal(now.length, before + 1, label + ': ต้องมีเพิ่มแค่รายการแรก');
     assert.ok(now.every(o => o.price === 99000 && o.qty <= 2 && o.unitCost === 60000), label + ': ของเดิมต้องไม่ถูกเขียนทับ');
