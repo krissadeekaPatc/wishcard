@@ -282,7 +282,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const B=PC.baht;
 let DEMO=new URLSearchParams(location.search).has('demo');
 let tok=sessionStorage.getItem('sj_tok')||'',uid=sessionStorage.getItem('sj_uid')||'';
-let shop=null,products=[],orders=[],expenses={},tab='dash',rangeMode='30',editing=null,statusOf=null,loadedRange=null,showAll=false,newPid='',newOid='',loadSeq=0,flash='';
+let shop=null,products=[],orders=[],expenses={},tab='dash',rangeMode='30',editing=null,statusOf=null,loadedRange=null,showAll=false,newPid='',newOid='',loadSeq=0,flash='',saving=false;
 try{localStorage.setItem('wc_notrack','1')}catch(e){}
 
 // ---------- ที่เก็บข้อมูล: Firestore (REST แบบเดียวกับหน้าร้าน) หรือ ข้อมูลตัวอย่างในหน่วยความจำ ----------
@@ -305,13 +305,34 @@ const sub=name=>R+'/shops/'+shop.id+'/'+name;
 async function listAll(name){let out=[],page='';
   do{const d=await api(FS+sub(name)+'?pageSize=300'+(page?'&pageToken='+encodeURIComponent(page):''));out=out.concat((d.documents||[]).map(dec));page=d.nextPageToken||''}while(page&&out.length<3000);
   return out}
-// สร้างเอกสารใหม่: ถ้าคำตอบหายกลางทางหรือกดบันทึกซ้ำ ให้ถือว่าสำเร็จเมื่อเอกสาร id เดิมมีอยู่แล้ว (กันบันทึกซ้ำ)
-async function created(name,id,isNew,run){
-  try{await run()}catch(e){
-    if(!isNew||e.message==='auth')throw e;
-    try{await api(FS+sub(name)+'/'+id)}catch(e2){throw e2.message==='auth'?e2:e}
+// เขียนแล้วไม่แน่ใจผล (เน็ตหลุด คำตอบหาย กดซ้ำ): อ่านเอกสารจริงกลับมาเทียบทุกช่องก่อนเชื่อว่าสำเร็จ ไม่เขียนทับของเดิม
+// คืน null = เขียนสำเร็จตามปกติ · คืนเอกสาร = คำตอบหายแต่ข้อมูลที่เก็บตรงกับที่ตั้งใจ
+// โยน conflict = มีเอกสาร id นี้อยู่แล้วด้วยข้อมูลอื่น · ข้อผิดพลาดอื่นแนบ persisted (ข้อมูลจริงล่าสุด) ถ้าอ่านได้
+const SERVER_KEYS=['id','createdAt','updatedAt'];
+function sameDoc(doc,data,exact){
+  for(const k in data){const v=data[k];
+    if(v instanceof Date){if(typeof doc[k]!=='number'||PC.dayKey(doc[k])!==PC.dayKey(+v))return false}
+    else if(doc[k]!==v)return false}
+  return !exact||Object.keys(doc).every(k=>k in data||SERVER_KEYS.includes(k));
+}
+async function verified(name,id,data,isNew,run){
+  try{await run();return null}catch(e){
+    if(e.message==='auth')throw e;
+    let doc;
+    try{const r=await fetch(FS+sub(name)+'/'+id,{headers:{Authorization:'Bearer '+tok}});
+      if(r.status===401){relogin();throw new Error('auth')}
+      if(r.status===404){if(isNew)throw e;const g=new Error('gone');g.gone=true;throw g}
+      if(!r.ok)throw e;
+      doc=dec(await r.json());
+    }catch(e2){if(e2.message==='auth'||e2.gone)throw e2;e.uncertain=true;throw e}
+    if(sameDoc(doc,data,isNew))return doc;
+    if(isNew){const c=new Error('conflict');c.conflict=true;c.persisted=doc;throw c}
+    e.persisted=doc;throw e;
   }
 }
+const CONFLICT_MSG='รายการนี้ถูกบันทึกไว้แล้วด้วยข้อมูลที่ไม่ตรงกับที่กรอกตอนนี้ ระบบไม่ได้บันทึกทับ กรุณาปิดหน้าต่างนี้แล้วตรวจรายการที่บันทึกไว้';
+const UNSURE_MSG='ยังยืนยันไม่ได้ว่าบันทึกสำเร็จหรือไม่ ตรวจอินเทอร์เน็ตแล้วกดบันทึกอีกครั้ง ระบบจะไม่บันทึกซ้ำ';
+const saveErr=e=>e.conflict?CONFLICT_MSG:e.uncertain?UNSURE_MSG:'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง';
 
 const live={
   async shop(){
@@ -325,14 +346,14 @@ const live={
       where:{compositeFilter:{op:'AND',filters:[f('GREATER_THAN_OR_EQUAL',range.from),f('LESS_THAN',range.to)]}},orderBy:[{field:{fieldPath:'soldAt'},direction:'DESCENDING'}]}})});
     return d.filter(x=>x.document).map(x=>dec(x.document))},
   async saveProduct(id,data,isNew){
-    await created('products',id,isNew,()=>commit([{update:{name:sub('products')+'/'+id,fields:encAll(data)},...(isNew?{}:{updateMask:{fieldPaths:Object.keys(data)}}),
+    return verified('products',id,data,isNew,()=>commit([{update:{name:sub('products')+'/'+id,fields:encAll(data)},...(isNew?{}:{updateMask:{fieldPaths:Object.keys(data)}}),
       updateTransforms:(isNew?[stamp('createdAt')]:[]).concat(stamp('updatedAt')),currentDocument:{exists:!isNew}}]))},
   async addOrder(id,data){
-    await created('orders',id,true,()=>commit([{update:{name:sub('orders')+'/'+id,fields:encAll(data)},updateTransforms:[stamp('createdAt'),stamp('updatedAt')],currentDocument:{exists:false}}]))},
+    return verified('orders',id,data,true,()=>commit([{update:{name:sub('orders')+'/'+id,fields:encAll(data)},updateTransforms:[stamp('createdAt'),stamp('updatedAt')],currentDocument:{exists:false}}]))},
   async setStatus(id,data){
-    await commit([{update:{name:sub('orders')+'/'+id,fields:encAll(data)},updateMask:{fieldPaths:Object.keys(data)},updateTransforms:[stamp('updatedAt')],currentDocument:{exists:true}}])},
+    return verified('orders',id,data,false,()=>commit([{update:{name:sub('orders')+'/'+id,fields:encAll(data)},updateMask:{fieldPaths:Object.keys(data)},updateTransforms:[stamp('updatedAt')],currentDocument:{exists:true}}]))},
   async saveExpense(month,data){
-    await commit([{update:{name:sub('expenses')+'/'+month,fields:encAll(data)},updateTransforms:[stamp('updatedAt')]}])},
+    return verified('expenses',month,data,false,()=>commit([{update:{name:sub('expenses')+'/'+month,fields:encAll(data)},updateTransforms:[stamp('updatedAt')]}]))},
 };
 
 // ข้อมูลตัวอย่าง: สร้างในหน่วยความจำเท่านั้น ไม่เคยเขียนลง Firestore
@@ -512,17 +533,19 @@ async function saveProduct(e){
   if(bad.length){$('pErr').textContent='ตัวเลขไม่ถูกต้อง ใช้ตัวเลขไม่ติดลบ ทศนิยมไม่เกิน 2 ตำแหน่ง';bad[0].focus();return}
   if(document.querySelectorAll('#pItems .ci').length>40||p.items.length>6000){$('pErr').textContent='ใส่วัตถุดิบได้ไม่เกิน 40 รายการ';return}
   p.unitCost=PC.productParts(p).unit;p.archived=false;
-  const id=editing||newPid,isNew=!editing;$('pSave').disabled=true;$('pErr').textContent='';
-  try{await store.saveProduct(id,p,isNew);const now=Date.now(),i=products.findIndex(x=>x.id===id);
-    if(i<0)products.push({id,...p,createdAt:now,updatedAt:now});else products[i]={...products[i],...p,updatedAt:now};
+  if(saving)return;
+  const id=editing||newPid,isNew=!editing;saving=true;$('pSave').disabled=true;$('pErr').textContent='';
+  try{const saved=await store.saveProduct(id,p,isNew),now=Date.now();
+    putProduct(saved||{id,...p,createdAt:now,updatedAt:now});
     $('dlgP').close();if(tab==='dash'&&products.length===1)tab='products';render();
-  }catch(err){if(err.message!=='auth')$('pErr').textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'}
-  $('pSave').disabled=false;
+  }catch(err){if(err.message!=='auth'){$('pErr').textContent=err.gone?'ไม่พบสินค้านี้แล้ว กรุณาปิดแล้วรีเฟรช':saveErr(err);if(err.persisted){putProduct(err.persisted);render()}}}
+  saving=false;$('pSave').disabled=false;
 }
+function putProduct(doc){const i=products.findIndex(x=>x.id===doc.id);if(i<0)products.push(doc);else products[i]={...products[i],...doc}}
 async function setArchived(id,flag){
   const p=products.find(x=>x.id===id);if(!p)return;
   const data={name:p.name,category:p.category,sku:p.sku,price:p.price,items:p.items,labor:p.labor,packaging:p.packaging,other:p.other,card:p.card,unitCost:PC.productParts(p).unit,archived:flag};
-  try{await store.saveProduct(id,data,false);Object.assign(p,data);render()}catch(e){fail(e)}
+  try{const saved=await store.saveProduct(id,data,false);Object.assign(p,saved||data);render()}catch(e){if(e.persisted){putProduct(e.persisted);render()}fail(e)}
 }
 
 // ---------- ฟอร์มการขาย ----------
@@ -564,15 +587,20 @@ async function saveOrder(e){
   if(bad.length){$('oErr').textContent='ตัวเลขไม่ถูกต้อง ใช้ตัวเลขไม่ติดลบ ทศนิยมไม่เกิน 2 ตำแหน่ง';bad[0].focus();return}
   if(o.code&&!/^[a-z0-9]{8,12}$/.test(o.code)){$('oErr').textContent='รหัส QR ต้องเป็นตัวอักษรหรือตัวเลข 8–12 ตัว';$('o-code').focus();return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day)||day>today||day<'2020-01-02'){$('oErr').textContent='เลือกวันที่ขาย (ไม่เกินวันนี้)';$('o-date').focus();return}
-  const soldAt=day===today?Date.now():PC.dayStart(day)+12*36e5,id=newOid;
-  $('oSave').disabled=true;$('oErr').textContent='';
-  try{await store.addOrder(id,{...o,soldAt:new Date(soldAt)});
-    if(soldAt>=loadedRange.from&&soldAt<loadedRange.to){orders.push({id,...o,soldAt,createdAt:Date.now(),updatedAt:Date.now()});orders.sort((a,b)=>b.soldAt-a.soldAt)}
-    else flash='บันทึกแล้ว แต่วันที่ขายอยู่นอกช่วงที่เลือก จึงไม่แสดงในรายการนี้';
+  if(saving)return;
+  let soldAt=day===today?Date.now():PC.dayStart(day)+12*36e5;const id=newOid;
+  saving=true;$('oSave').disabled=true;$('oErr').textContent='';
+  try{const saved=await store.addOrder(id,{...o,soldAt:new Date(soldAt)});
+    if(saved)soldAt=saved.soldAt;
+    const inRange=soldAt>=loadedRange.from&&soldAt<loadedRange.to;
+    if(!inRange)flash='บันทึกแล้ว แต่วันที่ขายอยู่นอกช่วงที่เลือก จึงไม่แสดงในรายการนี้';
     $('dlgO').close();
-    if(rangeMode!=='custom'&&curRange().to!==loadedRange.to){flash='';reloadOrders()}else render();
-  }catch(err){if(err.message!=='auth')$('oErr').textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'}
-  $('oSave').disabled=false;
+    // คำตอบหายแล้วยืนยันจากเอกสารจริง: โหลดรายการจาก Firestore ใหม่ทั้งช่วง ไม่ต่อรายการเองจากค่าในฟอร์ม
+    if(saved){flash=inRange?'':flash;await reloadOrders()}
+    else{if(inRange&&!orders.some(x=>x.id===id)){orders.push({id,...o,soldAt,createdAt:Date.now(),updatedAt:Date.now()});orders.sort((a,b)=>b.soldAt-a.soldAt)}
+      if(rangeMode!=='custom'&&curRange().to!==loadedRange.to){flash='';reloadOrders()}else render()}
+  }catch(err){if(err.message!=='auth'){$('oErr').textContent=saveErr(err);if(err.conflict)reloadOrders()}}
+  saving=false;$('oSave').disabled=false;
 }
 
 // ---------- เปลี่ยนสถานะออเดอร์ ----------
@@ -587,9 +615,11 @@ async function saveStatus(e){
   e.preventDefault();const o=orders.find(x=>x.id===statusOf.id),to=statusOf.to;let refund=0;
   if(to==='refunded'){refund=PC.toSatang($('s-refund').value);const max=Math.max(0,PC.orderCalc({...o,status:'done'}).billed);
     if(refund===null||refund<=0||refund>max){$('sErr').textContent='ยอดคืนต้องมากกว่า 0 และไม่เกิน '+B(max);$('s-refund').focus();return}}
-  const data={status:to,refund,note:$('s-note').value.trim()};$('sSave').disabled=true;
-  try{await store.setStatus(o.id,data);Object.assign(o,data);$('dlgS').close();render()}catch(err){if(err.message!=='auth')$('sErr').textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'}
-  $('sSave').disabled=false;
+  if(saving)return;
+  const data={status:to,refund,note:$('s-note').value.trim()};saving=true;$('sSave').disabled=true;
+  try{const saved=await store.setStatus(o.id,data);Object.assign(o,saved||data);$('dlgS').close();render()}
+  catch(err){if(err.message!=='auth'){$('sErr').textContent=err.gone?'ไม่พบรายการนี้แล้ว กรุณาปิดแล้วรีเฟรช':saveErr(err);if(err.persisted){Object.assign(o,err.persisted);render()}}}
+  saving=false;$('sSave').disabled=false;
 }
 
 // ---------- ค่าใช้จ่าย ----------
@@ -604,9 +634,11 @@ async function saveExp(e){
   e.preventDefault();const{d,bad}=calcExp(),k=expKey();$('eOk').textContent='';
   if(!/^20\d{2}(0[1-9]|1[0-2])$/.test(k)){$('eErr').textContent='เลือกเดือนก่อน';return}
   if(bad.length){$('eErr').textContent='ตัวเลขไม่ถูกต้อง ใช้ตัวเลขไม่ติดลบ ทศนิยมไม่เกิน 2 ตำแหน่ง';bad[0].focus();return}
-  $('eSave').disabled=true;$('eErr').textContent='';
-  try{await store.saveExpense(k,d);expenses[k]=d;$('eOk').textContent='บันทึกแล้ว'}catch(err){if(err.message!=='auth')$('eErr').textContent='บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'}
-  $('eSave').disabled=false;
+  if(saving)return;
+  saving=true;$('eSave').disabled=true;$('eErr').textContent='';
+  try{await store.saveExpense(k,d);expenses[k]=d;$('eOk').textContent='บันทึกแล้ว'}
+  catch(err){if(err.message!=='auth'){$('eErr').textContent=err.gone?'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง':saveErr(err);if(err.persisted){const q={};PC.EXPENSE_KEYS.forEach(x=>q[x]=err.persisted[x]||0);expenses[k]=q}}}
+  saving=false;$('eSave').disabled=false;
 }
 
 // ---------- CSV ----------
