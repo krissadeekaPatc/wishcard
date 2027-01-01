@@ -5,6 +5,7 @@
     "calc": "node --test calc.test.js",
     "rules": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node --test tests/rules.test.js\"",
     "ui": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node tests/ui.test.js\"",
+    "retry": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node tests/retry.test.js\"",
     "logo": "cd .. && firebase emulators:exec --only firestore --project demo-sendjoy \"node tests/logo.test.js\""
   },
   "devDependencies": {
