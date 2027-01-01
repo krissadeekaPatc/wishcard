@@ -30,7 +30,7 @@
   }
   .auth .err:empty {display: none}
   .auth .err:not(:empty) {display: block; margin-top: 10px}
-  .auth input:focus {outline: 2px solid #a77bff; outline-offset: 2px}
+  .auth input:focus {outline: 3px solid var(--focus); outline-offset: 2px}
   .fg label, .two > * {min-width: 0}
   .shop-fields {
     display: grid;

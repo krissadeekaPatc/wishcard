@@ -5,73 +5,145 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ร้านของฉัน · SendJoy</title>
+<meta name="description" content="หน้าร้านค้า SendJoy สำหรับสร้างและพิมพ์ QR การ์ด ดูสถานะ และสถิติการเปิดการ์ด">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="themes.js?v=3"></script>
+<link rel="stylesheet" href="forms.css?v=2">
+<link href="brand.css?v=3" rel="stylesheet">
 <style>
+/* หน้าร้าน · สีและฟอนต์มาจาก brand.css · หน้าพิมพ์ QR (#sheet, .tag) แยกอิสระ ห้ามผูกกับธีมหน้าจอ */
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Mitr',sans-serif;background:linear-gradient(160deg,#ffe3ee,#e9dcff);min-height:100vh;color:#4a1d3d;padding:18px;max-width:900px;margin:auto}
-h1{font-size:24px;margin-bottom:12px}h2{font-size:18px;margin-bottom:10px}
-.card{background:#ffffffdd;border-radius:20px;padding:16px;box-shadow:0 12px 30px #c2679a2e;margin-bottom:14px}
-input{font:300 16px Mitr;padding:10px 12px;border:2px solid #f3c6dc;border-radius:12px;margin:4px 0;background:#fff;color:#4a1d3d}
-input[type=email],input[type=password]{width:100%}
-button{font:500 15px Mitr;border:0;border-radius:99px;padding:10px 18px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff;cursor:pointer}
-button.ghost{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
-button:disabled{opacity:.5}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
-.kpi div{background:#fff;border-radius:16px;padding:12px;text-align:center}
-.kpi b{display:block;font-size:24px;color:#d6336c}.kpi span{font-size:13px;opacity:.7}
-.bar{height:10px;border-radius:9px;background:#f3e2ec;overflow:hidden;margin:6px 0 12px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ff6fa5,#a77bff)}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:7px 6px;border-bottom:1px solid #f3e2ec}th{font-weight:500;opacity:.6;font-size:13px}
-.flt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px}
-.flt button{font:400 14px Mitr;border:2px solid #f3c6dc;background:#fff;color:#7a4a6b;border-radius:99px;padding:6px 12px;cursor:pointer}
-.flt button.on{background:#ff6fa5;border-color:#ff6fa5;color:#fff}
-.flt button span{opacity:.75;font-size:12px}
-.flt input{flex:1 1 150px;min-width:0;font:300 16px Mitr;padding:7px 12px;border:2px solid #f3c6dc;border-radius:99px}
-.st{display:inline-block;border-radius:99px;padding:1px 9px;font-size:12px}.blank{background:#eee;color:#666}.filled{background:#d3f9d8;color:#2b8a3e}
-.err{color:#c92a2a;margin-top:6px;font-size:14px}.ok{color:#2b8a3e;margin-top:6px;font-size:14px}
-.warn{background:#fff3bf;border-radius:14px;padding:12px;margin-bottom:12px}
-.hide{display:none}
-.warn.soon{background:#ffe8cc}.warn.bad{background:#ffe3e3;color:#a61e1e}
+body{min-height:100vh;padding:16px;max-width:1040px;margin:auto}
+.hide{display:none!important}
+body[data-page="shop"] h1{font-size:20px;line-height:1.3;margin:0;min-width:0;overflow-wrap:anywhere}
+h2{font-size:20px;margin-bottom:4px}
+h3{font-size:15px;font-weight:700;margin:20px 0 8px}h3 small{font-weight:500;font-size:13px;color:var(--ink-2)}
+.card{padding:20px;margin-bottom:16px}
+.note{font-size:14px;color:var(--ink-2)}
+.note a{color:var(--rose);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#main button{min-height:40px;padding:8px 16px;font-size:15px;border:1px solid transparent;cursor:pointer}
+#main button.ghost{border-color:var(--divider)}
+#main button:disabled{opacity:.5;cursor:default}
+#main input{min-height:40px;padding:8px 12px;border:1px solid var(--divider);border-radius:12px;background:var(--paper)}
+
+/* แถบบน */
+.bar0{display:flex;align-items:center;gap:16px;padding:4px 0 16px;flex-wrap:wrap}
+.bar0 .wordmark{width:102px;flex:none}
+.bar0 h1{flex:1 1 160px;padding-left:16px;border-left:1px solid var(--divider)}
+
+/* โควตา */
+.quota{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.quota span{display:block;font-size:13px;color:var(--ink-2)}
+.quota b{display:block;font:750 22px/1.3 var(--title);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.bar{height:8px;border-radius:4px;background:var(--idle-bg);overflow:hidden;margin:16px 0 8px}.bar i{display:block;height:100%;background:var(--rose)}
+.warn{background:var(--cream);border-radius:16px;padding:12px 16px;margin-bottom:16px}
+.warn.soon{background:var(--cream)}.warn.bad{background:var(--bad-bg);color:var(--bad)}
 .warn .ct{margin-top:8px}
-.ct{display:flex;gap:8px;flex-wrap:wrap}.ct a{font:500 14px Mitr;text-decoration:none;border-radius:99px;padding:8px 14px;background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff}
-.ct a.g{background:#fff;color:#d6336c;border:2px solid #f3c6dc}
-.pk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
-.pk div{background:#fff;border:2px solid #f3e2ec;border-radius:16px;padding:12px;text-align:center;position:relative}
-.pk div.me{border-color:#ff6fa5;box-shadow:0 6px 18px #ff6fa533}
-.pk h3{margin:0 0 4px}.pk b{display:block;font-size:20px;color:#d6336c}.pk small{display:block;font-size:12px;opacity:.7;margin-top:2px}
-.pk em{position:absolute;top:-10px;left:50%;transform:translateX(-50%);font:500 11px Mitr;font-style:normal;background:#ff6fa5;color:#fff;border-radius:99px;padding:1px 8px;white-space:nowrap}
-h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:500;font-size:12px;opacity:.7}
-.ch{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid #f3e2ec}
+
+/* แท็บ */
+.vt{display:flex;gap:4px;margin:0 0 16px;border-bottom:1px solid var(--divider);overflow-x:auto;scrollbar-width:none}
+.vt a{flex:none;padding:12px 16px;font-size:15px;font-weight:700;text-decoration:none;color:var(--ink-2);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.vt a:hover{color:var(--plum)}
+.vt a[aria-current]{color:var(--rose);border-bottom-color:var(--rose)}
+.vt a.out{margin-left:auto}
+
+/* สร้างและพิมพ์ */
+.mk{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.mk label{font-weight:700;margin-right:4px}
+.mk input{width:88px}
+.mk .sp{flex:1 1 0}
+.err{color:var(--bad);margin-top:8px;font-size:14px}.ok{color:var(--ok);margin-top:8px;font-size:14px}
+.err:empty,.ok:empty{display:none}
+
+/* รายการ QR */
+.flt{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:20px 0 8px}
+#main .flt button{background:var(--paper);color:var(--ink-2);border-color:var(--divider);padding:8px 12px;font-size:14px}
+#main .flt button.on{background:var(--plum);border-color:var(--plum);color:var(--on-rose)}
+.flt button span{font-variant-numeric:tabular-nums;margin-left:4px}
+#main .flt input{flex:1 1 180px;min-width:0;border-radius:999px;padding:8px 16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--divider);vertical-align:middle}
+th{font-weight:700;font-size:13px;color:var(--ink-2);padding-block:8px}
+td b{font:700 15px var(--title);letter-spacing:.02em}
+td small{display:block;font-size:12px;color:var(--ink-3)}
+td a{color:var(--rose);font-weight:700;display:inline-block;padding:8px 12px;margin:-8px -12px}
+td .nil{color:var(--ink-3)}
+.st{display:inline-block;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:700;white-space:nowrap}.blank{background:var(--idle-bg);color:var(--idle)}.filled{background:var(--ok-bg);color:var(--ok)}
+
+/* ติดต่อและแพ็กเกจ */
+.ct{display:flex;gap:8px;flex-wrap:wrap}
+.ct a{font-weight:700;font-size:15px;text-decoration:none;border-radius:999px;padding:8px 16px;background:var(--rose);color:var(--on-rose);border:1px solid var(--rose)}
+.ct a.g{background:var(--paper);color:var(--rose);border-color:var(--divider)}
+.pk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}
+.pk div{border:1px solid var(--divider);border-radius:16px;padding:16px;position:relative}
+.pk div.me{border-color:var(--rose);box-shadow:inset 0 0 0 1px var(--rose)}
+.pk h3{margin:0 0 4px}.pk b{display:block;font:750 22px/1.3 var(--title);font-variant-numeric:tabular-nums}.pk small{display:block;font-size:13px;color:var(--ink-2);margin-top:4px}
+.pk em{display:inline-block;font-style:normal;font-size:12px;font-weight:700;background:var(--rose);color:var(--on-rose);border-radius:6px;padding:0 8px;margin-bottom:8px}
+
+/* สถิติการเปิดการ์ด */
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:16px 0 4px;border-top:1px solid var(--divider)}
+.kpi div{padding:16px 16px 16px 0;border-bottom:1px solid var(--divider)}
+.kpi b{display:block;font:750 26px/1.2 var(--title);font-variant-numeric:tabular-nums}.kpi span{font-size:13px;color:var(--ink-2)}
+.ch{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--divider)}
 .ch div{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%}
-.ch i{flex:1;border-radius:3px 3px 0 0}.ch .f,.lg.f{background:#ff6fa5}.ch .o,.lg.o{background:#a77bff}
-.chx{display:flex;justify-content:space-between;font-size:11px;opacity:.6;margin-top:3px}
-.lg{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 3px 0 8px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
-.hb{display:grid;grid-template-columns:92px 1fr 36px;gap:6px;align-items:center;font-size:13px;margin:4px 0}
-.hb em{font-style:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hb b{font-weight:500;text-align:right}
-.hb span{height:10px;border-radius:9px;background:#f3e2ec;overflow:hidden}.hb span i{display:block;height:100%;background:linear-gradient(90deg,#ff6fa5,#a77bff)}
-.none{opacity:.5;font-size:13px}
+.ch i{flex:1;border-radius:2px 2px 0 0}.ch .f,.lg.f{background:var(--rose)}.ch .o,.lg.o{background:var(--plum)}
+.chx{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:4px}
+.lg{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 32px}
+.hb{display:grid;grid-template-columns:96px minmax(0,1fr) 36px;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.hb em{font-style:normal;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.hb b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.hb span{height:8px;border-radius:4px;background:var(--idle-bg);overflow:hidden}.hb span i{display:block;height:100%;background:var(--rose)}
+.none{color:var(--ink-3);font-size:14px}
+
+/* โลโก้ร้าน */
+.lgp{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.lgp:empty{display:none}
+.lgp .q{background:var(--paper);border:1px solid var(--divider);border-radius:16px;padding:8px}.lgp .q>.qrw>img:first-child{width:112px;height:112px;image-rendering:pixelated;display:block}
+.lgp .c{flex:1 1 180px;min-height:112px;border-radius:16px;background:var(--glow);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+.sbar{display:inline-flex;align-items:center;gap:8px;max-width:100%;background:#ffffff2e;border-radius:99px;padding:4px 12px 4px 4px;color:#fff;font-size:12px}
+.sbar img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;flex:none;padding:3px;box-sizing:border-box}.sbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* หน้าพิมพ์ QR: สีคงที่ ไม่ตามธีม */
 #sheet{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
 .tag{border:1px dashed #ccc;padding:10px 6px;text-align:center;background:#fff;break-inside:avoid}
 .tag img{width:120px;height:120px;image-rendering:pixelated;display:block;margin:0 auto}
 .qrw{position:relative;display:block;width:max-content;max-width:100%;margin:0 auto;line-height:0}
 .tag .qrw img.qlg,.qrw img.qlg{position:absolute;left:50%;top:50%;width:24%!important;height:24%!important;max-width:none;transform:translate(-50%,-50%);margin:0;border-radius:18%;background:#fff;border:2px solid #fff;box-sizing:border-box;image-rendering:auto;object-fit:contain}
-.lgp{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:10px 0}
-.lgp .q{background:#fff;border:1px solid #f3c6dc;border-radius:14px;padding:8px}.lgp .q>.qrw>img:first-child{width:112px;height:112px;image-rendering:pixelated;display:block}
-.lgp .c{flex:1 1 180px;min-height:112px;border-radius:14px;background:linear-gradient(160deg,#ff8fb8,#a77bff);display:flex;align-items:flex-end;justify-content:center;padding:10px}
-.sbar{display:inline-flex;align-items:center;gap:7px;max-width:100%;background:#ffffff2e;border-radius:99px;padding:4px 12px 4px 4px;color:#fff;font-size:12px}
-.sbar img{width:26px;height:26px;border-radius:50%;background:#fff;object-fit:contain;flex:none;padding:3px;box-sizing:border-box}.sbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag b{display:block;font-size:13px;margin-top:4px}.tag small{font-size:10px;opacity:.65;display:block}
+@media screen{
+  #main:not([data-view="qr"]) #sheetWrap{display:none}
+  #sheetWrap:has(#sheet:empty){display:none}
+}
 @media screen and (max-width:640px){
+  body{padding:12px}
+  .card{padding:16px}
+  .bar0 h1{flex-basis:100%;order:3;padding:0;border:0}
+  .bar0 .acts0{margin-left:auto}
+  .quota{gap:8px}.quota b{font-size:18px}
+  .mk .sp{display:none}
+  .mk button{flex:1 1 auto}
+  .vt a.out{margin-left:0}
   #sheet{grid-template-columns:repeat(5,minmax(0,1fr))}
-  .two{grid-template-columns:1fr}
-  .pk{grid-template-columns:1fr 1fr}
+  .two{grid-template-columns:minmax(0,1fr)}
+  .kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pk{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tag{padding:4px 2px}
   .tag img{width:100%;height:auto;max-width:64px}
   .tag b{display:none}.tag small{font-size:8px}
+  /* รายการ QR เป็นแถวอ่านง่ายแทนตาราง */
+  #list,#list tbody,#list td{display:block}
+  #list tr:first-child{display:none}
+  #list tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--divider)}
+  #list td{border:0;padding:0;min-width:0}
+  #list td:nth-child(2),#list td:nth-child(5),#list td:nth-child(6){justify-self:end;text-align:right}
+  #list td:nth-child(3){grid-column:1;font-weight:700}
+  #list td:nth-child(6){grid-row:2;grid-column:2}
+  #list td:nth-child(4){grid-column:1;font-size:13px;color:var(--ink-2)}
+  #list td:nth-child(5){font-size:13px}
+  #list td:has(>.nil:only-child),#list td:empty{display:none}
+  #list td[colspan]{grid-column:1/-1}
 }
 @media print{
   @page{size:A4;margin:8mm}
@@ -81,73 +153,92 @@ h3{font-size:15px;font-weight:500;margin:14px 0 6px}h3 small{font-weight:500;fon
   .tag img{width:30mm;height:30mm}
 }
 </style>
-<link rel="stylesheet" href="forms.css">
-<link href="brand.css" rel="stylesheet">
 </head>
 <body data-page="shop">
 <div id="login" class="card auth noprint">
   <img class="wordmark" src="sendjoy-rose.svg" alt="SendJoy" width="122" height="31">
   <h1>ร้านของฉัน</h1>
-  <p style="font-weight:300;margin-bottom:8px">เข้าสู่ระบบเพื่อสร้างและพิมพ์ QR การ์ดของร้านคุณ</p>
+  <p class="note">เข้าสู่ระบบเพื่อสร้างและพิมพ์ QR การ์ดของร้านคุณ</p>
   <label for="em">อีเมล</label>
-  <input id="em" aria-label="อีเมล" type="email" placeholder="อีเมล" autocomplete="username">
+  <input id="em" type="email" placeholder="อีเมล" autocomplete="username">
   <label for="pw">รหัสผ่าน</label>
-  <input id="pw" aria-label="รหัสผ่าน" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <input id="pw" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
   <button onclick="login()">เข้าสู่ระบบ</button>
-  <div class="err" id="err"></div>
+  <div class="err" id="err" role="alert"></div>
 </div>
 
-<div id="main" class="hide">
+<div id="main" class="hide" data-view="qr">
   <div class="noprint">
-    <div class="row" style="justify-content:space-between;margin-bottom:12px"><h1 id="sn">🏪</h1><span><button class="ghost" onclick="load()">รีเฟรช</button> <button class="ghost" onclick="logout()">ออก</button></span></div>
+    <header class="bar0">
+      <img class="wordmark" src="sendjoy-rose.svg" alt="SendJoy" width="122" height="31">
+      <h1 id="sn"></h1>
+      <span class="row acts0"><button class="ghost" onclick="load()">รีเฟรช</button><button class="ghost" onclick="logout()">ออกจากระบบ</button></span>
+    </header>
+    <div id="expBox" class="warn hide" role="status"></div>
     <div class="card">
-      <div id="expBox" class="warn hide"></div>
-      <div class="kpi"><div><b id="kPlan">-</b><span>แพ็กเกจ</span></div><div><b id="kDays">-</b><span>วันที่เหลือ</span></div><div><b id="kUsed">-</b><span id="kUsedL">ใช้เดือนนี้</span></div></div>
+      <div class="quota"><div><span>แพ็กเกจ</span><b id="kPlan">-</b></div><div><span>วันที่เหลือ</span><b id="kDays">-</b></div><div><span id="kUsedL">ใช้เดือนนี้</span><b id="kUsed">-</b></div></div>
       <div class="bar"><i id="barI" style="width:0"></i></div>
-      <div style="font-size:13px;opacity:.7" id="qNote"></div>
+      <p class="note" id="qNote"></p>
     </div>
-    <div class="card"><div class="row" style="justify-content:space-between"><div style="flex:1 1 220px"><h2 style="margin:0">💰 ต้นทุนและกำไร</h2>
-      <div style="font-size:13px;opacity:.7">คิดต้นทุนสินค้า บันทึกการขาย และดูกำไรของร้าน</div></div><a class="btn" href="profit.html" style="text-decoration:none;display:inline-block">เปิดดู</a></div></div>
-    <div class="card noprint"><h2>🏷 โลโก้ร้าน <small style="font-weight:300;opacity:.6;font-size:13px">ไม่บังคับ</small></h2>
-      <div style="font-size:13px;opacity:.75">โลโก้จะอยู่กลาง QR ที่พิมพ์ใหม่ และแถบล่างของการ์ดจาก QR ของร้าน · ใช้โลโก้ทรงจัตุรัสหรือวงกลมจะสวยที่สุด · QR ที่พิมพ์ไปแล้วยังใช้ได้เหมือนเดิม</div>
-      <div class="lgp" id="lgPv"></div>
-      <input type="file" id="lgF" accept="image/png,image/jpeg,image/webp" hidden>
-      <div class="row"><button type="button" id="lgPick" onclick="$('lgF').click()">เลือกรูปโลโก้</button><button type="button" id="lgSave" class="hide" onclick="saveLogo()">บันทึกโลโก้</button><button type="button" id="lgCancel" class="ghost hide" onclick="pickLogo('')">ยกเลิก</button><button type="button" id="lgDel" class="ghost hide" onclick="delLogo()">ลบโลโก้</button></div>
-      <div class="err" id="lgErr"></div><div class="ok" id="lgOk"></div>
-    </div>
-    <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">📊 สถิติร้าน</h2>
-      <div class="flt" id="rng" style="margin:0"><button type="button" data-d="7">7 วัน</button><button type="button" data-d="30" class="on">30 วัน</button><button type="button" data-d="90">90 วัน</button></div></div>
-      <div class="kpi" id="aK" style="margin-top:12px"></div>
-      <h3>รายวัน <small><i class="lg f"></i>ลูกค้ากรอก <i class="lg o"></i>คนรับเปิด</small></h3>
-      <div class="ch" id="cDay"></div><div class="chx" id="cDayX"></div>
-      <div class="two">
-        <div><h3>วันที่ลูกค้ากรอก</h3><div id="cDow"></div></div>
-        <div><h3>ช่วงเวลาที่ลูกค้ากรอก</h3><div id="cHr"></div></div>
-        <div><h3>หัวข้อยอดฮิต</h3><div id="cTitle"></div></div>
-        <div><h3>ธีมยอดฮิต</h3><div id="cTheme"></div></div>
-        <div><h3>คนรับเปิดจาก</h3><div id="cSrc"></div></div>
-        <div><h3>เครื่องที่เปิด</h3><div id="cDev"></div></div>
+    <nav class="vt" id="vt" aria-label="ส่วนของหน้าร้าน">
+      <a href="#qr" data-v="qr" aria-current="page">QR ของร้าน</a>
+      <a href="#stats" data-v="stats">สถิติการเปิดการ์ด</a>
+      <a href="#settings" data-v="settings">โลโก้และแพ็กเกจ</a>
+      <a class="out" href="profit.html">ต้นทุนและกำไร</a>
+    </nav>
+
+    <section id="v-qr" data-view="qr" aria-label="QR ของร้าน">
+      <div class="card">
+        <div class="mk">
+          <label for="cnt">สร้าง QR เปล่า</label>
+          <input id="cnt" type="number" inputmode="numeric" min="1" max="100" value="12"><span>ใบ</span>
+          <button id="mkB" onclick="makeBatch()">สร้าง QR</button>
+          <span class="sp"></span>
+          <button class="ghost" onclick="print()">พิมพ์ QR ที่ยังว่าง</button>
+        </div>
+        <p class="note" id="mkHint" style="margin-top:8px"></p>
+        <div class="err" id="mkErr" role="alert"></div><div class="ok" id="mkOk" role="status"></div>
+        <div class="flt"><button type="button" data-f="all" class="on">ทั้งหมด <span id="fA">0</span></button><button type="button" data-f="blank">ยังว่าง <span id="fB">0</span></button><button type="button" data-f="filled">กรอกแล้ว <span id="fF">0</span></button>
+          <input id="fQ" type="search" placeholder="ค้นรหัส หรือชื่อคนรับ" aria-label="ค้นรหัส หรือชื่อคนรับ"></div>
+        <table id="list"></table>
       </div>
-      <div id="aNote" style="font-size:13px;opacity:.7;margin-top:12px"></div>
-    </div>
-    <div class="card"><h2>📦 แพ็กเกจ</h2>
-      <div class="pk" id="pk"></div>
-      <div style="font-size:13px;opacity:.75;margin-bottom:10px">ทุกแพ็กเป็นรายเดือน · เกินโควตาใบละ 10 บาท · *Unlimited ใช้ได้ถึง 1,000 ใบ/เดือน · ต่ออายุ เปลี่ยนแพ็ก หรือสอบถาม ติดต่อเราได้เลย</div>
-      <div class="ct" id="ct"></div>
-    </div>
-    <div class="card"><h2>➕ สร้าง QR เปล่า</h2>
-      <div class="row"><input id="cnt" type="number" min="1" max="100" value="12" style="width:100px"><button id="mkB" onclick="makeBatch()">สร้าง</button>
-      <span style="font-size:13px;opacity:.7" id="mkHint"></span></div>
-      <div class="err" id="mkErr"></div><div class="ok" id="mkOk"></div>
-    </div>
-    <div class="card"><h2>📋 QR ของร้าน</h2>
-      <div class="row" style="margin-bottom:10px"><button onclick="print()">🖨 พิมพ์ QR ที่ยังว่าง</button><span style="font-size:13px;opacity:.6">A4 · 4 คอลัมน์ · ตัดตามเส้นประ</span></div>
-      <div class="flt noprint"><button type="button" data-f="all" class="on">ทั้งหมด <span id="fA">0</span></button><button type="button" data-f="blank">ยังว่าง <span id="fB">0</span></button><button type="button" data-f="filled">✅ กรอกแล้ว <span id="fF">0</span></button>
-        <input id="fQ" type="search" placeholder="ค้นรหัส หรือชื่อคนรับ"></div>
-      <table id="list"></table>
-    </div>
+    </section>
+
+    <section id="v-stats" data-view="stats" class="hide" aria-label="สถิติการเปิดการ์ด">
+      <div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">สถิติการเปิดการ์ด</h2>
+        <div class="flt" id="rng" style="margin:0"><button type="button" data-d="7">7 วัน</button><button type="button" data-d="30" class="on">30 วัน</button><button type="button" data-d="90">90 วัน</button></div></div>
+        <p class="note">การสแกนหรือการเปิดการ์ดไม่ใช่ยอดขาย ดูยอดขายและกำไรได้ที่ <a href="profit.html#from-stats">ต้นทุนและกำไร</a></p>
+        <div class="kpi" id="aK"></div>
+        <h3>รายวัน <small><i class="lg f"></i>ลูกค้ากรอก <i class="lg o"></i>คนรับเปิด</small></h3>
+        <div class="ch" id="cDay"></div><div class="chx" id="cDayX"></div>
+        <div class="two">
+          <div><h3>วันที่ลูกค้ากรอก</h3><div id="cDow"></div></div>
+          <div><h3>ช่วงเวลาที่ลูกค้ากรอก</h3><div id="cHr"></div></div>
+          <div><h3>หัวข้อที่ใช้บ่อย</h3><div id="cTitle"></div></div>
+          <div><h3>ธีมที่ใช้บ่อย</h3><div id="cTheme"></div></div>
+          <div><h3>คนรับเปิดจาก</h3><div id="cSrc"></div></div>
+          <div><h3>เครื่องที่เปิด</h3><div id="cDev"></div></div>
+        </div>
+        <p class="note" id="aNote" style="margin-top:16px"></p>
+      </div>
+    </section>
+
+    <section id="v-settings" data-view="settings" class="hide" aria-label="โลโก้และแพ็กเกจ">
+      <div class="card"><h2>โลโก้ร้าน <small class="note">ไม่บังคับ</small></h2>
+        <p class="note">โลโก้จะอยู่กลาง QR ที่พิมพ์ใหม่ และแถบล่างของการ์ดจาก QR ของร้าน ใช้โลโก้ทรงจัตุรัสหรือวงกลมจะสวยที่สุด QR ที่พิมพ์ไปแล้วยังใช้ได้เหมือนเดิม</p>
+        <div class="lgp" id="lgPv"></div>
+        <input type="file" id="lgF" accept="image/png,image/jpeg,image/webp" hidden>
+        <div class="row" style="margin-top:12px"><button type="button" id="lgPick" onclick="$('lgF').click()">เลือกรูปโลโก้</button><button type="button" id="lgSave" class="hide" onclick="saveLogo()">บันทึกโลโก้</button><button type="button" id="lgCancel" class="ghost hide" onclick="pickLogo('')">ยกเลิก</button><button type="button" id="lgDel" class="ghost hide" onclick="delLogo()">ลบโลโก้</button></div>
+        <div class="err" id="lgErr" role="alert"></div><div class="ok" id="lgOk" role="status"></div>
+      </div>
+      <div class="card"><h2>แพ็กเกจ</h2>
+        <div class="pk" id="pk"></div>
+        <p class="note" style="margin-bottom:12px">ทุกแพ็กเป็นรายเดือน เกินโควตาใบละ 10 บาท Unlimited ใช้ได้ถึง 1,000 ใบต่อเดือน ต่ออายุ เปลี่ยนแพ็ก หรือสอบถาม ติดต่อเราได้เลย</p>
+        <div class="ct" id="ct"></div>
+      </div>
+    </section>
   </div>
-  <div class="card" id="sheetWrap"><h2 class="noprint">ตัวอย่างหน้าพิมพ์</h2><div id="sheet"></div></div>
+  <div class="card" id="sheetWrap"><h2 class="noprint">ตัวอย่างหน้าพิมพ์</h2><p class="note noprint" style="margin-bottom:12px">พิมพ์บน A4 แถวละ 4 ใบ แล้วตัดตามเส้นประ</p><div id="sheet"></div></div>
 </div>
 
 <script>
@@ -155,8 +246,8 @@ const P='wishcard-af648',K='AIzaSyDRLomQr5Fx3OyaZaUNBJ16rdjDh24gnQY',R='projects
 const BASE='https://sendjoy.store/q/',MAXBLANK=100;
 // ช่องทางติดต่อ · LINE OA: ใส่ลิงก์ เช่น https://lin.ee/xxxx แล้วปุ่มจะขึ้นเอง
 const TEL='0917738999',TEL_S='091-773-8999',MAIL='Krissadeeka.patc@gmail.com',LINE='https://line.me/R/ti/p/@875ptaml';
-const PLANS=[['trial','ทดลอง','ฟรี','10 ใบ · 14 วัน'],['basic','Basic','390','60 ใบ/เดือน'],['pro','Pro','890','250 ใบ/เดือน'],['unlimited','Unlimited','1,590','ไม่จำกัด*']];
-function contactHTML(){return (LINE?'<a href="'+LINE+'" target="_blank">💬 LINE</a>':'')+'<a href="tel:'+TEL+'"'+(LINE?' class="g"':'')+'>📞 '+TEL_S+'</a><a class="g" href="mailto:'+MAIL+'?subject='+encodeURIComponent('Sendjoy ต่ออายุ / เปลี่ยนแพ็ก')+'">✉️ อีเมล</a>'}
+const PLANS=[['trial','ทดลอง','ฟรี','10 ใบ · 14 วัน'],['basic','Basic','390','60 ใบ/เดือน'],['pro','Pro','890','250 ใบ/เดือน'],['unlimited','Unlimited','1,590','ไม่จำกัด']];
+function contactHTML(){return (LINE?'<a href="'+LINE+'" target="_blank" rel="noopener">LINE</a>':'')+'<a href="tel:'+TEL+'"'+(LINE?' class="g"':'')+'>โทร '+TEL_S+'</a><a class="g" href="mailto:'+MAIL+'?subject='+encodeURIComponent('Sendjoy ต่ออายุ / เปลี่ยนแพ็ก')+'">อีเมล</a>'}
 const $=id=>document.getElementById(id);let tok=sessionStorage.getItem('sj_tok')||'',shop=null,codes=[],used=0;
 try{localStorage.setItem('wc_notrack','1')}catch(e){}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -192,19 +283,19 @@ async function load(){
 }
 function render(){
   const left=Math.ceil((shop.exp-Date.now())/864e5),blank=codes.filter(c=>c.status!=='filled'),remain=Math.max(0,shop.quota-used);
-  $('sn').textContent='🏪 '+shop.name;$('kPlan').textContent=shop.plan;$('kDays').textContent=left>0?left:0;
+  $('sn').textContent=shop.name;$('kPlan').textContent=(PLANS.find(p=>p[0]===shop.plan)||[0,shop.plan])[1];$('kDays').textContent=left>0?left:0;
   $('kUsed').textContent=used+' / '+shop.quota;$('kUsedL').textContent=shop.plan==='trial'?'ใช้ไปแล้ว (ทดลอง)':'ใช้เดือนนี้';
   $('barI').style.width=Math.min(100,used/shop.quota*100)+'%';
-  $('qNote').textContent='โควตานับเมื่อลูกค้ากรอกการ์ดแล้ว · เหลือ '+remain+' ใบ'+(shop.plan==='trial'?'':' (รีเซ็ตทุกต้นเดือน)');
+  $('qNote').textContent='โควตานับเมื่อลูกค้ากรอกการ์ดแล้ว เหลือ '+remain+' ใบ'+(shop.plan==='trial'?'':' เริ่มนับใหม่ทุกต้นเดือน');
   // แจ้งเตือน: หมดอายุ / ใกล้หมดอายุ (≤7 วัน) / โควตาหมด / โควตาใกล้หมด (≥80%)
   const ds=shop.exp.toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'numeric'});
-  const msg=!active()?['bad','⛔ แพ็กหมดอายุแล้ว ('+ds+') สร้าง QR ใหม่ไม่ได้ และ QR ที่พิมพ์ไว้จะใช้ไม่ได้ ติดต่อเราเพื่อต่ออายุ']
-    :left<=7?['soon','⏰ แพ็กจะหมดอายุในอีก '+left+' วัน ('+ds+') ต่ออายุก่อน QR ที่พิมพ์ไว้จะได้ใช้ต่อได้']
-    :remain<=0?['bad','⛔ โควตาใช้ครบแล้ว QR ที่ยังว่างจะใช้ไม่ได้'+(shop.plan==='trial'?' อัปเกรดแพ็กเพื่อใช้ต่อ':' จนกว่าจะเริ่มเดือนใหม่ หรืออัปเกรดแพ็ก')]
-    :used>=shop.quota*.8?['soon','⚠️ โควตาเหลือ '+remain+' ใบ อัปเกรดแพ็กได้ถ้าใช้ไม่พอ']:null;
+  const msg=!active()?['bad','แพ็กหมดอายุแล้ว ('+ds+') สร้าง QR ใหม่ไม่ได้ และ QR ที่พิมพ์ไว้จะใช้ไม่ได้ ติดต่อเราเพื่อต่ออายุ']
+    :left<=7?['soon','แพ็กจะหมดอายุในอีก '+left+' วัน ('+ds+') ต่ออายุก่อน QR ที่พิมพ์ไว้จะได้ใช้ต่อได้']
+    :remain<=0?['bad','โควตาใช้ครบแล้ว QR ที่ยังว่างจะใช้ไม่ได้'+(shop.plan==='trial'?' อัปเกรดแพ็กเพื่อใช้ต่อ':' จนกว่าจะเริ่มเดือนใหม่ หรืออัปเกรดแพ็ก')]
+    :used>=shop.quota*.8?['soon','โควตาเหลือ '+remain+' ใบ อัปเกรดแพ็กได้ถ้าใช้ไม่พอ']:null;
   const eb=$('expBox');eb.classList.toggle('hide',!msg);
   if(msg){eb.className='warn '+msg[0];eb.innerHTML=esc(msg[1])+'<div class="ct">'+contactHTML()+'</div>'}
-  $('pk').innerHTML=PLANS.map(p=>'<div'+(p[0]===shop.plan?' class="me"><em>แพ็กของคุณ</em>':'>')+'<h3>'+p[1]+'</h3><b>'+(p[2]==='ฟรี'?'ฟรี':'฿'+p[2])+'</b><small>'+p[3]+'</small></div>').join('');
+  $('pk').innerHTML=PLANS.map(p=>'<div'+(p[0]===shop.plan?' class="me"><em>แพ็กของคุณ</em>':'>')+'<h3>'+p[1]+'</h3><b>'+(p[2]==='ฟรี'?'ฟรี':'฿'+p[2])+'</b><small>'+p[3].replace(' · ',' ')+'</small></div>').join('');
   $('ct').innerHTML=contactHTML();
   const cap=Math.max(0,Math.min(MAXBLANK-blank.length,remain-blank.length));
   $('mkHint').textContent='สร้างได้อีกสูงสุด '+cap+' ใบ (QR ว่างค้างได้ไม่เกิน '+MAXBLANK+' และไม่เกินโควตาที่เหลือ)';
@@ -212,8 +303,8 @@ function render(){
   const t=d=>d?d.toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'-';
   const fq=($('fQ').value||'').trim().toLowerCase(),fl=codes.filter(c=>(FLT==='all'||(FLT==='filled')===(c.status==='filled'))&&(!fq||c.code.includes(fq)||(c.name||'').toLowerCase().includes(fq)));
   $('fA').textContent=codes.length;$('fB').textContent=blank.length;$('fF').textContent=codes.length-blank.length;
-  $('list').innerHTML='<tr><th>รหัส</th><th>สถานะ</th><th>ส่งให้</th><th>กรอกเมื่อ</th><th>เปิด</th><th></th></tr>'+(fl.length?'':'<tr><td colspan="6" style="text-align:center;opacity:.6;padding:16px">ไม่พบ QR</td></tr>')+fl.map(c=>
-    '<tr><td><b>'+esc(c.code)+'</b><div style="font-size:11px;opacity:.5">ชุด '+esc(c.batch)+'</div></td><td><span class="st '+(c.status==='filled'?'filled">✅ กรอกแล้ว':'blank">ยังว่าง')+'</span></td><td>'+esc(c.name||'-')+'</td><td>'+t(c.filled)+'</td><td>'+(c.status!=='filled'?'':OPN[c.code]?OPN[c.code]+' ครั้ง'+(ENDC.has(c.code)?' · จบ ✓':''):'<span style="opacity:.5">ยังไม่เปิด</span>')+'</td><td>'+(c.status==='filled'?'<a href="'+BASE+esc(c.code)+'" target="_blank">ดู</a>':'')+'</td></tr>').join('');
+  $('list').innerHTML='<tr><th>รหัส</th><th>สถานะ</th><th>ส่งให้</th><th>กรอกเมื่อ</th><th>การเปิด</th><th><span class="vh">ดูการ์ด</span></th></tr>'+(fl.length?'':'<tr><td colspan="6" style="text-align:center;padding:24px" class="note">'+(codes.length?'ไม่พบ QR ที่ตรงกับตัวกรอง':'ยังไม่มี QR กด "สร้าง QR" ด้านบนเพื่อเริ่ม')+'</td></tr>')+fl.map(c=>{const nil='<span class="nil">-</span>';
+    return '<tr><td><b>'+esc(c.code)+'</b><small>ชุด '+esc(c.batch)+'</small></td><td><span class="st '+(c.status==='filled'?'filled">กรอกแล้ว':'blank">ยังว่าง')+'</span></td><td>'+(c.name?esc(c.name):nil)+'</td><td>'+(c.filled?t(c.filled):nil)+'</td><td>'+(c.status!=='filled'?'':OPN[c.code]?'เปิด '+OPN[c.code]+' ครั้ง'+(ENDC.has(c.code)?' ดูจนจบ':''):'<span class="nil">ยังไม่เปิด</span>')+'</td><td>'+(c.status==='filled'?'<a href="'+BASE+esc(c.code)+'" target="_blank" rel="noopener" aria-label="ดูการ์ด '+esc(c.code)+'">ดู</a>':'')+'</td></tr>'}).join('');
   renderStats();
   renderLogo();
   $('sheet').innerHTML=active()?blank.map(c=>{
@@ -301,12 +392,12 @@ function renderStats(){
   const F={},O={};fl.forEach(c=>{const k=dKey(c.filled);F[k]=(F[k]||0)+1});op.forEach(e=>{const k=dKey(e.at);O[k]=(O[k]||0)+1});
   const days=[...Array(DAYS)].map((_,i)=>dKey(new Date(Date.now()-(DAYS-1-i)*864e5))),mx=Math.max(1,...days.map(k=>Math.max(F[k]||0,O[k]||0)));
   const lab=k=>+k.slice(8)+'/'+ +k.slice(5,7);
-  $('cDay').innerHTML=days.map(k=>'<div title="'+lab(k)+' · กรอก '+(F[k]||0)+' · เปิด '+(O[k]||0)+'"><i class="f" style="height:'+((F[k]||0)/mx*100)+'%"></i><i class="o" style="height:'+((O[k]||0)/mx*100)+'%"></i></div>').join('');
+  $('cDay').innerHTML=days.map(k=>'<div title="'+lab(k)+' กรอก '+(F[k]||0)+' เปิด '+(O[k]||0)+'"><i class="f" style="height:'+((F[k]||0)/mx*100)+'%"></i><i class="o" style="height:'+((O[k]||0)/mx*100)+'%"></i></div>').join('');
   $('cDayX').innerHTML='<span>'+lab(days[0])+'</span><span>'+lab(days[DAYS>>1])+'</span><span>วันนี้</span>';
   const DW=['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัส','ศุกร์','เสาร์'],dw=Array(7).fill(0),hr=Array(8).fill(0);
   fl.forEach(c=>{const b=BKK(c.filled);dw[b.getUTCDay()]++;hr[b.getUTCHours()/3|0]++});
   hbars('cDow',[1,2,3,4,5,6,0].map(i=>[DW[i],dw[i]]));
-  hbars('cHr',hr.map((n,i)=>[String(i*3).padStart(2,'0')+'–'+String(i*3+3).padStart(2,'0')+' น.',n]));
+  hbars('cHr',hr.map((n,i)=>[String(i*3).padStart(2,'0')+' ถึง '+String(i*3+3).padStart(2,'0')+' น.',n]));
   const D=window.WC?WC.def:{};
   hbars('cTitle',topN(fl.map(c=>c.title||D.title||'-'),5));
   hbars('cTheme',topN(fl.map(c=>{const t=c.theme||D.theme;return window.WC&&WC.themes[t]?WC.themes[t].name:t||'-'}),5));
@@ -316,8 +407,8 @@ function renderStats(){
   const first={};SV.forEach(e=>{if(e.kind==='open'&&(!first[e.code]||e.at<first[e.code]))first[e.code]=e.at});
   const lag=opened.map(c=>(first[c.code]-c.filled)/36e5).filter(h=>h>=0).sort((a,b)=>a-b),med=lag.length?lag[lag.length>>1]:null;
   const cake=ev.filter(e=>e.kind==='cake').length,scr=ev.filter(e=>e.kind==='scratch').length;
-  $('aNote').textContent=(med===null?'':'คนรับเปิดครั้งแรกหลังลูกค้ากรอก ประมาณ '+(med<1?Math.round(med*60)+' นาที':med<48?med.toFixed(1)+' ชม.':Math.round(med/24)+' วัน')+' · ')+
-    'เป่าเทียน '+cake+' ครั้ง · ขูดรูป '+scr+' ครั้ง · เก็บสถิติ 90 วันล่าสุด · ไม่นับเครื่องที่เคยเข้าหน้านี้ · ไม่มีข้อมูลส่วนตัวของคนรับ';
+  $('aNote').textContent=(med===null?'':'คนรับเปิดครั้งแรกหลังลูกค้ากรอก ประมาณ '+(med<1?Math.round(med*60)+' นาที':med<48?med.toFixed(1)+' ชม.':Math.round(med/24)+' วัน')+' ')+
+    'เป่าเทียน '+cake+' ครั้ง ขูดรูป '+scr+' ครั้ง เก็บสถิติ 90 วันล่าสุด ไม่นับเครื่องที่เคยเข้าหน้านี้ และไม่มีข้อมูลส่วนตัวของคนรับ';
 }
 document.querySelectorAll('#rng button').forEach(b=>b.onclick=()=>{DAYS=+b.dataset.d;document.querySelectorAll('#rng button').forEach(x=>x.classList.toggle('on',x===b));renderStats()});
 let FLT='all';
@@ -325,6 +416,11 @@ document.querySelectorAll('.flt button[data-f]').forEach(b=>b.onclick=()=>{FLT=b
 $('fQ').addEventListener('input',()=>shop&&render());
 $('lgF').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;
   try{pickLogo(await readLogo(f))}catch(err){pickLogo('');$('lgErr').textContent=err.message==='size'?'รูปนี้ใหญ่เกินไป ลองใช้รูปที่เรียบง่ายกว่านี้':'ใช้ไฟล์รูป PNG, JPG หรือ WebP ขนาดไม่เกิน 8 MB'}});
+// แท็บ: สถานะอยู่ใน URL (#qr, #stats, #settings)
+function view(){const v=['stats','settings'].includes(location.hash.slice(1))?location.hash.slice(1):'qr';$('main').dataset.view=v;
+  document.querySelectorAll('#main section[data-view]').forEach(s=>s.classList.toggle('hide',s.dataset.view!==v));
+  document.querySelectorAll('#vt a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+addEventListener('hashchange',view);view();
 if(tok)load();
 </script>
 </body>

@@ -46,6 +46,7 @@ async function main() {
   const openShop = async (p, name) => { await p.goto(base + '/shop.html'); await p.waitForFunction(n => document.getElementById('sn').textContent.includes(n), name); await p.waitForTimeout(500); };
   const fillCard = async (code, name) => { const c = await session(); await c.goto(base + '/create.html?c=' + code); await c.waitForSelector('#codeBox:not(.hide)');
     await c.fill('#n', name); await c.click('button[onclick="toPreview()"]'); await c.click('#save'); await c.waitForSelector('#p3:not(.hide)'); await c.context().close(); };
+  const tab = async (p, v) => { await p.evaluate(h => { location.hash = h; }, v); await p.waitForFunction(h => document.getElementById('main').dataset.view === h, v); }; // โลโก้อยู่ในแท็บ "โลโก้และแพ็กเกจ"
   const codes = p => p.$$eval('#list tr', t => t.slice(1).map(r => r.innerText.match(/[a-z0-9]{10}/)[0]));
 
   // โลโก้ทดสอบ: วาดในเบราว์เซอร์แล้วบันทึกเป็นไฟล์ (แนวนอน เพื่อดูว่าไม่ถูกตัด)
@@ -65,6 +66,7 @@ async function main() {
   step('ไม่มีโลโก้: QR เป็นแบบเดิม ไม่มีรูปซ้อน');
 
   // ---------- 2. อัปโหลดโลโก้ → ตัวอย่าง → บันทึก ----------
+  await tab(a, 'settings');
   await a.setInputFiles('#lgF', { name: 'bad.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
   await a.waitForFunction(() => document.getElementById('lgErr').textContent);
   assert.match(await a.textContent('#lgErr'), /PNG, JPG หรือ WebP/);
@@ -78,6 +80,7 @@ async function main() {
   assert.match(saved.data.stringValue, /^data:image\/jpeg;base64,/); assert.ok(saved.data.stringValue.length <= 60000); assert.ok(saved.updatedAt.timestampValue);
   assert.equal(await a.locator('#sheet .qlg').count(), 3);
   if (zbar) { const f = path.join(SHOTS, 'qr-preview.png'); await a.locator('#lgPv .qrw').screenshot({ path: f }); assert.equal(scan(f)[0], 'https://sendjoy.store/'); }
+  await tab(a, 'qr');
   await a.screenshot({ path: path.join(SHOTS, 'L1-shop-logo.png'), fullPage: true });
   step('อัปโหลด ดูตัวอย่าง และบันทึกโลโก้ (ไฟล์ผิดชนิดถูกปฏิเสธ)');
 
@@ -130,7 +133,7 @@ async function main() {
   step('ร้านอื่นและคนไม่ล็อกอินตั้งหรือลบโลโก้ร้าน A ไม่ได้');
 
   // ---------- 6. ลบโลโก้ → กลับเป็นแบบเดิม ----------
-  await openShop(a, 'ร้านดอกไม้มีโลโก้'); assert.equal(await a.isVisible('#lgDel'), true);
+  await openShop(a, 'ร้านดอกไม้มีโลโก้'); await tab(a, 'settings'); assert.equal(await a.isVisible('#lgDel'), true);
   await a.click('#lgDel'); await a.waitForFunction(() => document.getElementById('lgOk').textContent.includes('ลบโลโก้แล้ว'));
   assert.equal(await a.locator('#sheet .qlg').count(), 0); assert.equal((await adminFetch('/shopLogos/' + SA)).status, 404);
   await v.goto(base + '/card.html?c=' + codeList[0]); await v.waitForFunction(() => document.querySelector('.nm').textContent === 'คุณแม่'); await v.waitForTimeout(800);

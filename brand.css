@@ -1,15 +1,25 @@
+/* Hallmark · shape: kept brand, feature stack · genre: editorial · theme: brand · redesign: full
+ * paper: #fffdfc · accent: #d6336c · display: Plus Jakarta Sans + Mitr · body: Plus Jakarta Sans + Anuphan · hero: split, live card demo · nav: wordmark and text links · footer: tagline mast · signature: gift tag with a real QR
+ * waive 2a: --glow is the recipient card's own palette, shown only where the page previews a card · v2.0.0 */
 /* SendJoy · Design System. Keep printed QR layouts and recipient palettes independent. */
 :root {
   --plum:#4a1d3d; --rose:#d6336c; --pink:#ff6fa5; --purple:#a77bff;
   --gold:#ffd36e; --blush:#fff1f6; --lilac:#f3ebff; --cream:#fff5d8;
-  --divider:#ecdde7; --paper:#fff;
+  --divider:#ecdde7; --paper:#fffdfc; --wash:#fbf5f3;
+  --rose-deep:#b8265a; --ink-2:#6f4a63; --ink-3:#86647a; --on-rose:#fffdfc;
+  --ok:#1f6b2e; --ok-bg:#e3f4e6; --bad:#a61e1e; --bad-bg:#ffe3e3; --idle:#5f5560; --idle-bg:#f1ebee;
+  --shadow:#4a1d3d0f; --focus:var(--plum);
+  --ease:cubic-bezier(.22,1,.36,1);
   --fade:linear-gradient(100deg,var(--pink),var(--purple));
   --glow:linear-gradient(115deg,#ff8fb8,#c77dff);
   --copy:"Plus Jakarta Sans",Anuphan,sans-serif;
   --title:"Plus Jakarta Sans",Mitr,sans-serif;
 }
+html,body {overflow-x:clip}
+.vh {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media screen {
   body {font:500 16px/1.6 var(--copy)}
+  h1,h2 {text-wrap:balance}
   body:not([data-page="card"]) {background:var(--paper);color:var(--plum)}
   h1,h2,h3 {font-family:var(--title);font-weight:600;line-height:1.35}
   body:not([data-page="card"]) h1 {font-size:clamp(24px,5vw,32px)}
@@ -18,7 +28,7 @@
   .wordmark {display:block;max-width:100%;height:auto}
   .top,header {gap:16px;flex-wrap:wrap}
   .card,.box,[data-page="how"] .st,.faq details {
-    border-radius:24px;box-shadow:0 0 0 1px var(--divider),0 8px 24px #4a1d3d09;
+    border-radius:24px;box-shadow:0 0 0 1px var(--divider),0 8px 24px var(--shadow);
     background:var(--paper);margin-bottom:16px
   }
   .grid .box,.steps .st {margin:0}
@@ -28,27 +38,30 @@
   }
   .btn,button,.auth button,.pill,.b {min-height:48px;border-radius:999px}
   .btn,.auth button,.pill {font-size:16px;padding:11px 24px;line-height:1.5}
-  .btn,.btn.pk,button,.b,.step .n,[data-page="how"] .n {background:var(--fade);color:var(--plum)}
-  .btn.ghost,button.ghost,.g {background:white;color:var(--rose);border-color:var(--divider)}
+  .btn,.btn.pk,button,.b,.step .n,[data-page="how"] .n {background:var(--rose);color:var(--on-rose)}
+  .btn.ghost,button.ghost,.g {background:var(--paper);color:var(--rose);border-color:var(--divider)}
   .flt button.on,.tabs a.on,.plan .bd,.auth button,.hero .btn:not(.ghost),.pill {
-    background:var(--rose);color:white;border-color:var(--rose)
+    background:var(--rose);color:var(--on-rose);border-color:var(--rose)
   }
-  .btn[href*="line.me"] {color:var(--plum)!important;background:var(--fade)!important}
+  .btn[href*="line.me"] {color:var(--on-rose)!important;background:var(--rose)!important}
   input,textarea,select,.flt input,input[type=text],#flt {
     font:500 16px/1.5 var(--copy)!important;color:var(--plum);border-color:var(--divider)
   }
-  :is(a,button,input,textarea,select):focus-visible {outline:3px solid var(--purple);outline-offset:3px}
-  :is(button,.btn):enabled:hover,a.btn:hover {filter:brightness(.96)}
-  .tabs {background:white}
-  .hero {background:var(--glow);color:var(--plum);border-radius:24px}
-  [data-page="index"] .hero {background:white;padding:24px 0 32px;border-radius:0}
+  :is(a,button,input,textarea,select,summary):focus-visible {outline:3px solid var(--focus);outline-offset:3px}
+  :is(button,.btn) {transition:background-color .15s var(--ease),transform .15s var(--ease)}
+  :is(button,.btn):enabled:hover,a.btn:hover {filter:brightness(.94)}
+  :is(button,.btn):enabled:active,a.btn:active {transform:scale(.98)}
+  @media (prefers-reduced-motion:reduce) {:is(button,.btn) {transition:none}}
+  .tabs {background:var(--paper)}
+  .hero {background:var(--blush);color:var(--plum);border-radius:24px}
+  [data-page="index"] .hero {background:var(--paper);padding:24px 0 32px;border-radius:0}
   .hero header nav a {color:var(--plum);font-weight:700;opacity:1}
   [data-page="index"] .hero .blob {display:none}
   .hrow {padding:clamp(24px,4vw,48px);background:var(--blush);border-radius:24px;justify-content:space-between;gap:32px}
   .htxt {min-width:min(100%,280px)}
   .htxt h1 {margin-top:0}
   .htxt .btn {box-shadow:none}
-  .shops .cta a:not(.btn) {color:white}
+  .shops .cta a:not(.btn) {color:var(--on-rose)}
   [data-page="index"] .hero header {margin-bottom:8px}
   .htxt h1 span {color:var(--rose)}
   .stk button,.ths button {min-height:0}
@@ -56,10 +69,10 @@
   .phone span {opacity:1}
   .phone {background:var(--glow);color:var(--paper);border-color:var(--plum);box-shadow:0 0 0 16px var(--lilac)}
   .shops {background:var(--plum);border-radius:24px}
-  [data-page="index"] footer {background:var(--plum);opacity:1;border-radius:24px;padding:24px;margin-bottom:24px;color:white;align-items:center}
-  [data-page="index"] footer a {color:white}
-  body:has(> .auth:not(.hide)) {background:linear-gradient(130deg,var(--blush),white 48%,var(--lilac))}
-  .card.auth {padding:clamp(24px,5vw,32px);border-radius:24px;box-shadow:0 0 0 1px var(--divider),0 16px 48px #4a1d3d0c}
+  [data-page="index"] footer {background:var(--plum);opacity:1;border-radius:24px;padding:24px;margin-bottom:24px;color:var(--on-rose);align-items:center}
+  [data-page="index"] footer a {color:var(--on-rose)}
+  body:has(> .auth:not(.hide)) {background:var(--blush)}
+  .card.auth {padding:clamp(24px,5vw,32px);border-radius:24px;box-shadow:0 0 0 1px var(--divider),0 16px 48px var(--shadow)}
   .auth .wordmark {margin-bottom:24px}
   body .auth h1 {font-size:24px;margin:0 0 8px}
   .auth label {display:block;margin-top:16px;font-size:14px;font-weight:700}
