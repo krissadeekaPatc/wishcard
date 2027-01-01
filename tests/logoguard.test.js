@@ -73,6 +73,20 @@ async function main() {
     assert.deepEqual(await printView(p), { sheet: false, stop: true }, label + ': ถ้าสั่งพิมพ์จากเมนูเบราว์เซอร์ ต้องได้ข้อความเตือน ไม่ใช่แผ่น QR');
   }
   await p.screenshot({ path: path.join(SHOTS, 'G1-logo-failed.png'), fullPage: true });
+  // หน้าร้านแบบแท็บ: คำเตือนอยู่ในแท็บ QR (แท็บแรก) ร้านไม่ต้องเปิดแท็บโลโก้เพื่อรู้ว่าพิมพ์ไม่ได้ และสั่งพิมพ์จากแท็บอื่นจะพากลับมาที่คำเตือน
+  assert.equal(await p.evaluate(() => document.getElementById('main').dataset.view), 'qr');
+  assert.ok(await p.evaluate(() => !!document.getElementById('lgWarn').closest('#v-qr')), 'คำเตือนต้องอยู่ในแท็บ QR');
+  assert.ok(await p.isVisible('#lgWarn'));
+  for (const w of [320, 390, 768, 1024, 1440]) { await p.setViewportSize({ width: w, height: 900 });
+    const o = await p.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, r: document.getElementById('lgWarn').getBoundingClientRect().right - innerWidth }));
+    assert.ok(o.over <= 0 && o.r <= 0 && await p.isVisible('#lgRetry') && await p.isVisible('#lgSkip'), 'คำเตือนล้นจอที่ ' + w + 'px ' + JSON.stringify(o));
+    if (w === 390) await p.screenshot({ path: path.join(SHOTS, 'G1-logo-failed-390.png') }); }
+  await p.setViewportSize({ width: 1200, height: 900 });
+  await p.evaluate(() => { location.hash = '#settings'; }); await p.waitForFunction(() => document.getElementById('main').dataset.view === 'settings');
+  assert.equal(await p.textContent('#lgLoad'), WARN);
+  const nTab = await prints(p); await p.keyboard.press('Control+p'); await p.waitForFunction(() => document.getElementById('main').dataset.view === 'qr');
+  assert.ok(await p.isVisible('#lgWarn')); assert.equal(await prints(p), nTab);
+  assert.equal(await p.evaluate(() => document.activeElement.id), 'lgWarn', 'โฟกัสต้องไปที่คำเตือน');
   step('HTTP 500 และเน็ตหลุด: เตือนข้างปุ่มพิมพ์ พิมพ์ไม่ได้ทั้งจากปุ่มและ Ctrl/Cmd+P');
 
   // ---------- 3. ยืนยันพิมพ์โดยไม่มีโลโก้: พิมพ์ได้ครั้งนั้นครั้งเดียว ----------

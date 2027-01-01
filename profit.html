@@ -92,12 +92,12 @@ input.bad{border-color:#c92a2a;background:#fff5f5}
 @media(max-width:480px){.g2.keep{grid-template-columns:1fr 1fr}.sum.four{grid-template-columns:repeat(2,1fr)}}
 </style>
 <link rel="stylesheet" href="forms.css">
-<link href="brand.css" rel="stylesheet">
+<link href="brand.css?v=3" rel="stylesheet">
 </head>
 <body data-page="profit">
 <div class="top">
   <img class="wordmark" src="sendjoy-rose.svg" alt="SendJoy" width="122" height="31">
-  <a class="back" href="shop.html">← ร้านของฉัน</a>
+  <a class="back" href="shop.html">กลับหน้าร้าน</a>
 </div>
 <h1 class="ttl">ต้นทุนและกำไร</h1>
 <p class="sub" id="shopName">กำลังโหลด…</p>
@@ -513,7 +513,7 @@ function calcProduct(){
   const{p,bad}=readProduct(),s=PC.productSummary(p);
   $('pCost').textContent=B(s.cost);$('pProfit').textContent=B(s.profit);$('pMargin').textContent=PC.pct(s.margin);
   const W={labor:'มีรายการที่ดูเหมือนค่าแรงอยู่ในวัตถุดิบ และใส่ช่องค่าแรงด้วย ตรวจว่าไม่ได้นับซ้ำ',packaging:'มีรายการที่ดูเหมือนแพ็กเกจอยู่ในวัตถุดิบ และใส่ช่องแพ็กเกจด้วย ตรวจว่าไม่ได้นับซ้ำ',card:'มีรายการการ์ดอยู่ในวัตถุดิบ และใส่ช่องการ์ดด้วย ตรวจว่าไม่ได้นับซ้ำ'};
-  $('pWarn').innerHTML=PC.duplicateWarnings(p).map(w=>'<div class="warn">⚠️ '+esc(w.startsWith('dup:')?'มีรายการชื่อ "'+w.slice(4)+'" ซ้ำกัน ตรวจว่าไม่ได้นับซ้ำ':W[w])+'</div>').join('');
+  $('pWarn').innerHTML=PC.duplicateWarnings(p).map(w=>'<div class="warn">'+esc(w.startsWith('dup:')?'มีรายการชื่อ "'+w.slice(4)+'" ซ้ำกัน ตรวจว่าไม่ได้นับซ้ำ':W[w])+'</div>').join('');
   return{p,bad};
 }
 function openProduct(src,asCopy){

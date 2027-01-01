@@ -3,139 +3,296 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ff8fb8">
-<title>SendJoy · การ์ดอวยพรขยับได้ แค่สแกน QR</title>
-<meta name="description" content="การ์ดอวยพรที่เคลื่อนไหวได้ เป่าเทียน ขูดรูปลับ เปิดด้วย QR ไม่ต้องลงแอป สำหรับคนให้ของขวัญ และร้านดอกไม้ ร้านของขวัญ">
-<meta property="og:title" content="SendJoy · การ์ดอวยพรขยับได้ แค่สแกน QR">
-<meta property="og:description" content="เป่าเทียน ขูดรูปลับ ดอกไม้ลอยทั้งจอ ติด QR บนช่อดอกไม้ ไม่ต้องลงแอป">
+<meta name="theme-color" content="#fff1f6">
+<title>SendJoy · การ์ดดิจิทัลสำหรับร้านดอกไม้ เบเกอรี่ และร้านของขวัญ</title>
+<meta name="description" content="ให้ลูกค้าของร้านเขียนการ์ดอวยพรเองผ่าน QR แนบไปกับดอกไม้ เค้ก และของขวัญ ผู้รับสแกนเปิดได้ทันที ไม่ต้องลงแอป ทดลองฟรี 14 วัน">
+<meta property="og:title" content="SendJoy · ให้ทุกของขวัญมีเรื่องราว">
+<meta property="og:description" content="การ์ดดิจิทัลที่ลูกค้าเขียนเอง แนบไปกับดอกไม้ เค้ก และของขวัญจากร้านคุณ ทดลองฟรี 14 วัน">
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&amp;family=Mitr:wght@500;600&amp;family=Plus+Jakarta+Sans:wght@500;700;750&amp;display=swap" rel="stylesheet">
+<link href="brand.css?v=3" rel="stylesheet">
 <style>
+/* SendJoy home · ใช้ตัวแปรสีและฟอนต์จาก brand.css ทั้งหมด */
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Mitr',sans-serif;color:#3b1d33;background:#fff8fb;line-height:1.6}
+body{background:var(--paper);color:var(--plum)}
 a{color:inherit}
-.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 0}
-.logo{font-weight:600;font-size:20px;color:#d6336c;text-decoration:none}
-header nav a{font-size:15px;text-decoration:none;margin-left:16px;opacity:.8}
-.hero{background:linear-gradient(150deg,#ff8fb8,#c77dff);color:#fff;border-radius:0 0 36px 36px;padding:40px 0 56px;position:relative;overflow:hidden}
-.hero header .logo,.hero header nav a{color:#fff}
-.blob{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;pointer-events:none}
-.hrow{display:flex;gap:40px;align-items:center;flex-wrap:wrap;position:relative}
-.htxt{flex:1;min-width:280px}
-h1{font-size:clamp(34px,6vw,54px);line-height:1.15;font-weight:600;margin:20px 0 14px}
-.lead{font-size:clamp(17px,2.4vw,20px);font-weight:500;opacity:.95;max-width:520px}
-.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.btn{display:inline-block;font:500 17px Mitr;text-decoration:none;border-radius:99px;padding:14px 26px;background:#fff;color:#d6336c;box-shadow:0 12px 28px #0002}
-.btn.ghost{background:#ffffff22;color:#fff;border:2px solid #fffa;box-shadow:none}
-.btn.pk{background:linear-gradient(90deg,#ff6fa5,#a77bff);color:#fff}
-.phone{width:240px;height:460px;border-radius:38px;border:10px solid #2b1b2a;background:linear-gradient(160deg,#4facfe,#00c6fb);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;box-shadow:0 30px 60px #0004;margin:0 auto;position:relative;overflow:hidden}
-.phone .e{font-size:70px;animation:pop 2.4s ease-in-out infinite}
-.phone b{font-size:22px;margin-top:8px}.phone span{font-size:15px;opacity:.9}
-.phone i{position:absolute;font-style:normal;animation:up 5s linear infinite;bottom:-30px}
-@keyframes pop{50%{transform:translateY(-10px) rotate(-4deg)}}
-@keyframes up{to{transform:translateY(-520px) rotate(30deg);opacity:0}}
-section{padding:56px 0}
-h2{font-size:clamp(26px,4vw,34px);font-weight:600;margin-bottom:8px}
-.sub{font-weight:500;opacity:.7;margin-bottom:26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.box{background:#fff;border-radius:22px;padding:22px;box-shadow:0 10px 28px #c2679a1f}
-.box .e{font-size:38px}.box b{display:block;font-size:19px;margin:8px 0 4px}.box p{font-weight:500;font-size:15px;opacity:.8}
-.step .n{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ff6fa5,#a77bff);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;font-size:19px}
-.who{display:inline-block;font-size:13px;background:#ffe3ee;color:#d6336c;border-radius:99px;padding:1px 10px;margin-top:10px}
-.plan{position:relative;border:2px solid #f3c6dc}
-.plan.hot{border-color:#ff6fa5;box-shadow:0 0 0 4px #ff6fa522}
-.plan .bd{position:absolute;top:-12px;right:16px;background:#ff6fa5;color:#fff;font-size:12px;padding:2px 12px;border-radius:99px}
-.pr{font-size:32px;font-weight:600;color:#d6336c}.pr small{font-size:14px;font-weight:500;opacity:.7}
-.plan ul{list-style:none;font-weight:500;font-size:15px;line-height:1.9;margin-top:6px}
-.shops{background:#3b1d33;color:#fff;border-radius:36px;padding:44px 28px}
-.shops .sub{opacity:.75}
-.shops .box{background:#ffffff12;box-shadow:none;color:#fff}
-.shops .plan{border-color:#ffffff33}.shops .plan.hot{border-color:#ff8fb8}
-.shops .pr{color:#ff8fb8}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
-.faq details{background:#fff;border-radius:16px;padding:14px 18px;margin-bottom:10px;box-shadow:0 6px 18px #c2679a14}
-.faq summary{cursor:pointer;font-weight:500}
-.faq p{font-weight:500;margin-top:6px;opacity:.85}
-footer{padding:30px 0 44px;font-size:14px;opacity:.7;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
-footer a{text-decoration:none;margin-right:14px}
-@media (max-width:640px){header nav a.hide-m{display:none}.hero{padding-top:20px}.phone{width:200px;height:380px}}
-@media (prefers-reduced-motion:reduce){.phone .e,.phone i{animation:none}}
+img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1168px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:16px;top:16px;background:var(--paper);padding:8px 16px;border-radius:8px;z-index:9}.skip:not(:focus){width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
+
+/* แถบบน */
+.nav{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.nav ul{display:flex;align-items:center;gap:28px;list-style:none}
+.nav ul a{font-size:15px;font-weight:700;text-decoration:none;color:var(--ink-2)}
+.nav ul a:hover{color:var(--plum)}
+.nav .btn{min-height:40px;padding:8px 20px;font-size:15px;text-decoration:none;display:inline-flex;align-items:center;color:var(--on-rose)}
+
+/* ส่วนบนสุด */
+.hero{background:var(--blush);border-radius:0}
+.hero-in{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:120px;align-items:center;padding:32px 0 72px}
+body.home h1{font-size:clamp(40px,5.6vw,76px);line-height:1.2;font-weight:600;overflow-wrap:break-word;min-width:0}
+.lead{font-size:clamp(18px,1.5vw,22px);line-height:1.6;color:var(--ink-2);max-width:30em;margin-top:20px}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
+.acts .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 28px;font-size:17px}
+.acts .btn.ghost{border:1px solid var(--divider)}
+.terms{font-size:14px;color:var(--ink-2);margin-top:16px}
+
+/* การ์ดตัวอย่างที่เล่นได้ + ป้ายห้อยของขวัญ */
+.stage{position:relative;width:min(100%,312px);margin:0 auto}
+.screen{position:relative;aspect-ratio:9/18.4;border-radius:32px;overflow:hidden;background:var(--plum);box-shadow:0 0 0 8px var(--paper),0 0 0 9px var(--divider),0 32px 64px var(--shadow)}
+.screen img,.screen iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.play{position:absolute;inset:0;width:100%;height:100%;display:flex;align-items:flex-end;justify-content:center;padding:24px;background:transparent;border-radius:0;min-height:0;cursor:pointer}
+.play span{white-space:nowrap;background:var(--paper);color:var(--plum);border-radius:999px;padding:10px 20px;font-size:15px;font-weight:700;box-shadow:0 8px 24px var(--shadow)}
+.play:enabled:hover{filter:none}.play:enabled:active{transform:none}
+.play[hidden],.demo-bar[hidden],.demo-bar [hidden]{display:none}
+.demo-bar{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:center;align-items:center;margin:20px 0 0;font-size:14px;color:var(--ink-2);text-align:center}
+.demo-bar span{flex:1 0 100%}.demo-bar span:empty{display:none}
+.demo-bar a,.demo-bar .link{color:var(--rose-deep);font:inherit;font-weight:600;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:8px 4px;min-height:44px;border-radius:6px;cursor:pointer;box-shadow:none}
+.tag{position:absolute;left:-88px;bottom:40px;width:148px;background:var(--cream);color:var(--plum);padding:36px 14px 14px;text-align:center;border-radius:12px;
+  clip-path:polygon(28% 0,72% 0,100% 15%,100% 100%,0 100%,0 15%);transform:rotate(-7deg);filter:drop-shadow(0 12px 20px var(--shadow))}
+.tag::before{content:"";position:absolute;left:50%;top:12px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--blush);box-shadow:inset 0 0 0 2px var(--gold)}
+.tag svg{width:100%;height:auto;display:block;background:var(--paper);padding:6px;border-radius:6px}
+.tag b{display:block;font-size:13px;font-weight:700;margin-top:8px;line-height:1.35}
+
+/* ส่วนเนื้อหา */
+section{padding:112px 0 0}
+.home h2{font-size:clamp(30px,3.6vw,52px);line-height:1.25;font-weight:600}
+.sec-lead{font-size:18px;color:var(--ink-2);max-width:34em;margin-top:12px}
+
+/* ประโยชน์ของร้าน */
+.gains{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px}
+.gains ol{list-style:none;counter-reset:g}
+.gains li{counter-increment:g;display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px 16px;padding:28px 0;border-top:1px solid var(--divider)}
+.gains li:last-child{border-bottom:1px solid var(--divider)}
+.gains li::before{content:counter(g);font:750 28px/1.2 var(--title);color:var(--rose);font-variant-numeric:tabular-nums}
+.gains h3{font-size:clamp(20px,1.8vw,26px);font-weight:600;line-height:1.35}
+.gains p{grid-column:2;color:var(--ink-2);font-size:17px}
+
+/* เรื่องราว 4 ขั้น */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:48px;list-style:none}
+.flow li{min-width:0}
+.who{display:inline-block;background:var(--cream);color:var(--plum);font-size:13px;font-weight:700;border-radius:6px;padding:2px 10px}
+.flow h3{font-size:20px;font-weight:600;line-height:1.35;margin:12px 0 4px}
+.flow p{font-size:15px;color:var(--ink-2);min-height:4.8em}
+.flow figure{margin-top:16px;border-radius:20px;overflow:hidden;background:var(--wash);box-shadow:0 0 0 1px var(--divider);aspect-ratio:9/16}
+.flow img{width:100%;height:100%;object-fit:cover;object-position:top}
+.cap{font-size:13px;color:var(--ink-3);margin-top:16px}
+
+/* ราคา */
+.price{background:var(--plum);color:var(--on-rose);border-radius:32px;padding:clamp(32px,5vw,72px)}
+.price h2{color:var(--on-rose)}
+.price .sec-lead{color:var(--lilac)}
+.offers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:40px;border-top:1px solid var(--ink-2)}
+.offer{padding:32px 32px 32px 0}
+.offer + .offer{padding-left:32px;border-left:1px solid var(--ink-2)}
+.offer h3{font-size:18px;font-weight:700;color:var(--gold)}
+.amt{font:750 clamp(56px,8vw,104px)/1.1 var(--title);font-variant-numeric:tabular-nums;margin-top:8px}
+.amt small{font:500 18px/1.5 var(--copy);color:var(--lilac);margin-left:8px}
+.offer ul{list-style:none;margin-top:16px;font-size:17px;line-height:2}
+.offer li{display:flex;gap:10px;align-items:baseline}
+.offer svg{flex:none;width:16px;height:16px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transform:translateY(2px)}
+.fine{font-size:14px;color:var(--lilac);margin-top:8px;max-width:48em}
+.fine + .fine{margin-top:4px}
+.price .acts .btn{background:var(--paper);color:var(--plum)}
+.price .acts .btn.ghost{background:transparent;color:var(--on-rose);border-color:var(--ink-3)}
+.price .acts a.txt{align-self:center;font-weight:700;color:var(--on-rose);margin-left:8px}
+.price :is(a,button):focus-visible{outline-color:var(--gold)}
+
+/* คำถาม */
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:48px}
+.faq details{border-top:1px solid var(--divider);padding:20px 0;border-radius:0;box-shadow:none;margin:0;background:transparent}
+.faq details:last-child{border-bottom:1px solid var(--divider)}
+.faq summary{cursor:pointer;font-size:19px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font:500 24px/1 var(--title);color:var(--rose)}
+.faq details[open] summary::after{content:"−"}
+.faq p{color:var(--ink-2);margin-top:8px;max-width:38em}
+.faq p a{color:var(--rose);font-weight:700}
+
+/* ท้ายหน้า */
+footer{margin-top:112px;border-top:1px solid var(--divider);padding:40px 0 56px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+footer .say{font:600 clamp(22px,2.4vw,32px)/1.35 var(--title);margin-top:16px}
+footer nav{display:flex;gap:24px;flex-wrap:wrap;font-size:15px}
+footer nav a{text-decoration:none;color:var(--ink-2);font-weight:700;white-space:nowrap}
+footer small{display:block;font-size:14px;color:var(--ink-3);margin-top:12px;text-align:right}
+
+@media (max-width:1000px){
+  .hero-in{grid-template-columns:minmax(0,1fr);padding-bottom:56px}
+  .stage{margin-left:auto;margin-right:24px}
+  .gains,.faq{grid-template-columns:minmax(0,1fr);gap:24px}
+  .flow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .flow p{min-height:0}
+}
+@media (max-width:640px){
+  .wrap{padding:0 16px}
+  .nav ul li.wide{display:none}
+  .nav ul{gap:16px}
+  .acts .btn{width:100%}
+  .stage{width:min(72%,280px);margin-right:8px}
+  .tag{left:-72px;width:124px;bottom:auto;top:72px}
+  section{padding-top:72px}
+  .flow{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding:0 16px 8px}
+  .flow li{flex:0 0 72%;scroll-snap-align:center}
+  .offers{grid-template-columns:minmax(0,1fr)}
+  .offer{padding:24px 0}
+  .offer + .offer{padding-left:0;border-left:0;border-top:1px solid var(--ink-2)}
+  .price{border-radius:24px;margin-inline:-8px}
+  .price .acts a.txt{margin:8px 0 0;width:100%;text-align:center}
+  footer{grid-template-columns:minmax(0,1fr);margin-top:72px}
+  footer small{text-align:left}
+}
 </style>
-<link href="brand.css" rel="stylesheet">
 </head>
-<body data-page="index">
+<body class="home" data-page="home">
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
 
 <div class="hero">
-  <div class="blob" style="width:420px;height:420px;background:#ffd36e;right:-100px;top:-120px"></div>
-  <div class="blob" style="width:380px;height:380px;background:#7b5cff;left:-140px;bottom:-160px"></div>
   <div class="wrap">
-    <header><a class="logo" href="/"><img class="wordmark" src="sendjoy-duo.svg" alt="SendJoy" width="122" height="31"></a>
-      <nav><a class="hide-m" href="/how">วิธีใช้</a><a class="hide-m" href="#shops">สำหรับร้าน</a><a href="shop.html">เข้าสู่ระบบร้าน</a></nav></header>
-    <div class="hrow">
-      <div class="htxt">
-        <h1>การ์ดอวยพรขยับได้<br><span>แค่สแกน QR</span></h1>
-        <p class="lead">เป่าเทียนบนจอ ขูดเปิดรูปลับ ดอกไม้ลอยทั้งจอ<br>ติด QR บนของขวัญ คนรับสแกนเปิดได้เลย ไม่ต้องลงแอป</p>
-        <div class="btns"><a class="btn" href="#shops">สำหรับร้านค้า</a><a class="btn ghost" href="/c/nfubc529">ดูการ์ดตัวอย่าง</a></div>
+    <header class="nav">
+      <a href="/" aria-label="SendJoy หน้าแรก"><img class="wordmark" src="sendjoy-duo.svg" alt="SendJoy" width="122" height="31"></a>
+      <nav aria-label="เมนูหลัก"><ul>
+        <li class="wide"><a href="#how">ขั้นตอน</a></li>
+        <li class="wide"><a href="#shops">ราคา</a></li>
+        <li class="wide"><a href="/how">วิธีใช้</a></li>
+        <li><a href="shop.html">เข้าสู่ระบบร้าน</a></li>
+      </ul></nav>
+    </header>
+    <main id="main" class="hero-in">
+      <div>
+        <h1>ให้ทุกของขวัญ<br>มีเรื่องราว</h1>
+        <p class="lead">การ์ดดิจิทัลที่ลูกค้าเขียนเอง แนบไปกับดอกไม้ เค้ก และของขวัญทุกชิ้นจากร้านคุณ</p>
+        <div class="acts">
+          <a class="btn" href="https://line.me/R/ti/p/@875ptaml" target="_blank" rel="noopener">ขอทดลองฟรีทาง LINE</a>
+          <a class="btn ghost" id="try" href="/c/nfubc529">เปิดการ์ดตัวอย่าง</a>
+        </div>
+        <p class="terms">ทดลองฟรี 14 วัน 10 การ์ด จากนั้น ฿390 ต่อเดือน</p>
       </div>
-      <div class="phone" aria-hidden="true">
-        <div class="e">💐</div><b>HAPPY BIRTHDAY</b><span>คุณแม่</span>
-        <i style="left:12%;animation-delay:0s">🌸</i><i style="left:70%;animation-delay:1.6s">💗</i><i style="left:40%;animation-delay:3.1s">✨</i><i style="left:85%;animation-delay:4s">🌷</i>
+      <div class="stage">
+        <div class="screen" id="screen">
+          <img src="img/card.jpg" alt="หน้าจอการ์ดอวยพรตัวอย่างที่ผู้รับเห็นเมื่อสแกน QR" width="780" height="1596">
+          <button type="button" class="play" id="play" aria-label="เล่นการ์ดตัวอย่างในหน้านี้"><span>แตะเพื่อเล่นการ์ดตัวอย่าง</span></button>
+        </div>
+        <p class="demo-bar" id="demoBar" hidden><span id="demoMsg" role="status"></span><button type="button" class="link" id="replay">เล่นใหม่ตั้งแต่ต้น</button><a href="/c/nfubc529" target="_blank" rel="noopener" id="demoOpen">เปิดการ์ดในหน้าใหม่</a></p>
+        <div class="tag" aria-hidden="true"><svg viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="currentColor" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM9 0h1v1h-1zM12 0h1v1h-1zM13 0h1v1h-1zM16 0h1v1h-1zM18 0h1v1h-1zM19 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM24 0h1v1h-1zM25 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM13 1h1v1h-1zM14 1h1v1h-1zM15 1h1v1h-1zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM9 2h1v1h-1zM13 2h1v1h-1zM16 2h1v1h-1zM17 2h1v1h-1zM19 2h1v1h-1zM20 2h1v1h-1zM22 2h1v1h-1zM24 2h1v1h-1zM25 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM10 3h1v1h-1zM13 3h1v1h-1zM14 3h1v1h-1zM15 3h1v1h-1zM22 3h1v1h-1zM24 3h1v1h-1zM25 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM16 4h1v1h-1zM17 4h1v1h-1zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h1v1h-1zM24 4h1v1h-1zM25 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM9 5h1v1h-1zM12 5h1v1h-1zM13 5h1v1h-1zM14 5h1v1h-1zM17 5h1v1h-1zM18 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM23 6h1v1h-1zM24 6h1v1h-1zM25 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM9 7h1v1h-1zM10 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM14 7h1v1h-1zM17 7h1v1h-1zM18 7h1v1h-1zM20 7h1v1h-1zM0 8h1v1h-1zM3 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM8 8h1v1h-1zM12 8h1v1h-1zM15 8h1v1h-1zM21 8h1v1h-1zM23 8h1v1h-1zM7 9h1v1h-1zM8 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM14 9h1v1h-1zM15 9h1v1h-1zM20 9h1v1h-1zM21 9h1v1h-1zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h1v1h-1zM0 10h1v1h-1zM3 10h1v1h-1zM5 10h1v1h-1zM6 10h1v1h-1zM9 10h1v1h-1zM12 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM19 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM27 10h1v1h-1zM1 11h1v1h-1zM4 11h1v1h-1zM7 11h1v1h-1zM14 11h1v1h-1zM15 11h1v1h-1zM20 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM27 11h1v1h-1zM0 12h1v1h-1zM1 12h1v1h-1zM2 12h1v1h-1zM3 12h1v1h-1zM4 12h1v1h-1zM6 12h1v1h-1zM8 12h1v1h-1zM9 12h1v1h-1zM12 12h1v1h-1zM16 12h1v1h-1zM17 12h1v1h-1zM21 12h1v1h-1zM22 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM2 13h1v1h-1zM8 13h1v1h-1zM9 13h1v1h-1zM11 13h1v1h-1zM12 13h1v1h-1zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM20 13h1v1h-1zM21 13h1v1h-1zM2 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM11 14h1v1h-1zM12 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM20 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM28 14h1v1h-1zM3 15h1v1h-1zM5 15h1v1h-1zM8 15h1v1h-1zM9 15h1v1h-1zM10 15h1v1h-1zM13 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM17 15h1v1h-1zM20 15h1v1h-1zM22 15h1v1h-1zM24 15h1v1h-1zM25 15h1v1h-1zM27 15h1v1h-1zM4 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM7 16h1v1h-1zM11 16h1v1h-1zM12 16h1v1h-1zM13 16h1v1h-1zM14 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM20 16h1v1h-1zM21 16h1v1h-1zM27 16h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM10 17h1v1h-1zM15 17h1v1h-1zM18 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM25 17h1v1h-1zM28 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM13 18h1v1h-1zM20 18h1v1h-1zM23 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM3 19h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM8 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM16 19h1v1h-1zM17 19h1v1h-1zM18 19h1v1h-1zM20 19h1v1h-1zM22 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM9 20h1v1h-1zM11 20h1v1h-1zM14 20h1v1h-1zM15 20h1v1h-1zM20 20h1v1h-1zM21 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM26 20h1v1h-1zM8 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM13 21h1v1h-1zM17 21h1v1h-1zM20 21h1v1h-1zM24 21h1v1h-1zM26 21h1v1h-1zM27 21h1v1h-1zM28 21h1v1h-1zM0 22h1v1h-1zM1 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM4 22h1v1h-1zM5 22h1v1h-1zM6 22h1v1h-1zM12 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM18 22h1v1h-1zM20 22h1v1h-1zM22 22h1v1h-1zM24 22h1v1h-1zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM9 23h1v1h-1zM10 23h1v1h-1zM13 23h1v1h-1zM20 23h1v1h-1zM24 23h1v1h-1zM25 23h1v1h-1zM26 23h1v1h-1zM27 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM3 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM9 24h1v1h-1zM14 24h1v1h-1zM17 24h1v1h-1zM20 24h1v1h-1zM21 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM28 24h1v1h-1zM0 25h1v1h-1zM2 25h1v1h-1zM3 25h1v1h-1zM4 25h1v1h-1zM6 25h1v1h-1zM8 25h1v1h-1zM10 25h1v1h-1zM11 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM21 25h1v1h-1zM22 25h1v1h-1zM23 25h1v1h-1zM24 25h1v1h-1zM25 25h1v1h-1zM26 25h1v1h-1zM27 25h1v1h-1zM0 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM6 26h1v1h-1zM9 26h1v1h-1zM11 26h1v1h-1zM12 26h1v1h-1zM18 26h1v1h-1zM24 26h1v1h-1zM25 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM10 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM14 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM22 27h1v1h-1zM24 27h1v1h-1zM27 27h1v1h-1zM0 28h1v1h-1zM1 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM5 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM9 28h1v1h-1zM10 28h1v1h-1zM11 28h1v1h-1zM12 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM16 28h1v1h-1zM17 28h1v1h-1zM18 28h1v1h-1zM20 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM27 28h1v1h-1z"/></svg><b>สแกนเพื่อเปิดการ์ด</b></div>
       </div>
-    </div>
+    </main>
   </div>
 </div>
 
 <div class="wrap">
-  <section>
-    <h2>มีอะไรในการ์ด</h2><p class="sub">มีครบทุกใบ</p>
-    <div class="grid">
-      <div class="box"><div class="e">🎂</div><b>เป่าเทียน</b><p>แตะเค้กบนจอ แล้วขอพร</p></div>
-      <div class="box"><div class="e">🎟️</div><b>ขูดรูปลับ</b><p>ใช้นิ้วขูด รูปถึงจะโผล่</p></div>
-      <div class="box"><div class="e">🎨</div><b>แต่งได้เอง</b><p>6 สี 6 ของลอย 4 แบบเปลี่ยนหน้า</p></div>
-      <div class="box"><div class="e">📱</div><b>เปิดได้ทุกมือถือ</b><p>สแกน QR หรือกดลิงก์ ไม่ต้องลงแอป</p></div>
+  <section class="gains" aria-labelledby="h-gains">
+    <div>
+      <h2 id="h-gains">สิ่งที่ร้านได้</h2>
+      <p class="sec-lead">ของชิ้นเดิม ราคาเดิม แต่ลูกค้าได้ส่งความรู้สึกไปด้วย</p>
     </div>
+    <ol>
+      <li><h3>ต่างจากร้านอื่น โดยไม่ต้องลดราคา</h3><p>ช่อดอกไม้หรือเค้กของร้านมาพร้อมการ์ดที่ขยับได้ เป่าเทียนได้ และขูดเปิดรูปได้</p></li>
+      <li><h3>ลูกค้าแต่งการ์ดเอง</h3><p>สแกน QR แล้วใส่ชื่อ คำอวยพร รูป และเลือกธีมเองบนมือถือ ดูตัวอย่างก่อนบันทึกได้</p></li>
+      <li><h3>ผู้รับได้เซอร์ไพรส์อีกครั้ง</h3><p>ได้ของแล้วสแกน QR บนของขวัญ การ์ดเปิดขึ้นทันที ไม่ต้องลงแอป</p></li>
+      <li><h3>พนักงานแค่พิมพ์แล้วติด</h3><p>ร้านพิมพ์ QR เปล่าไว้ล่วงหน้าบนกระดาษ A4 ตอนขายแค่ยื่นให้ลูกค้าหรือส่งรูปทาง LINE</p></li>
+    </ol>
   </section>
 
-  <section id="how">
-    <h2>วิธีใช้</h2><p class="sub">3 ขั้น</p>
-    <div class="grid">
-      <div class="box step"><div class="n">1</div><b>ใส่ชื่อ คำอวยพร รูป</b><p>เลือกธีมที่ชอบ ดูตัวอย่างก่อนได้</p></div>
-      <div class="box step"><div class="n">2</div><b>บันทึก ได้ลิงก์ + QR</b><p>ส่งทาง LINE หรือพิมพ์ติดของขวัญ</p></div>
-      <div class="box step"><div class="n">3</div><b>คนรับเปิด เจอเซอร์ไพรส์</b><p>เป่าเทียน อ่านคำอวยพร ขูดดูรูป</p></div>
-    </div>
-    <div class="cta"><a class="btn pk" href="/how">ดูวิธีใช้แบบละเอียด →</a></div>
+  <section id="how" aria-labelledby="h-flow">
+    <h2 id="h-flow">จากหน้าร้าน ถึงมือผู้รับ</h2>
+    <p class="sec-lead">หน้าจอจริงของระบบทั้ง 4 ขั้น</p>
+    <ol class="flow">
+      <li><span class="who">1 ร้าน</span><h3>เตรียม QR</h3><p>สร้าง QR เปล่าเป็นชุด แล้วพิมพ์ติดของ</p>
+        <figure><img loading="lazy" src="img/step-shop.jpg" alt="หน้าร้านค้า แสดงปุ่มสร้าง QR ปุ่มพิมพ์ และรายการ QR ของร้าน" width="780" height="1386"></figure></li>
+      <li><span class="who">2 คนซื้อ</span><h3>แต่งการ์ดเอง</h3><p>สแกนแล้วใส่ข้อความ รูป และธีม บันทึกแล้ว QR ล็อก</p>
+        <figure><img loading="lazy" src="img/step-buyer.jpg" alt="หน้ากรอกการ์ดของคนซื้อ มีช่องชื่อ คำอวยพร และตัวเลือกธีม" width="780" height="1386"></figure></li>
+      <li><span class="who">3 คนรับ</span><h3>สแกนแล้วเปิด</h3><p>เป่าเทียน อ่านคำอวยพร และขูดดูรูป</p>
+        <figure><img loading="lazy" src="img/card.jpg" alt="การ์ดอวยพรที่ผู้รับเห็นหลังสแกน QR" width="780" height="1596"></figure></li>
+      <li><span class="who">4 ร้าน</span><h3>เห็นว่าการ์ดถูกเปิด</h3><p>ดูว่าใบไหนกรอกแล้ว เปิดกี่ครั้ง และเปิดจากช่องทางไหน</p>
+        <figure><img loading="lazy" src="img/step-stats.jpg" alt="หน้าสถิติการเปิดการ์ดของร้าน" width="780" height="1386"></figure></li>
+    </ol>
+    <p class="cap">ภาพหน้าจอใช้ร้านและข้อมูลตัวอย่าง สถิติแสดงเฉพาะการกรอกและการเปิดการ์ด ไม่มีข้อมูลส่วนตัวของผู้รับ</p>
   </section>
 
-  <section id="shops" style="padding-top:20px">
-    <div class="shops">
-      <h2>สำหรับร้านดอกไม้ ร้านของขวัญ</h2>
-      <p class="sub">ร้านพิมพ์ QR เปล่าเอง ลูกค้าสแกนใส่ข้อความ ร้านติดที่ช่อแล้วส่ง</p>
-      <div class="grid" style="margin-bottom:22px">
-        <div class="box step"><div class="n">1</div><span class="who">ร้าน</span><b>ให้ QR ตอนลูกค้าสั่ง</b><p>ยื่นสติกเกอร์ หรือส่งรูปทาง LINE</p></div>
-        <div class="box step"><div class="n">2</div><span class="who">คนซื้อ</span><b>สแกน ใส่ข้อความ</b><p>บันทึกแล้ว QR ล็อก แก้ไม่ได้</p></div>
-        <div class="box step"><div class="n">3</div><span class="who">คนรับ</span><b>สแกน QR บนช่อ</b><p>เปิดการ์ดเซอร์ไพรส์</p></div>
+  <section id="shops" aria-labelledby="h-price">
+    <div class="price">
+      <h2 id="h-price">ราคา</h2>
+      <p class="sec-lead">นับเฉพาะการ์ดที่ลูกค้ากรอกแล้ว QR ที่พิมพ์ไว้แต่ยังไม่มีคนกรอกไม่เสียโควตา</p>
+      <div class="offers">
+        <div class="offer">
+          <h3>ทดลอง</h3>
+          <p class="amt">ฟรี<small>14 วัน</small></p>
+          <ul>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4L14 4"/></svg>10 การ์ด</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4L14 4"/></svg>ใช้ได้ครบทุกอย่างเหมือนรายเดือน</li>
+          </ul>
+        </div>
+        <div class="offer">
+          <h3>รายเดือน</h3>
+          <p class="amt">฿390<small>ต่อเดือน</small></p>
+          <ul>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4L14 4"/></svg>60 การ์ดต่อเดือน</li>
+            <li><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8.5l4 4L14 4"/></svg>ดูสถานะ QR และสถิติการเปิดการ์ด</li>
+          </ul>
+        </div>
       </div>
-      <div class="grid">
-        <div class="box plan"><b>ทดลอง</b><div class="pr">ฟรี <small>14 วัน</small></div><ul><li>✓ 10 การ์ด</li><li>✓ ฟีเจอร์ครบ</li></ul></div>
-        <div class="box plan"><b>Basic</b><div class="pr">390 <small>บาท/เดือน</small></div><ul><li>✓ 60 การ์ด/เดือน</li><li>✓ ดูสถานะ QR</li></ul></div>
-        <div class="box plan hot"><span class="bd">คุ้มสุด</span><b>Pro</b><div class="pr">890 <small>บาท/เดือน</small></div><ul><li>✓ 250 การ์ด/เดือน</li><li>✓ โลโก้ร้าน (เร็วๆ นี้)</li></ul></div>
-        <div class="box plan"><b>Unlimited</b><div class="pr">1,590 <small>บาท/เดือน</small></div><ul><li>✓ ไม่จำกัด*</li><li>✓ ซัพพอร์ตด่วน</li></ul></div>
+      <p class="fine">ราคาแนะนำที่ร้านขายต่อให้ลูกค้า 49 ถึง 79 บาทต่อใบ</p>
+      <p class="fine">ใช้มากกว่า 60 การ์ดต่อเดือน ติดต่อเราเพื่อดูแพ็กที่ใหญ่ขึ้น</p>
+      <div class="acts">
+        <a class="btn" href="https://line.me/R/ti/p/@875ptaml" target="_blank" rel="noopener">แอด LINE @875ptaml</a>
+        <a class="btn ghost" href="tel:0917738999">โทร 091-773-8999</a>
+        <a class="txt" href="shop.html">เข้าสู่ระบบร้าน</a>
       </div>
-      <p style="font-size:13px;opacity:.65;margin-top:12px">นับเฉพาะการ์ดที่ลูกค้ากรอก · *fair use 1,000 ใบ/เดือน · ราคาแนะนำขายลูกค้า 49–79 บาท/ใบ</p>
-      <div class="cta"><a class="btn" href="https://line.me/R/ti/p/@875ptaml" target="_blank" rel="noopener" style="background:#06c755;color:#fff">💬 แอด LINE @875ptaml</a><a class="btn" href="tel:0917738999">📞 091-773-8999</a><a class="btn ghost" href="shop.html">เข้าสู่ระบบร้าน</a></div>
     </div>
   </section>
 
-  <section class="faq">
-    <h2>คำถามที่พบบ่อย</h2>
-    <details><summary>ราคาเท่าไร</summary><p>ร้านค้าใช้แพ็กรายเดือน เริ่ม 390 บาท ทดลองฟรี 14 วัน อยากลองก่อน ทัก LINE <a href="https://line.me/R/ti/p/@875ptaml" target="_blank" rel="noopener">@875ptaml</a> หรือโทร 091-773-8999</p></details>
-    <details><summary>แก้การ์ดหลังบันทึกได้ไหม</summary><p>ไม่ได้ ตรวจให้ดีก่อนกดบันทึก ถ้าผิด สร้างใบใหม่ได้</p></details>
-    <details><summary>ใครเปิดการ์ดได้บ้าง</summary><p>ทุกคนที่มีลิงก์หรือ QR ไม่ควรใส่ข้อมูลลับ</p></details>
-    <details><summary>อยากลบการ์ด</summary><p>แจ้งลิงก์การ์ดมาที่ LINE <a href="https://line.me/R/ti/p/@875ptaml" target="_blank" rel="noopener">@875ptaml</a> หรือ 091-773-8999</p></details>
+  <section class="faq" aria-labelledby="h-faq">
+    <h2 id="h-faq">คำถามที่พบบ่อย</h2>
+    <div>
+      <details><summary>เริ่มใช้อย่างไร</summary><p>ทัก LINE <a href="https://line.me/R/ti/p/@875ptaml" target="_blank" rel="noopener">@875ptaml</a> หรือโทร 091-773-8999 เราเปิดบัญชีร้านให้ทดลองฟรี 14 วัน</p></details>
+      <details><summary>แก้การ์ดหลังบันทึกได้ไหม</summary><p>ไม่ได้ ตรวจให้ดีก่อนกดบันทึก ถ้าผิด ใช้ QR ใบใหม่ได้</p></details>
+      <details><summary>ใครเปิดการ์ดได้บ้าง</summary><p>ทุกคนที่มีลิงก์หรือ QR จึงไม่ควรใส่ข้อมูลลับ</p></details>
+      <details><summary>อยากลบการ์ด</summary><p>แจ้งลิงก์การ์ดมาที่ LINE <a href="https://line.me/R/ti/p/@875ptaml" target="_blank" rel="noopener">@875ptaml</a> หรือ 091-773-8999</p></details>
+    </div>
   </section>
 
-  <footer><img class="wordmark" src="sendjoy-night.svg" alt="SendJoy" width="122" height="31"><div><a href="/how">วิธีใช้</a><a href="privacy.html">นโยบายความเป็นส่วนตัว</a><a href="terms.html">ข้อกำหนด</a><a href="shop.html">ร้านค้า</a></div><div>© 2026 SendJoy · sendjoy.store</div></footer>
+  <footer>
+    <div>
+      <img class="wordmark" src="sendjoy-duo.svg" alt="SendJoy" width="122" height="31">
+      <p class="say">ให้ทุกของขวัญมีเรื่องราว</p>
+    </div>
+    <div>
+      <nav aria-label="ลิงก์ท้ายหน้า"><a href="/how">วิธีใช้</a><a href="privacy.html">นโยบายความเป็นส่วนตัว</a><a href="terms.html">ข้อกำหนด</a><a href="shop.html">ร้านค้า</a></nav>
+      <small>© 2026 SendJoy, sendjoy.store</small>
+    </div>
+  </footer>
 </div>
+<script>
+// การ์ดตัวอย่าง: โหลดการ์ดจริงเมื่อผู้ใช้กดเท่านั้น กดซ้ำ = เล่นใหม่ตั้งแต่ต้นใน iframe เดิม (ไม่สร้างซ้อน)
+// ถ้าปิดสคริปต์หรือโหลดในหน้านี้ไม่ได้ ยังมีลิงก์ไปหน้าการ์ดโดยตรง
+(function(){
+  var URL='card.html?id=nfubc529',s=document.getElementById('screen'),play=document.getElementById('play'),
+    bar=document.getElementById('demoBar'),msg=document.getElementById('demoMsg'),again=document.getElementById('replay');
+  var f=null,busy=false,timer=0,lastStart=0;
+  function show(){s.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+  function done(ok){
+    clearTimeout(timer);busy=false;s.removeAttribute('aria-busy');
+    if(ok){play.hidden=true;bar.hidden=false;again.hidden=false;msg.textContent='';try{f.focus({preventScroll:true})}catch(e){}}
+    else{if(f){f.remove();f=null}play.hidden=false;bar.hidden=false;again.hidden=true;
+      msg.textContent='เล่นการ์ดตัวอย่างในหน้านี้ไม่ได้ ลองกดอีกครั้ง หรือเปิดการ์ดในหน้าใหม่';play.focus({preventScroll:true})}
+  }
+  function loaded(){
+    if(!busy)return;var ok=false;
+    try{ok=!!(f.contentDocument&&f.contentDocument.getElementById('app'))}catch(e){}
+    done(ok);
+  }
+  function run(e){
+    if(e)e.preventDefault();show();
+    // กดรัวๆ: ระหว่างกำลังโหลด หรือเพิ่งเริ่มเล่นไม่ถึงครึ่งวินาที ไม่เริ่มซ้ำ
+    if(busy||Date.now()-lastStart<500){if(f&&!busy)try{f.focus({preventScroll:true})}catch(x){}return}
+    busy=true;lastStart=Date.now();s.setAttribute('aria-busy','true');msg.textContent='';
+    if(!f){f=document.createElement('iframe');f.title='การ์ดอวยพรตัวอย่าง';f.allow='autoplay';f.addEventListener('load',loaded);f.addEventListener('error',function(){done(false)});f.src=URL;s.appendChild(f)}
+    else f.src=URL; // เล่นใหม่ตั้งแต่ต้น
+    clearTimeout(timer);timer=setTimeout(function(){if(busy)done(false)},12000);
+  }
+  play.addEventListener('click',run);again.addEventListener('click',run);
+  document.getElementById('try').addEventListener('click',run);
+})();
+</script>
 <script src="track.js?v=5" defer></script>
 </body>
 </html>
