@@ -86,6 +86,8 @@ service cloud.firestore {
       allow delete: if ownsShop(shopId) || isAdmin();
     }
     // ---- ต้นทุนและกำไรของร้าน: เฉพาะเจ้าของร้านเท่านั้น (แอดมินก็อ่านไม่ได้) · เงินเป็นสตางค์จำนวนเต็ม ----
+    // แพ็กหมดอายุ: ดูข้อมูลเดิมได้อย่างเดียว เพิ่มหรือแก้ไม่ได้
+    function shopActive(sid) { return get(shopDoc(sid)).data.expiresAt > request.time; }
     function money(v) { return v is int && v >= 0 && v <= 100000000000; }
     function text(v, max) { return v is string && v.size() <= max; }
     function validProduct(d) {
@@ -103,16 +105,16 @@ service cloud.firestore {
     match /shops/{shopId}/products/{productId} {
       allow read: if ownsShop(shopId);
       allow delete: if false;
-      allow create: if ownsShop(shopId) && productId.matches('^[a-z0-9]{10,20}$')
+      allow create: if ownsShop(shopId) && shopActive(shopId) && productId.matches('^[a-z0-9]{10,20}$')
         && validProduct(request.resource.data) && request.resource.data.createdAt == request.time;
-      allow update: if ownsShop(shopId)
+      allow update: if ownsShop(shopId) && shopActive(shopId)
         && validProduct(request.resource.data) && request.resource.data.createdAt == resource.data.createdAt;
     }
     // บันทึกการขาย: ตัวเลขและสำเนาต้นทุน (snap) ถูกล็อกตั้งแต่สร้าง แก้ได้เฉพาะสถานะ ยอดคืนเงิน และโน้ต · ลบไม่ได้
     match /shops/{shopId}/orders/{orderId} {
       allow read: if ownsShop(shopId);
       allow delete: if false;
-      allow create: if ownsShop(shopId) && orderId.matches('^[a-z0-9]{10,20}$')
+      allow create: if ownsShop(shopId) && shopActive(shopId) && orderId.matches('^[a-z0-9]{10,20}$')
         && request.resource.data.keys().hasOnly(['productId', 'name', 'category', 'qty', 'price', 'discount', 'shipIn',
              'shipOut', 'fee', 'other', 'unitCost', 'snap', 'override', 'code', 'note', 'status', 'refund',
              'soldAt', 'createdAt', 'updatedAt'])
@@ -137,7 +139,7 @@ service cloud.firestore {
         && request.resource.data.soldAt > timestamp.date(2020, 1, 1)
         && request.resource.data.createdAt == request.time
         && request.resource.data.updatedAt == request.time;
-      allow update: if ownsShop(shopId)
+      allow update: if ownsShop(shopId) && shopActive(shopId)
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'refund', 'note', 'updatedAt'])
         && request.resource.data.status in ['done', 'cancelled', 'refunded']
         && money(request.resource.data.refund)
@@ -149,7 +151,7 @@ service cloud.firestore {
     match /shops/{shopId}/expenses/{month} {
       allow read: if ownsShop(shopId);
       allow delete: if false;
-      allow create, update: if ownsShop(shopId) && month.matches('^20[0-9]{2}(0[1-9]|1[0-2])$')
+      allow create, update: if ownsShop(shopId) && shopActive(shopId) && month.matches('^20[0-9]{2}(0[1-9]|1[0-2])$')
         && request.resource.data.keys().hasOnly(['rent', 'salary', 'subscription', 'utilities', 'ads', 'other', 'updatedAt'])
         && request.resource.data.keys().hasAll(['rent', 'salary', 'subscription', 'utilities', 'ads', 'other', 'updatedAt'])
         && money(request.resource.data.rent) && money(request.resource.data.salary)

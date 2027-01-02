@@ -132,6 +132,18 @@ async function main() {
   }
   step('ร้านอื่นและคนไม่ล็อกอินตั้งหรือลบโลโก้ร้าน A ไม่ได้');
 
+  // ---------- แพ็กหมดอายุ: การ์ดที่กรอกไว้แล้วยังมีโลโก้ แต่สร้าง QR ใหม่ไม่ได้ ----------
+  const setExp = async ms => assert.equal((await adminFetch('/shops/' + SA + '?updateMask.fieldPaths=expiresAt', { method: 'PATCH',
+    body: JSON.stringify({ fields: { expiresAt: { timestampValue: new Date(Date.now() + ms).toISOString() } } }) })).status, 200);
+  await setExp(-864e5);
+  await v.goto(base + '/card.html?c=' + codeList[0]); await v.waitForSelector('#shopBar');
+  assert.equal(await v.textContent('#shopBar span'), 'ร้านดอกไม้มีโลโก้');
+  await openShop(a, 'ร้านดอกไม้มีโลโก้'); await tab(a, 'qr');
+  assert.equal(await a.isDisabled('#mkB'), true, 'ร้านหมดอายุต้องสร้าง QR ใหม่ไม่ได้');
+  assert.equal(await a.locator('#sheet .tag').count(), 0, 'ร้านหมดอายุต้องไม่มี QR ให้พิมพ์');
+  await setExp(30 * 864e5);
+  step('แพ็กหมดอายุ: การ์ดที่กรอกแล้วยังมีโลโก้ สร้างหรือพิมพ์ QR ใหม่ไม่ได้');
+
   // ---------- 6. ลบโลโก้ → กลับเป็นแบบเดิม ----------
   await openShop(a, 'ร้านดอกไม้มีโลโก้'); await tab(a, 'settings'); assert.equal(await a.isVisible('#lgDel'), true);
   await a.click('#lgDel'); await a.waitForFunction(() => document.getElementById('lgOk').textContent.includes('ลบโลโก้แล้ว'));

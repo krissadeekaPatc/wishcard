@@ -185,6 +185,37 @@ async function main() {
   assert.deepEqual(s.errors, []);
   step('หน้าร้านเดิมสร้าง QR ได้ และมีทางเข้าไปหน้าต้นทุนและกำไร');
 
+  // ---------- 9. แพ็กหมดอายุ: ดูได้อย่างเดียว ----------
+  const setExp = async ms => assert.equal((await adminFetch('/shops/shopaaaaaaa1?updateMask.fieldPaths=expiresAt', { method: 'PATCH',
+    body: JSON.stringify({ fields: { expiresAt: { timestampValue: new Date(Date.now() + ms).toISOString() } } }) })).status, 200);
+  await setExp(-864e5);
+  for (const dev of ['iPhone 13', null]) {
+    const x = await session(A, dev), q = x.page; let writes = 0;
+    q.on('request', r => { if (/firestore/.test(r.url()) && /:commit|documents\/shops\/.+\/(products|orders|expenses)\//.test(r.url()) && r.method() !== 'GET') writes++; });
+    await q.goto(base + '/profit.html'); await q.waitForSelector('#kpi div');
+    assert.ok(await q.isVisible('#roBar'), 'ต้องแจ้งว่าแพ็กหมดอายุ');
+    assert.ok(Object.keys(await kpi(q)).length > 0, 'ตัวเลขเดิมยังต้องเห็น');
+    for (const t of ['dash', 'sales', 'products', 'exp']) {
+      await q.click('[data-tab=' + t + ']');
+      const shown = await q.evaluate(() => [...document.querySelectorAll('[data-act=new-product],[data-act=new-order],[data-act=edit],[data-act=dup],[data-act=archive],[data-act=unarchive],[data-act=sell],[data-act=refund],[data-act=cancel],[data-act=restore],#eSave')]
+        .filter(e => e.offsetParent !== null && !e.closest('dialog')).map(e => e.dataset.act || e.id));
+      assert.deepEqual(shown, [], 'แท็บ ' + t + ' ต้องไม่มีปุ่มเพิ่มหรือแก้');
+    }
+    await q.click('[data-tab=products]'); assert.ok(await q.locator('#productList').textContent().then(t => t.includes('ช่อกุหลาบ')), 'สินค้าเดิมยังเห็น');
+    assert.ok(await q.isVisible('[data-act=csv-products]'), 'ยังดาวน์โหลด CSV ได้');
+    await q.click('[data-tab=exp]'); await q.focus('#e-rent'); await q.keyboard.press('Enter'); await q.waitForTimeout(300);
+    assert.equal(await q.evaluate(() => document.getElementById('e-rent').readOnly), true);
+    assert.equal(writes, 0, 'ต้องไม่มีคำขอเขียน');
+    assert.equal(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'ต้องไม่ล้นจอ');
+    await shot(q, '10-expired-readonly-' + (dev ? 'mobile' : 'desktop'));
+    assert.deepEqual(x.errors, []);
+    await x.ctx.close();
+  }
+  await setExp(30 * 864e5);
+  const y = await session(A); await y.page.goto(base + '/profit.html'); await y.page.waitForSelector('#kpi div');
+  assert.equal(await y.page.isVisible('#roBar'), false); await y.page.click('[data-tab=products]'); assert.ok(await y.page.evaluate(() => [...document.querySelectorAll('[data-act=new-product],[data-act=edit]')].filter(e => e.offsetParent !== null).length >= 2));
+  step('แพ็กหมดอายุ: ดูข้อมูลและดาวน์โหลดได้ เพิ่มหรือแก้ไม่ได้ · ต่ออายุแล้วกลับมาใช้ได้');
+
   await browser.close(); server.close();
   console.log('ผ่านทั้งหมด');
 }

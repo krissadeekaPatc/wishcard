@@ -40,6 +40,8 @@ h2{margin-bottom:4px}h3{font-size:15px;margin:16px 0 6px}
 .steps i{font-style:normal;flex:0 0 28px;height:28px;border-radius:50%;background:#d6336c;color:#fff;display:grid;place-items:center;font-weight:700}
 .banner{background:#fff5d8;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:14px;display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}
 .banner.bad{background:#ffe3e3;color:#a61e1e}
+/* แพ็กหมดอายุ: ดูได้อย่างเดียว ซ่อนปุ่มที่เพิ่มหรือแก้ข้อมูล (rules กันซ้ำอีกชั้น) */
+body.ro [data-act=new-product],body.ro [data-act=new-order],body.ro [data-act=edit],body.ro [data-act=dup],body.ro [data-act=archive],body.ro [data-act=unarchive],body.ro [data-act=sell],body.ro [data-act=refund],body.ro [data-act=cancel],body.ro [data-act=restore],body.ro #eSave{display:none}
 .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin:8px 0}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
 .plot{position:relative}.plot svg{display:block;width:100%;height:auto;touch-action:pan-y}
 .tip{position:absolute;pointer-events:none;background:#4a1d3d;color:#fff;border-radius:12px;padding:8px 10px;font-size:12px;line-height:1.5;white-space:nowrap;z-index:3}
@@ -103,6 +105,7 @@ input.bad{border-color:#c92a2a;background:#fff5f5}
 <p class="sub" id="shopName">กำลังโหลด…</p>
 
 <div id="demoBar" class="banner hide"><span><b>ข้อมูลตัวอย่าง</b> · ตัวเลขสมมติ ไม่ใช่ของร้านคุณ และไม่ถูกบันทึก</span><button class="sm ghost" data-act="demo-off">ออกจากตัวอย่าง</button></div>
+<div id="roBar" class="banner bad hide" role="status"><span><b>แพ็กหมดอายุแล้ว</b> · ดูข้อมูลเดิมและดาวน์โหลด CSV ได้ แต่เพิ่มหรือแก้ไขไม่ได้ ติดต่อ SendJoy เพื่อต่ออายุ</span></div>
 <div id="errBar" class="banner bad hide"><span id="errTxt"></span><button class="sm ghost" data-act="reload">ลองใหม่</button></div>
 
 <div id="app" class="hide">
@@ -339,7 +342,7 @@ const saveErr=e=>e.conflict?CONFLICT_MSG:e.uncertain?UNSURE_MSG:'บันทึ
 const live={
   async shop(){
     const d=await api(FS+R+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:'shops'}],where:{fieldFilter:{field:{fieldPath:'ownerUid'},op:'EQUAL',value:{stringValue:uid}}}}})});
-    const row=d.find(x=>x.document);if(!row)return null;const s=dec(row.document);return{id:s.id,name:s.name,plan:s.plan}},
+    const row=d.find(x=>x.document);if(!row)return null;const s=dec(row.document);return{id:s.id,name:s.name,plan:s.plan,exp:s.expiresAt}},
   products:()=>listAll('products'),
   expenses:async()=>Object.fromEntries((await listAll('expenses')).map(e=>[e.id,e])),
   async orders(range){
@@ -394,13 +397,17 @@ const bucketLabel=(b,size)=>size===1?dFmt(b.from):dFmt(b.from)+'–'+dFmt(b.to-1
 
 // ---------- โหลด ----------
 function fail(e){if(e&&e.message==='auth')return;$('errTxt').textContent=e&&/http 403/.test(e.message)?'ยังเปิดดูข้อมูลส่วนนี้ไม่ได้ กรุณาติดต่อ SendJoy':'โหลดข้อมูลไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่';$('errBar').classList.remove('hide')}
+const WRITE_ACTS=['new-product','new-order','edit','dup','archive','unarchive','sell','refund','cancel','restore'];
+let RO=false;
+function setRO(){const t=shop&&shop.exp?+new Date(shop.exp):NaN;RO=!DEMO&&!(t>Date.now());document.body.classList.toggle('ro',RO);$('roBar').classList.toggle('hide',!RO);
+  document.querySelectorAll('#expForm input:not(#eMonth)').forEach(i=>i.readOnly=RO)}
 async function boot(){
   $('errBar').classList.add('hide');$('demoBar').classList.toggle('hide',!DEMO);
   if(!DEMO&&(!tok||!uid)){relogin();return}
   try{
     shop=await store.shop();
     if(!shop){$('shopName').textContent='ไม่พบร้านของบัญชีนี้';return}
-    $('shopName').textContent=shop.name;
+    $('shopName').textContent=shop.name;setRO();
     const r=curRange();
     [products,expenses,orders]=await Promise.all([store.products(),store.expenses(),store.orders(r)]);
     loadedRange=r;$('app').classList.remove('hide');render();
@@ -633,7 +640,7 @@ function renderExp(){
 }
 function calcExp(){const bad=[],d={};PC.EXPENSE_KEYS.forEach(k=>d[k]=readMoney('e-'+k,bad));$('eTotal').textContent='รวม '+B(PC.expenseTotal(d))+' ต่อเดือน';return{d,bad}}
 async function saveExp(e){
-  e.preventDefault();const{d,bad}=calcExp(),k=expKey();$('eOk').textContent='';
+  e.preventDefault();if(RO)return;const{d,bad}=calcExp(),k=expKey();$('eOk').textContent='';
   if(!/^20\d{2}(0[1-9]|1[0-2])$/.test(k)){$('eErr').textContent='เลือกเดือนก่อน';return}
   if(bad.length){$('eErr').textContent='ตัวเลขไม่ถูกต้อง ใช้ตัวเลขไม่ติดลบ ทศนิยมไม่เกิน 2 ตำแหน่ง';bad[0].focus();return}
   if(saving)return;
@@ -663,6 +670,7 @@ document.addEventListener('click',e=>{
     if(rangeMode==='custom'&&!$('rFrom').value){const r=PC.lastDays(30,Date.now());$('rFrom').value=PC.dayKey(r.from);$('rTo').value=PC.dayKey(r.to-1)}
     render();reloadOrders();return}
   const id=t.dataset.id,act=t.dataset.act,find=()=>products.find(p=>p.id===id);
+  if(RO&&WRITE_ACTS.includes(act))return;
   if(act==='close')t.closest('dialog').close();
   else if(act==='new-product')openProduct();
   else if(act==='edit')openProduct(find());
