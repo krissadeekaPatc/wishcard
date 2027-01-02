@@ -211,6 +211,25 @@ async function main() {
     assert.deepEqual(x.errors, []);
     await x.ctx.close();
   }
+  // หมดอายุระหว่างเปิดหน้าอยู่: กดบันทึกแล้วต้องบอกว่าแพ็กหมดอายุ ไม่ใช่ให้ตรวจอินเทอร์เน็ต และสลับเป็นดูอย่างเดียว
+  await setExp(30 * 864e5);
+  const z = await session(A, 'iPhone 13'), zp = z.page;
+  await zp.goto(base + '/profit.html'); await zp.waitForSelector('#kpi div'); assert.equal(await zp.isVisible('#roBar'), false);
+  await zp.click('[data-tab=products]'); await zp.click('#v-products [data-act=new-product] >> visible=true');
+  await zp.fill('#p-name', 'สินค้าหลังหมดอายุ'); await zp.fill('#p-price', '100');
+  await setExp(-864e5);
+  await zp.click('#pSave'); await zp.waitForFunction(() => document.getElementById('pErr').textContent.length > 0);
+  assert.match(await zp.textContent('#pErr'), /แพ็กหมดอายุแล้ว/);
+  assert.ok(await zp.isVisible('#roBar'));
+  await zp.click('#dlgP [data-act=close] >> visible=true').catch(() => zp.keyboard.press('Escape'));
+  assert.equal((await adminFetch('/shops/shopaaaaaaa1/products?pageSize=300').then(r => r.json())).documents.some(d => d.fields.name.stringValue === 'สินค้าหลังหมดอายุ'), false);
+  assert.deepEqual(z.errors, []);
+  // นาฬิกาเครื่องเร็วไป 2 วัน แต่แพ็กยังเหลือ 1 วัน: ต้องยังใช้ได้ (เทียบเวลาเซิร์ฟเวอร์)
+  await setExp(864e5);
+  const c = await session(A); await c.ctx.addInitScript(() => { const N = Date.now; Date.now = () => N() + 2 * 864e5; });
+  await c.page.goto(base + '/profit.html'); await c.page.waitForSelector('#kpi div'); assert.equal(await c.page.isVisible('#roBar'), false, 'นาฬิกาเครื่องเพี้ยนต้องไม่ล็อกร้านที่ยังไม่หมดอายุ');
+  step('หมดอายุระหว่างใช้งาน: แจ้งว่าแพ็กหมดอายุและไม่บันทึก · นาฬิกาเครื่องเพี้ยนไม่ล็อกร้านที่ยังใช้ได้');
+
   await setExp(30 * 864e5);
   const y = await session(A); await y.page.goto(base + '/profit.html'); await y.page.waitForSelector('#kpi div');
   assert.equal(await y.page.isVisible('#roBar'), false); await y.page.click('[data-tab=products]'); assert.ok(await y.page.evaluate(() => [...document.querySelectorAll('[data-act=new-product],[data-act=edit]')].filter(e => e.offsetParent !== null).length >= 2));
