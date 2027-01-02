@@ -185,6 +185,56 @@ async function main() {
   assert.deepEqual(s.errors, []);
   step('หน้าร้านเดิมสร้าง QR ได้ และมีทางเข้าไปหน้าต้นทุนและกำไร');
 
+  // ---------- 9. แพ็กหมดอายุ: ดูได้อย่างเดียว ----------
+  const setExp = async ms => assert.equal((await adminFetch('/shops/shopaaaaaaa1?updateMask.fieldPaths=expiresAt', { method: 'PATCH',
+    body: JSON.stringify({ fields: { expiresAt: { timestampValue: new Date(Date.now() + ms).toISOString() } } }) })).status, 200);
+  await setExp(-864e5);
+  for (const dev of ['iPhone 13', null]) {
+    const x = await session(A, dev), q = x.page; let writes = 0;
+    q.on('request', r => { if (/firestore/.test(r.url()) && /:commit|documents\/shops\/.+\/(products|orders|expenses)\//.test(r.url()) && r.method() !== 'GET') writes++; });
+    await q.goto(base + '/profit.html'); await q.waitForSelector('#kpi div');
+    assert.ok(await q.isVisible('#roBar'), 'ต้องแจ้งว่าแพ็กหมดอายุ');
+    assert.ok(Object.keys(await kpi(q)).length > 0, 'ตัวเลขเดิมยังต้องเห็น');
+    for (const t of ['dash', 'sales', 'products', 'exp']) {
+      await q.click('[data-tab=' + t + ']');
+      const shown = await q.evaluate(() => [...document.querySelectorAll('[data-act=new-product],[data-act=new-order],[data-act=edit],[data-act=dup],[data-act=archive],[data-act=unarchive],[data-act=sell],[data-act=refund],[data-act=cancel],[data-act=restore],#eSave')]
+        .filter(e => e.offsetParent !== null && !e.closest('dialog')).map(e => e.dataset.act || e.id));
+      assert.deepEqual(shown, [], 'แท็บ ' + t + ' ต้องไม่มีปุ่มเพิ่มหรือแก้');
+    }
+    await q.click('[data-tab=products]'); assert.ok(await q.locator('#productList').textContent().then(t => t.includes('ช่อกุหลาบ')), 'สินค้าเดิมยังเห็น');
+    assert.ok(await q.isVisible('[data-act=csv-products]'), 'ยังดาวน์โหลด CSV ได้');
+    await q.click('[data-tab=exp]'); await q.focus('#e-rent'); await q.keyboard.press('Enter'); await q.waitForTimeout(300);
+    assert.equal(await q.evaluate(() => document.getElementById('e-rent').readOnly), true);
+    assert.equal(writes, 0, 'ต้องไม่มีคำขอเขียน');
+    assert.equal(await q.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true, 'ต้องไม่ล้นจอ');
+    await shot(q, '10-expired-readonly-' + (dev ? 'mobile' : 'desktop'));
+    assert.deepEqual(x.errors, []);
+    await x.ctx.close();
+  }
+  // หมดอายุระหว่างเปิดหน้าอยู่: กดบันทึกแล้วต้องบอกว่าแพ็กหมดอายุ ไม่ใช่ให้ตรวจอินเทอร์เน็ต และสลับเป็นดูอย่างเดียว
+  await setExp(30 * 864e5);
+  const z = await session(A, 'iPhone 13'), zp = z.page;
+  await zp.goto(base + '/profit.html'); await zp.waitForSelector('#kpi div'); assert.equal(await zp.isVisible('#roBar'), false);
+  await zp.click('[data-tab=products]'); await zp.click('#v-products [data-act=new-product] >> visible=true');
+  await zp.fill('#p-name', 'สินค้าหลังหมดอายุ'); await zp.fill('#p-price', '100');
+  await setExp(-864e5);
+  await zp.click('#pSave'); await zp.waitForFunction(() => document.getElementById('pErr').textContent.length > 0);
+  assert.match(await zp.textContent('#pErr'), /แพ็กหมดอายุแล้ว/);
+  assert.ok(await zp.isVisible('#roBar'));
+  await zp.click('#dlgP [data-act=close] >> visible=true').catch(() => zp.keyboard.press('Escape'));
+  assert.equal((await adminFetch('/shops/shopaaaaaaa1/products?pageSize=300').then(r => r.json())).documents.some(d => d.fields.name.stringValue === 'สินค้าหลังหมดอายุ'), false);
+  assert.deepEqual(z.errors, []);
+  // นาฬิกาเครื่องเร็วไป 2 วัน แต่แพ็กยังเหลือ 1 วัน: ต้องยังใช้ได้ (เทียบเวลาเซิร์ฟเวอร์)
+  await setExp(864e5);
+  const c = await session(A); await c.ctx.addInitScript(() => { const N = Date.now; Date.now = () => N() + 2 * 864e5; });
+  await c.page.goto(base + '/profit.html'); await c.page.waitForSelector('#kpi div'); assert.equal(await c.page.isVisible('#roBar'), false, 'นาฬิกาเครื่องเพี้ยนต้องไม่ล็อกร้านที่ยังไม่หมดอายุ');
+  step('หมดอายุระหว่างใช้งาน: แจ้งว่าแพ็กหมดอายุและไม่บันทึก · นาฬิกาเครื่องเพี้ยนไม่ล็อกร้านที่ยังใช้ได้');
+
+  await setExp(30 * 864e5);
+  const y = await session(A); await y.page.goto(base + '/profit.html'); await y.page.waitForSelector('#kpi div');
+  assert.equal(await y.page.isVisible('#roBar'), false); await y.page.click('[data-tab=products]'); assert.ok(await y.page.evaluate(() => [...document.querySelectorAll('[data-act=new-product],[data-act=edit]')].filter(e => e.offsetParent !== null).length >= 2));
+  step('แพ็กหมดอายุ: ดูข้อมูลและดาวน์โหลดได้ เพิ่มหรือแก้ไม่ได้ · ต่ออายุแล้วกลับมาใช้ได้');
+
   await browser.close(); server.close();
   console.log('ผ่านทั้งหมด');
 }

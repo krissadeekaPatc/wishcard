@@ -128,6 +128,27 @@ test('ค่าใช้จ่ายรายเดือน: ตรวจรห
   await assertFails(deleteDoc(doc(db(A), E + '202612')));
 });
 
+test('แพ็กหมดอายุ: เจ้าของอ่านได้ แต่เพิ่มหรือแก้สินค้า ออเดอร์ ค่าใช้จ่ายไม่ได้ · ต่ออายุแล้วกลับมาเขียนได้', async () => {
+  const setExp = ms => env.withSecurityRulesDisabled(ctx => setDoc(doc(ctx.firestore(), 'shops/shopaaaaaaa1'),
+    { expiresAt: Timestamp.fromMillis(Date.now() + ms) }, { merge: true }));
+  await setExp(-864e5);
+  await assertSucceeds(getDoc(doc(db(A), P + 'prod000001')));
+  await assertSucceeds(getDocs(collection(db(A), 'shops/shopaaaaaaa1/products')));
+  await assertSucceeds(getDoc(doc(db(A), O + 'order00001')));
+  await assertSucceeds(getDoc(doc(db(A), E + '202612')));
+  await assertFails(setDoc(doc(db(A), P + 'prodnew0001'), product()));
+  await assertFails(updateDoc(doc(db(A), P + 'prod000001'), { archived: true, updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(db(A), O + 'ordernew001'), order()));
+  await assertFails(updateDoc(doc(db(A), O + 'order00001'), { status: 'cancelled', updatedAt: serverTimestamp() }));
+  await assertFails(setDoc(doc(db(A), E + '202701'), expense()));
+  await assertFails(setDoc(doc(db(A), E + '202612'), expense({ rent: 900000 })));
+  // ร้าน B ยังไม่หมดอายุ ไม่ได้รับผลกระทบ และยังเข้าร้าน A ไม่ได้
+  await assertFails(getDoc(doc(db(B), P + 'prod000001')));
+  await setExp(864e5);
+  await assertSucceeds(setDoc(doc(db(A), P + 'prodnew0001'), product()));
+  await assertSucceeds(updateDoc(doc(db(A), O + 'order00001'), { status: 'cancelled', updatedAt: serverTimestamp() }));
+});
+
 test('กฎเดิมยังทำงานเหมือนเดิม', async () => {
   await assertSucceeds(getDoc(doc(anon(), 'shops/shopaaaaaaa1')));
   await assertFails(getDocs(collection(db(B), 'shops')));
